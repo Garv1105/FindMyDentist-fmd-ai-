@@ -273,7 +273,7 @@ function TopBar({ ctx, section, onMenu, menuBtn }: { ctx: ClinicCtx; section: st
 
 function Centered({ title, text, action }: { title: string; text: string; action: ReactNode }) {
   return (
-    <div className="grid min-h-[calc(var(--dvh)*100)] place-items-center px-4">
+    <div className="grid min-h-dvh place-items-center px-4">
       <Panel className="w-full max-w-[460px] p-7 text-center">
         <h1 className="text-[20px] font-medium text-ink">{title}</h1>
         <p className="mt-2 text-[15px] text-ink-3">{text}</p>
@@ -359,7 +359,7 @@ export function ClinicShell({ seedUser, seedClinic, children }: { seedUser: Demo
   // the backend only shows a clinic to its signed-in members, so a signed-out visitor logs in first
   if (!DEMO_MODE && me === null)
     return <Centered title="Log in to open FMD Clinic" text="Use the same FMD account you use everywhere." action={<ButtonLink href={`/login?next=${encodeURIComponent(path)}`}>Log in</ButtonLink>} />;
-  if (user === undefined || clinic === undefined) return <div className="min-h-[calc(var(--dvh)*100)]" aria-busy />;
+  if (user === undefined || clinic === undefined) return <div className="min-h-dvh" aria-busy />;
   if (clinic === null)
     return <Centered title="Clinic not found" text="This link doesn't match a clinic you can open." action={<ButtonLink href="/clinic" variant="secondary">Back to your clinics</ButtonLink>} />;
   if (!user || !allowed)
@@ -377,9 +377,9 @@ export function ClinicShell({ seedUser, seedClinic, children }: { seedUser: Demo
 
   return (
     <Ctx value={ctx}>
-      <div className="app-glow min-h-[calc(var(--dvh)*100)]">
+      <div className="app-glow min-h-dvh">
         <div className="mx-auto grid max-w-[1480px] gap-5 p-4 lg:grid-cols-[256px_minmax(0,1fr)] lg:p-5">
-          <aside className="app-panel sticky top-5 hidden h-[calc(calc(var(--dvh)*100)-40px)] self-start p-3 lg:block">
+          <aside className="app-panel sticky top-5 hidden h-[calc(100dvh-40px)] self-start p-3 lg:block">
             <SideNav ctx={ctx} section={section} counts={counts} />
           </aside>
           <div className="flex min-w-0 flex-col gap-4">

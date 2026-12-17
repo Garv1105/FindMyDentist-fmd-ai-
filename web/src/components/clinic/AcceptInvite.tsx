@@ -26,7 +26,7 @@ export function AcceptInvite() {
     invitations.preview(token).then(setInvite, (e: Error) => (setWhy(e.message), setInvite(null)));
   }, [token]);
 
-  if (invite === undefined || me === undefined) return <div className="min-h-[calc(var(--dvh)*100)]" aria-busy />;
+  if (invite === undefined || me === undefined) return <div className="min-h-dvh" aria-busy />;
   if (invite === null)
     return (
       <AuthCard title="This invitation can't be used" text={why || "It may have expired, been cancelled, or already been accepted."}>

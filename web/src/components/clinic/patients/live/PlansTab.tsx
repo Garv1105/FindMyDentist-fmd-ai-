@@ -410,7 +410,7 @@ function ConsentSheet({ clinicId, patientId, plan, name: initial, onClose, onSig
   return (
     <Sheet title={`Consent · ${plan.name || `plan #${plan.number}`}`} onClose={onClose} wide>
       <div className="flex flex-col gap-3.5">
-        <div className="max-h-[calc(var(--vh)*38)] overflow-y-auto whitespace-pre-line rounded-2xl border border-line bg-[var(--surface-glass)] p-4 text-[14.5px] leading-relaxed text-ink-2">
+        <div className="max-h-[38vh] overflow-y-auto whitespace-pre-line rounded-2xl border border-line bg-[var(--surface-glass)] p-4 text-[14.5px] leading-relaxed text-ink-2">
           {text.data ?? (text.err || "Loading the consent…")}
         </div>
         <p className="text-[13.5px] text-ink-3">Hand the tablet to the patient. They read the consent, type their name and sign below.</p>

@@ -219,7 +219,7 @@ export function MomentViewer({ rings, start, viewer, onClose }: { rings: StoryRi
       </button>
 
       <div
-        className="relative h-full w-full overflow-hidden bg-black sm:aspect-[9/16] sm:h-[min(860px,calc(calc(var(--dvh)*100)-48px))] sm:w-auto sm:rounded-[28px]"
+        className="relative h-full w-full overflow-hidden bg-black sm:aspect-[9/16] sm:h-[min(860px,calc(100dvh-48px))] sm:w-auto sm:rounded-[28px]"
         onPointerDown={() => setPaused(true)}
         onPointerUp={() => setPaused(false)}
         onPointerLeave={() => setPaused(false)}

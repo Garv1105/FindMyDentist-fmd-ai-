@@ -208,7 +208,7 @@ export function ClipsPage() {
           e.preventDefault();
           go(e.key === "ArrowDown" ? 1 : -1);
         }}
-        className="h-[calc(calc(var(--dvh)*100)-200px)] min-h-[520px] snap-y snap-mandatory overflow-y-auto rounded-[28px] outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:aspect-[9/16] sm:h-[min(820px,calc(calc(var(--dvh)*100)-140px))]"
+        className="h-[calc(100dvh-200px)] min-h-[520px] snap-y snap-mandatory overflow-y-auto rounded-[28px] outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:aspect-[9/16] sm:h-[min(820px,calc(100dvh-140px))]"
       >
         {items === null ? (
           <div className="size-full animate-pulse rounded-[28px] bg-[var(--background-secondary)]" aria-busy />

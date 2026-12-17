@@ -731,7 +731,7 @@ export function RecordPage() {
 
       {zoom && link && (
         <Sheet title={r.title} onClose={() => setZoom(false)} wide>
-          <div className="relative h-[calc(var(--dvh)*70)]">
+          <div className="relative h-[70dvh]">
             <Image src={link.url} alt={r.title} fill unoptimized className="object-contain" />
           </div>
         </Sheet>

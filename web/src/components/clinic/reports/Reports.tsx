@@ -641,7 +641,7 @@ export function Reports() {
           {drill.rows.length === 0 ? (
             <Empty title="Nothing in this period" />
           ) : (
-            <ul className="max-h-[calc(var(--dvh)*50)] overflow-y-auto">
+            <ul className="max-h-[50dvh] overflow-y-auto">
               {drill.rows.slice(0, 100).map((a) => {
                 const tag = cancelTag(a);
                 return (

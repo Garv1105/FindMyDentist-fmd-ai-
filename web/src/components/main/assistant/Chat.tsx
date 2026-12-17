@@ -449,7 +449,7 @@ export function AssistantPage() {
   );
 
   return (
-    <div className="-mx-3 -mb-10 -mt-3 flex h-[calc(calc(var(--dvh)*100)-9.25rem-env(safe-area-inset-bottom))] min-h-[460px] sm:h-[calc(calc(var(--dvh)*100)-13.5rem-env(safe-area-inset-bottom))] overflow-hidden bg-transparent sm:bg-[var(--surface)] sm:mx-0 sm:mb-0 sm:mt-0 sm:rounded-2xl sm:border sm:border-line lg:h-[calc(calc(var(--dvh)*100)-8.75rem)]">
+    <div className="-mx-3 -mb-10 -mt-3 flex h-[calc(100dvh-9.25rem-env(safe-area-inset-bottom))] min-h-[460px] sm:h-[calc(100dvh-13.5rem-env(safe-area-inset-bottom))] overflow-hidden bg-transparent sm:bg-[var(--surface)] sm:mx-0 sm:mb-0 sm:mt-0 sm:rounded-2xl sm:border sm:border-line lg:h-[calc(100dvh-8.75rem)]">
       {/* desktop sidebar */}
       <aside aria-label="Chats and tools" className={`hidden shrink-0 border-r border-line bg-[var(--side-panel)] p-2 transition-[width] duration-300 lg:block ${collapsed ? "w-[60px]" : "w-[272px]"}`}>
         {collapsed ? rail : side}

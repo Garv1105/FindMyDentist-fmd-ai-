@@ -89,7 +89,7 @@ export function ClinicAi() {
         <section
           role="dialog"
           aria-label="FMD AI"
-          className="app-panel app-solid ai-stage fixed z-50 flex flex-col overflow-hidden p-0 max-sm:inset-0 max-sm:rounded-none sm:bottom-5 sm:right-5 sm:h-[min(620px,calc(calc(var(--dvh)*100)-40px))] sm:w-[400px]"
+          className="app-panel app-solid ai-stage fixed z-50 flex flex-col overflow-hidden p-0 max-sm:inset-0 max-sm:rounded-none sm:bottom-5 sm:right-5 sm:h-[min(620px,calc(100dvh-40px))] sm:w-[400px]"
         >
           <header className="flex items-center gap-3 border-b border-line px-4 py-3">
             <AiMascot mood={mood} feeling={feeling} className="size-14 shrink-0" />

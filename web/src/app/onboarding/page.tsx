@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Welcome · FMD", robots: { index: fa
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="min-h-[calc(var(--dvh)*100)]" aria-busy />}>
+    <Suspense fallback={<div className="min-h-dvh" aria-busy />}>
       <Fresh>
         <Onboarding />
       </Fresh>

@@ -84,7 +84,7 @@ export function NotificationsBell() {
         {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-[var(--accent)] px-1 text-[11px] font-semibold text-[var(--button-primary-fg)]">{unread > 9 ? "9+" : unread}</span>}
       </IconButton>
       {open && (
-        <div ref={box} className="glossy fixed right-3 top-[84px] z-50 flex max-h-[calc(calc(var(--dvh)*100)-100px)] w-[420px] max-w-[calc(100vw-24px)] flex-col p-2 sm:right-5 lg:absolute lg:right-0 lg:top-[calc(100%+10px)]">
+        <div ref={box} className="glossy fixed right-3 top-[84px] z-50 flex max-h-[calc(100dvh-100px)] w-[420px] max-w-[calc(100vw-24px)] flex-col p-2 sm:right-5 lg:absolute lg:right-0 lg:top-[calc(100%+10px)]">
           <div className="flex shrink-0 items-center justify-between px-3 pb-2 pt-2">
             <p className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Notifications</p>
             {unread > 0 && (

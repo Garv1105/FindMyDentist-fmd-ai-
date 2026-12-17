@@ -9,7 +9,7 @@ export const instant = false;
 /** The link in a clinic invitation email (main-websie invitation_service.py builds `{CLINIC_OS_URL}/invite/{token}`). */
 export default function Page() {
   return (
-    <Suspense fallback={<div className="min-h-[calc(var(--dvh)*100)]" aria-busy />}>
+    <Suspense fallback={<div className="min-h-dvh" aria-busy />}>
       <AcceptInvite />
     </Suspense>
   );

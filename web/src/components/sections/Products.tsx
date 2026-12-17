@@ -296,11 +296,11 @@ function Nexus() {
   const at = (i: number) => (i < active ? -1 : i > active ? 1 : 0) as -1 | 0 | 1;
   const [main, clinics, students] = PRODUCTS;
   return (
-    <div ref={ref} className="relative h-[calc(calc(var(--vh)*100)+375px)]">
+    <div ref={ref} className="relative h-[calc(100vh+375px)]">
       {PRODUCTS.map((pr, i) => (
         <span key={pr.id} id={pr.id} aria-hidden className="absolute left-0 h-px w-px" style={{ top: ANCHORS[i] }} />
       ))}
-      <div className="sticky top-0 h-[calc(var(--vh)*100)] overflow-hidden [perspective:1400px]">
+      <div className="sticky top-0 h-screen overflow-hidden [perspective:1400px]">
         <div className="absolute inset-x-0 top-[13%]">
           <Container>
             <SectionHeader center {...HEADER} />

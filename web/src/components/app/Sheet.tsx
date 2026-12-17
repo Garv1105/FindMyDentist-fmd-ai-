@@ -44,7 +44,7 @@ export function Sheet({ title, onClose, children, wide = false }: { title: strin
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={trap}
-        className={`app-panel app-solid max-h-[calc(var(--dvh)*92)] w-full overflow-y-auto rounded-b-none p-5 sm:rounded-b-[22px] sm:p-6 ${wide ? "max-w-[620px]" : "max-w-[520px]"}`}
+        className={`app-panel app-solid max-h-[92dvh] w-full overflow-y-auto rounded-b-none p-5 sm:rounded-b-[22px] sm:p-6 ${wide ? "max-w-[620px]" : "max-w-[520px]"}`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-[19px] font-medium text-ink">

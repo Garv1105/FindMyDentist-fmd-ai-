@@ -9,7 +9,7 @@ export const instant = false;
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-[calc(var(--dvh)*100)]" aria-busy />}>
+    <Suspense fallback={<div className="min-h-dvh" aria-busy />}>
       <AdminShell>{children}</AdminShell>
     </Suspense>
   );

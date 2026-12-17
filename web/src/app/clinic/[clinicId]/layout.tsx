@@ -25,7 +25,7 @@ async function Frame({ params, children }: { params: Promise<{ clinicId: string 
 
 export default function ClinicLayout({ params, children }: { params: Promise<{ clinicId: string }>; children: ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-[calc(var(--dvh)*100)]" aria-busy />}>
+    <Suspense fallback={<div className="min-h-dvh" aria-busy />}>
       <Frame params={params}>{children}</Frame>
     </Suspense>
   );

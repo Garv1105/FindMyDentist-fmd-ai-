@@ -53,7 +53,7 @@ export function Onboarding() {
     if (userId && !isType(asked)) getAccountType(userId).then((t) => t && setType(t));
   }, [userId, asked]);
 
-  if (!me) return <div className="min-h-[calc(var(--dvh)*100)]" aria-busy />;
+  if (!me) return <div className="min-h-dvh" aria-busy />;
 
   const choose = async () => {
     if (!type) return;
