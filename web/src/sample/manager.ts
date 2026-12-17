@@ -1,21 +1,20 @@
 /**
  * FMD Clinic AI manager sample data (roadmap C5): chat, the approval queue (the same AI tasks Home shows), history,
  * scheduled jobs and content drafts. The rule everywhere: FMD Manager drafts and prepares; anything that leaves the
- * clinic (a message, a post, a review reply) waits for a person to approve it. Nothing here is ever sent.
+ * clinic (a message, a post) waits for a person to approve it. Nothing here is ever sent.
  */
 import { getClinicHome, onReset, requireClinic, type AiTask } from "./clinic.ts";
 import { metric } from "./reports.ts";
 
 export type HistoryItem = { id: string; at: string; what: string; by: string; outcome: "approved" | "skipped" | "done" | "edited" };
 export type Scheduled = { id: string; title: string; when: string; what: string; needsApproval: boolean; on: boolean };
-export type Draft = { id: string; kind: "Instagram post" | "Google review reply" | "WhatsApp broadcast" | "Blog post"; title: string; body: string; status: "draft" | "approved" | "discarded" };
+export type Draft = { id: string; kind: "Instagram post" | "WhatsApp broadcast" | "Blog post"; title: string; body: string; status: "draft" | "approved" | "discarded" };
 export type ChatMessage = { from: "you" | "ai"; text: string; at: string };
 
 const SCHEDULED: Scheduled[] = [
   { id: "s-paysheet", title: "Daily payment sheet", when: "Every day, 8:30 am", what: "Totals yesterday's bills by payment mode and flags anything missing.", needsApproval: false, on: true },
   { id: "s-reminders", title: "Appointment reminders", when: "Every day, 6:00 pm", what: "Drafts WhatsApp reminders for tomorrow's unconfirmed patients.", needsApproval: true, on: true },
   { id: "s-recall", title: "Recall list", when: "Mondays, 9:00 am", what: "Lists patients whose 6-month check is due and drafts recall messages.", needsApproval: true, on: true },
-  { id: "s-reviews", title: "Review replies", when: "When a new Google review arrives", what: "Drafts a polite reply; you edit and post it.", needsApproval: true, on: false },
   { id: "s-weekly", title: "Weekly summary", when: "Saturdays, 7:00 pm", what: "Totals only: visits, no-shows, revenue, new patients. No patient names.", needsApproval: false, on: true },
 ];
 
@@ -25,13 +24,6 @@ const DRAFTS: Draft[] = [
     kind: "Instagram post",
     title: "Why 6-monthly cleanings matter",
     body: "Plaque hardens into tartar in weeks, and brushing can't remove it. A 20-minute scaling every six months keeps gums healthy and catches small problems early. Book on FMD or call us. #SmileStudio #Indiranagar",
-    status: "draft",
-  },
-  {
-    id: "d-review",
-    kind: "Google review reply",
-    title: "Reply to Rohan G. (5 ★)",
-    body: "Thank you, Rohan! We're glad the cleaning was comfortable. See you at your next check-up. Team Smile Studio",
     status: "draft",
   },
   {
@@ -46,7 +38,6 @@ const DRAFTS: Draft[] = [
 const HISTORY: HistoryItem[] = [
   { id: "h1", at: "Yesterday, 6:05 pm", what: "Sent 4 appointment reminders (WhatsApp)", by: "Approved by Kavya Menon", outcome: "approved" },
   { id: "h2", at: "Yesterday, 8:30 am", what: "Prepared the daily payment sheet", by: "Ran on schedule", outcome: "done" },
-  { id: "h3", at: "8 Nov, 11:20 am", what: "Drafted a reply to a 3 ★ review", by: "Edited, then approved by Dr. Ananya Rao", outcome: "edited" },
   { id: "h4", at: "7 Nov, 9:00 am", what: "Recall messages to 6 patients", by: "Skipped by Dr. Ananya Rao", outcome: "skipped" },
 ];
 

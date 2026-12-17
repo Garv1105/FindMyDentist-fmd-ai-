@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, GraduationCap, Stethoscope, UserRound, type LucideIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/app/kit";
@@ -28,9 +28,9 @@ import {
   type CompanyProfile,
   type StudentProfile,
 } from "@/sample/onboarding";
+import { ICONS } from "./roles";
 import { track } from "@/lib/analytics";
 
-const ICONS: Record<AccountType, LucideIcon> = { patient: UserRound, dentist: Stethoscope, student: GraduationCap, company: Building2 };
 const isType = (v: string | null): v is AccountType => !!v && v in ACCOUNT_TYPES;
 const submit = (fn: () => void) => (e: FormEvent) => {
   e.preventDefault();
@@ -45,7 +45,7 @@ export function Onboarding() {
   const next = safeNext(params.get("next"));
   const asked = params.get("as");
   const [type, setType] = useState<AccountType | null>(isType(asked) ? asked : null);
-  const [step, setStep] = useState<"type" | "details" | "done">("type");
+  const [step, setStep] = useState<"type" | "details" | "done">(isType(asked) && params.get("step") === "details" ? "details" : "type") /* picked while signing up */;
 
   // someone changing their type starts from the current one
   const userId = me?.id;
@@ -57,7 +57,11 @@ export function Onboarding() {
 
   const choose = async () => {
     if (!type) return;
-    if (type === "dentist") {
+    if (type === "clinic") {
+      await setAccountType(me.id, "clinic");
+      track("onboarding_completed", { account_type: "clinic" });
+      router.push("/clinic"); // FMD Clinic asks for the clinic's details
+    } else if (type === "dentist") {
       await setAccountType(me.id, "dentist");
       track("onboarding_completed", { account_type: "dentist" });
       router.push("/account/dentist"); // the registration form there is the dentist's next step
@@ -96,7 +100,6 @@ export function Onboarding() {
                       </span>
                       {on && <Check className="size-4 text-ink" strokeWidth={2} aria-hidden />}
                     </span>
-                    <span className="text-[13.5px] font-medium text-ink-2">{ACCOUNT_TYPES[t].price}</span>
                     <span className="text-[13.5px] text-ink-3">{ACCOUNT_TYPES[t].blurb}</span>
                   </label>
                 );

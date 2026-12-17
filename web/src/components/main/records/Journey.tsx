@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Check, CircleDashed, CircleDot, Clock3, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button, ButtonLink, Panel, Tag, type Tone } from "@/components/app/kit";

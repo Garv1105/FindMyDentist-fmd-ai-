@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { NewPostPage } from "@/components/main/explore/Create";
 
 export const metadata: Metadata = { title: "Create a post · FMD", robots: { index: false, follow: false } };
 
-// The new-post form starts a draft with a random id, so it renders per request, not at build time (Cache Components
-// stops the build on Math.random() during prerendering).
-async function Form() {
-  await connection();
-  return <NewPostPage />;
-}
-
+// Suspense: the form starts a draft with a random id, which can't be prerendered; the build emits the placeholder
 export default function Page() {
   return (
-    <Suspense fallback={null}>
-      <Form />
+    <Suspense fallback={<div className="app-panel h-64 animate-pulse" aria-busy />}>
+      <NewPostPage />
     </Suspense>
   );
 }

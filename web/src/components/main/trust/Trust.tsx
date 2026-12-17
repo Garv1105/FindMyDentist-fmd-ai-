@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, BadgeCheck, Copy, Flag, Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Chips, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
@@ -12,21 +12,21 @@ import type { Me } from "@/lib/fmd";
 import { useMe, useRequireMe } from "@/lib/me";
 import { CONCERNS, getInterests, lastSearch, resetPersonalisation, saveInterests, type Interests } from "@/sample/personalisation";
 import { getConsents, setConsent } from "@/sample/privacy";
-import { ASPECTS, dentistReviews, feedbackInvites, REVIEW_REPORTS, reportReview, snoozeInvite, submitFeedback, type Aspect, type Invite, type Ratings, type Review } from "@/sample/reviews";
+import { ASPECTS, feedbackInvites, snoozeInvite, submitFeedback, type Aspect, type Invite, type Ratings, type Review } from "@/sample/reviews";
 import { REFERRALS } from "@/toggle";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-/** 1–5 as radio buttons with words, so it isn't stars-only (screen readers, colour) */
+/** 1–5 as radio buttons with words, drawn as stars (the words are for screen readers) */
 function Rate({ aspect, value, onChange }: { aspect: Aspect; value: number; onChange: (n: number) => void }) {
   return (
     <fieldset className="grid gap-1.5">
       <legend className="text-[14px] text-ink">{ASPECTS[aspect]}</legend>
       <div className="flex flex-wrap gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className={`grid size-10 cursor-pointer place-items-center rounded-full border text-[14px] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)] ${value === n ? "border-[var(--accent)] bg-[var(--accent-soft)] text-ink" : "border-line text-ink-2"}`}>
+          <label key={n} className={`grid size-11 cursor-pointer place-items-center rounded-full has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]`}>
             <input type="radio" name={aspect} className="sr-only" checked={value === n} onChange={() => onChange(n)} aria-label={`${n} out of 5`} />
-            {n}
+            <Star aria-hidden className={`size-7 ${n <= value ? "fill-amber-400 text-amber-400" : "text-ink-4"}`} strokeWidth={1.5} />
           </label>
         ))}
       </div>
@@ -41,7 +41,6 @@ export function FeedbackCard({ me, bookingId, onDone }: { me: Me; bookingId?: st
   const [invite, setInvite] = useState<Invite | null | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [ratings, setRatings] = useState<Partial<Ratings>>({});
-  const [comment, setComment] = useState("");
   const [visibility, setVisibility] = useState<"private" | "public">("private");
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<Review | null>(null);
@@ -52,14 +51,14 @@ export function FeedbackCard({ me, bookingId, onDone }: { me: Me; bookingId?: st
   if (done)
     return (
       <Notice kind="success">
-        Thank you. {done.visibility === "public" ? "Your review is on the dentist's profile, marked as a verified visit." : "Your feedback went privately to the clinic."}
+        Thank you. {done.visibility === "public" ? "Your stars now count on the dentist's profile." : "Your rating went privately to the clinic."}
       </Notice>
     );
   if (!invite) return null;
   const send = async () => {
     setErr(null);
     try {
-      setDone(await submitFeedback(me.id, me.full_name, invite.booking_id, { ratings: ratings as Ratings, comment, visibility }));
+      setDone(await submitFeedback(me.id, me.full_name, invite.booking_id, { ratings: ratings as Ratings, comment: "", visibility }));
       onDone?.();
     } catch (e) {
       setErr((e as Error).message);
@@ -72,13 +71,13 @@ export function FeedbackCard({ me, bookingId, onDone }: { me: Me; bookingId?: st
           <Star className="size-4" strokeWidth={1.75} /> How was your visit to {invite.clinic}?
         </h2>
         <p className="text-[13.5px] text-ink-3">
-          With {invite.dentist}, {when(Date.parse(invite.visit))}. About the experience, not the treatment&apos;s result. FMD doesn&apos;t pay or reward reviews.
+          With {invite.dentist}, {when(Date.parse(invite.visit))}. About the experience, not the treatment&apos;s result. FMD doesn&apos;t pay or reward ratings.
         </p>
       </div>
       {!open ? (
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => setOpen(true)}>
-            Give feedback
+            Rate your visit
           </Button>
           <Button variant="secondary" size="sm" onClick={() => snoozeInvite(me.id, invite.booking_id).then(load)}>
             Not now
@@ -92,15 +91,12 @@ export function FeedbackCard({ me, bookingId, onDone }: { me: Me; bookingId?: st
               <Rate key={a} aspect={a} value={ratings[a] ?? 0} onChange={(n) => setRatings((r) => ({ ...r, [a]: n }))} />
             ))}
           </div>
-          <Field label="Anything to add? (optional)" hint="Please don't include names, phone numbers or health details.">
-            <textarea className={`${fieldCls} h-24 resize-y py-2.5`} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
-          </Field>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-[14px] text-ink">Who sees it?</legend>
             {(
               [
-                ["private", "Only the clinic", "Private feedback to help them improve."],
-                ["public", "Everyone, as a public review", "On the dentist's profile with your first name, marked as a verified visit."],
+                ["private", "Only the clinic", "A private rating to help them improve."],
+                ["public", "Everyone, in the public rating", "Counted in the dentist's stars, without your name."],
               ] as const
             ).map(([v, label, text]) => (
               <label key={v} className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)] ${visibility === v ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-line"}`}>
@@ -113,100 +109,11 @@ export function FeedbackCard({ me, bookingId, onDone }: { me: Me; bookingId?: st
             ))}
           </fieldset>
           <div>
-            <Button onClick={send}>Send feedback</Button>
+            <Button onClick={send}>Send rating</Button>
           </div>
         </>
       )}
     </Panel>
-  );
-}
-
-/* ---------------- reviews on a dentist's profile ---------------- */
-
-export function ReviewsSection({ dentistId }: { dentistId: string }) {
-  const me = useMe();
-  const [data, setData] = useState<Awaited<ReturnType<typeof dentistReviews>> | null>(null);
-  const [reporting, setReporting] = useState<string | null>(null);
-  const [reported, setReported] = useState<string[]>([]);
-  const userId = me === undefined ? undefined : (me?.id ?? null);
-  useEffect(() => {
-    if (userId !== undefined) dentistReviews(userId, dentistId).then(setData);
-  }, [userId, dentistId]);
-  if (!data) return null;
-  return (
-    <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-      <h2 className="text-[17px] font-medium text-ink">Patient reviews ({data.count})</h2>
-      {data.count === 0 ? (
-        <p className="text-[14px] text-ink-3">No reviews yet. Only patients who visited through FMD can review.</p>
-      ) : (
-        <>
-          <dl className="grid grid-cols-2 gap-2 text-[13.5px] sm:grid-cols-4">
-            {(Object.keys(ASPECTS) as Aspect[]).map((a) => (
-              <div key={a} className="rounded-xl border border-line px-3 py-2">
-                <dt className="text-ink-3">{ASPECTS[a]}</dt>
-                <dd className="text-[15px] font-medium text-ink">{data.averages[a]} / 5</dd>
-              </div>
-            ))}
-          </dl>
-          <ul className="grid gap-3">
-            {data.items.map((r) => (
-              <li key={r.id} className="grid gap-1 rounded-2xl border border-line p-4">
-                <p className="flex flex-wrap items-center gap-2 text-[14px]">
-                  <span className="font-medium text-ink">{r.mine ? "You" : r.author}</span>
-                  {r.verified_visit && (
-                    <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-2">
-                      <BadgeCheck className="size-3.5" strokeWidth={1.75} /> Verified visit
-                    </span>
-                  )}
-                  <span className="text-[12.5px] text-ink-3">{day(r.at)}</span>
-                  <span className="ml-auto text-[13px] text-ink-2">Overall {r.ratings.overall} / 5</span>
-                </p>
-                {r.comment && <p className="text-[14px] text-ink-2">{r.comment}</p>}
-                {r.response && (
-                  <p className="mt-1 rounded-xl bg-[var(--surface-glass)] px-3 py-2 text-[13.5px] text-ink-2">
-                    <span className="font-medium text-ink">The clinic replied:</span> {r.response.text}
-                  </p>
-                )}
-                {!r.mine &&
-                  (reported.includes(r.id) ? (
-                    <p className="text-[12.5px] text-ink-3">Reported. Thanks.</p>
-                  ) : (
-                    <button type="button" onClick={() => setReporting(r.id)} className="inline-flex w-fit items-center gap-1 text-[12.5px] text-ink-3 hover:text-ink">
-                      <Flag className="size-3.5" strokeWidth={1.75} /> Report
-                    </button>
-                  ))}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <p className="text-[12.5px] text-ink-3">All reviews from verified visits are shown, including low ones. Ratings are about the experience, not clinical results.</p>
-      {reporting && <ReportReview userId={me?.id ?? null} id={reporting} onClose={() => setReporting(null)} onDone={() => (setReported((x) => [...x, reporting]), setReporting(null))} />}
-    </Panel>
-  );
-}
-
-function ReportReview({ userId, id, onClose, onDone }: { userId: string | null; id: string; onClose: () => void; onDone: () => void }) {
-  const [reason, setReason] = useState<keyof typeof REVIEW_REPORTS | "">("");
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <Sheet title="Report this review" onClose={onClose}>
-      <div className="grid gap-3">
-        {err && <Notice kind="error">{err}</Notice>}
-        {(Object.entries(REVIEW_REPORTS) as [keyof typeof REVIEW_REPORTS, string][]).map(([k, v]) => (
-          <label key={k} className="flex cursor-pointer items-center gap-2.5 text-[14.5px] text-ink">
-            <input type="radio" name="reason" checked={reason === k} onChange={() => setReason(k)} className="size-4 accent-[var(--accent)]" />
-            {v}
-          </label>
-        ))}
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={() => reportReview(userId, id, reason).then(onDone, (e: Error) => setErr(e.message))}>Send report</Button>
-        </div>
-      </div>
-    </Sheet>
   );
 }
 
@@ -235,8 +142,8 @@ export function PersonalisationPage() {
   };
   return (
     <div className="mx-auto grid w-full max-w-[760px] gap-5">
-      <Link href="/account" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
-        <ArrowLeft className="size-4" strokeWidth={1.5} /> Account
+      <Link href="/account/settings" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
+        <ArrowLeft className="size-4" strokeWidth={1.5} /> Settings
       </Link>
       <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
         Personalisation <Tag tone="muted">Demo</Tag>

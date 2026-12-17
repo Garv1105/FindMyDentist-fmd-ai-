@@ -10,11 +10,12 @@
 import { checkDocument } from "./dentist.ts";
 import { read, write } from "./store.ts";
 
-export type AccountType = "patient" | "dentist" | "student" | "company";
+export type AccountType = "patient" | "dentist" | "clinic" | "student" | "company";
 
 export const ACCOUNT_TYPES: Record<AccountType, { label: string; price: string; yearly: number; blurb: string }> = {
   patient: { label: "Patient", price: "Free", yearly: 0, blurb: "Ask FMD AI, find dentists, book visits and keep your dental records in one place." },
   dentist: { label: "Dentist", price: "₹550 a year", yearly: 550, blurb: "A verified profile patients can find, posts in Explore, and dental jobs." },
+  clinic: { label: "Clinic owner", price: "Free to set up", yearly: 0, blurb: "Set up your clinic, add your team, and run bookings and patients in FMD Clinic." },
   student: { label: "Dental student", price: "₹400 a year", yearly: 400, blurb: "Includes FMD Scholar, the AI study workspace for doubts, viva, seminars and research." },
   company: { label: "Dental company", price: "₹2,000 a year", yearly: 2000, blurb: "A company page, job posts and clearly labelled promotions." },
 };

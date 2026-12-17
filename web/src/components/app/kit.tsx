@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ComponentProps, ReactNode } from "react";
 
 /** Building blocks shared by FMD Clinic and FMD Main. Colours come only from the theme variables. */

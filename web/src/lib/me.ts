@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
-import { auth, type Me } from "./fmd";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { auth, reference, type Council, type Me } from "./fmd";
 
 export type { Me };
 
@@ -71,4 +71,21 @@ export function useRequireMe() {
     if (me === null) router.replace(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
   }, [me, router]);
   return me ?? undefined;
+}
+
+/* The State Dental Councils (GET /reference/dental-councils), fetched once per visit. Profiles store a council's code. */
+let councils: Promise<Council[]> | null = null;
+
+/** The councils, and a way to turn a stored code into its name ([] and the code itself until they load). */
+export function useCouncils() {
+  const [list, setList] = useState<Council[]>([]);
+  useEffect(() => {
+    let live = true;
+    (councils ??= reference.councils().catch((e) => ((councils = null), Promise.reject(e))))
+      .then((l) => live && setList(l))
+      .catch(() => {}); // names fall back to codes; the form shows its own error on save
+    return () => void (live = false);
+  }, []);
+  const name = (code: string | null | undefined) => (code ? (list.find((c) => c.code === code)?.name ?? code) : "");
+  return { list, name };
 }

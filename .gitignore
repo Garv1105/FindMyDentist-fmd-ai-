@@ -3,3 +3,16 @@
 /*.jpg
 /*.jpeg
 /*.webp
+
+# screenshots and logs from the Playwright plugin
+.playwright-mcp/
+.claude/ 
+
+# Python backend prototype (server/)
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# brainstorming mockups (local only)
+.superpowers/

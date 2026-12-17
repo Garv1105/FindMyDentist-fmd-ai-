@@ -20,9 +20,8 @@ import Contain from "../Contain";
 import { ChatThread, useAssistant } from "./Assistant";
 import type { Mood } from "./AssistantMascot";
 import { MASCOT_KEYS, MASCOT_OPACITY, PHASES } from "./phases";
+import { TOUCH, WEAK } from "@/lib/device";
 import { RIM, RIM_APEX, RIM_H, RIM_W, rimPath, rimYAt } from "./rim";
-import { useAwake, usePhone } from "@/lib/phone";
-import { stillImg } from "@/lib/stills";
 
 /**
  * Cinematic hero: one scroll timeline (0 → 1) drives every layer, so the sequence
@@ -61,7 +60,7 @@ const stageVars = (height: string) =>
 // WebGL can't render on the server; the sprite stays visible until the model has loaded
 const Mascot3D = dynamic(() => import("./Mascot3D"), { ssr: false });
 const AssistantMascot = dynamic(() => import("./AssistantMascot"), { ssr: false });
-// phones: the rising mascot as pre-rendered frames instead of a live model (no WebGL, no three.js download)
+// touch devices: the rising mascot as a turntable of frames instead (./HeroTurn)
 const HeroTurn = dynamic(() => import("./HeroTurn"), { ssr: false });
 
 const noop = () => () => {};
@@ -87,8 +86,6 @@ export default function Hero() {
 
 function CinematicHero() {
   const ref = useRef<HTMLElement>(null);
-  const awake = useAwake(); // phones: no 3D until the first scroll or touch (the still stands in)
-  const phone = usePhone();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
   const [a0, a1] = PHASES.ai;
@@ -129,6 +126,8 @@ function CinematicHero() {
   const [mascotOn, setMascotOn] = useState(false);
   const [mascotReady, setMascotReady] = useState(false);
   const onMascotReady = useCallback(() => setMascotReady(true), []);
+  // null until the client knows (the still shows meanwhile): phones never start loading the 3D model
+  const touch = useSyncExternalStore(noop, () => (WEAK ? "still" : TOUCH), () => null);
   useMotionValueEvent(p, "change", (v) => {
     const on = v > a0 + 0.02;
     if (on !== aiActive) setAiActive(on); // each flag flips only at its own threshold
@@ -171,7 +170,7 @@ function CinematicHero() {
               {/* the fallback: a still of the GLB, framed like its canvas (170% wide, 1.7:1) */}
               {/* eslint-disable-next-line @next/next/no-img-element -- already sized, optimised WebP */}
               <img
-                {...stillImg("/models/stills/hero-sitting.webp?v=1")}
+                src="/models/stills/hero-sitting.webp?v=2"
                 alt=""
                 decoding="async"
                 className={`absolute inset-y-0 left-1/2 h-full w-[170%] max-w-none -translate-x-1/2 transition-opacity duration-500 ${mascotReady ? "opacity-0" : ""}`}
@@ -179,13 +178,15 @@ function CinematicHero() {
               {/* wider than the sprite box: room for the arms */}
               <div className="absolute inset-y-0 left-1/2 w-[170%] -translate-x-1/2">
                 {/* a model that can't load leaves the sprite (it never reports ready) */}
-                <Contain>
-                  {phone ? (
-                    <HeroTurn rotY={rotY} onReady={onMascotReady} />
-                  ) : (
-                    awake && <Mascot3D active={mascotOn} base={settled ? "Meditate" : "Fly"} rotY={rotY} onReady={onMascotReady} />
-                  )}
-                </Contain>
+                {/* phones: frames that can't load leave the sprite too (frame 0 reports ready) */}
+                {touch === null || touch === "still" ? null : touch ? (
+                  <HeroTurn rotY={rotY} onReady={onMascotReady} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- versioned still, same framing as this box
+                  <Contain fallback={<img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="absolute inset-0 size-full" />}>
+                    <Mascot3D active={mascotOn} base={settled ? "Meditate" : "Fly"} rotY={rotY} onReady={onMascotReady} />
+                  </Contain>
+                )}
               </div>
               <SpeechBubble show={speaking} text="Let me take over…" />
             </div>
@@ -257,10 +258,7 @@ function RotatingHeadline({ className, glow, still }: { className: string; glow?
       </span>
     </>
   );
-  // phones: fade and drift only. Blurring a headline this size is repainted on the CPU every frame of the change
-  const phone = usePhone();
-  const blur = !still && !phone;
-  const hidden = blur ? { opacity: 0, filter: "blur(10px)" } : { opacity: 0 };
+  const hidden = still ? { opacity: 0 } : { opacity: 0, filter: "blur(10px)" };
 
   return (
     <h1 className={`grid text-balance ${className}`}>
@@ -276,7 +274,7 @@ function RotatingHeadline({ className, glow, still }: { className: string; glow?
           aria-hidden
           className="[grid-area:1/1] self-center"
           initial={{ ...hidden, y: still ? 0 : 18 }}
-          animate={blur ? { opacity: 1, filter: "blur(0px)", y: 0 } : { opacity: 1, y: 0 }}
+          animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
           exit={{ ...hidden, y: still ? 0 : -18 }}
           transition={{ duration: 0.46, ease: HEADLINE_EASE }}
         >
@@ -352,8 +350,6 @@ function Earth({
   const hi2 = useTransform(spread, (v) => 50 + v * 50 - 4);
   const hi = useTransform(spread, (v) => 50 + v * 50 + 18);
   const mask = useMotionTemplate`linear-gradient(90deg, transparent ${lo}%, #000 ${lo2}%, #000 ${hi2}%, transparent ${hi}%)`;
-  // the planet is drawn once: 38% outside the lit span, full inside (same result as an unlit copy under a lit one)
-  const earthMask = useMotionTemplate`linear-gradient(90deg, rgb(0 0 0 / 0.38) ${lo}%, #000 ${lo2}%, #000 ${hi2}%, rgb(0 0 0 / 0.38) ${hi}%)`;
   // the travelling glints sit on the measured rim (SVG user units = source-image px)
   const reach = useTransform(spread, (v) => v * (IMG_W / 2));
   const rx = useTransform(reach, (r) => MID + r);
@@ -368,13 +364,11 @@ function Earth({
       className="pointer-events-none absolute left-1/2 w-[var(--ew)] -translate-x-1/2 [contain:layout_paint] will-change-[opacity]"
       style={{ aspectRatio: `${IMG_W} / ${IMG_H}`, opacity: fade, bottom: "var(--eb)" }}
     >
-      {/* the planet, lit outward from the centre. Phones: ~1.5x density is plenty for this soft, dimmed picture (the
-          band is ~1.35 screen-heights wide, so 70vh), instead of 3x pulling the 3840px file */}
-      <motion.div className="absolute inset-0" style={{ WebkitMaskImage: earthMask, maskImage: earthMask }}>
-        <Image src="/img/hero/earth-4320.webp" alt="" fill quality={75} sizes="(max-width: 767px) 70vh, max(100vw, 135vh)" priority className="hero-earth" />
-      </motion.div>
-      {/* horizon light, revealed outward from the centre */}
+      {/* unlit planet */}
+      <Image src="/img/hero/earth-4320.webp" alt="" fill quality={92} sizes="(max-width: 767px) 640px, max(100vw, 135vh)" priority className="hero-earth opacity-[0.38]" />
+      {/* lit planet + horizon light, revealed outward from the centre */}
       <motion.div className="absolute inset-0" style={{ WebkitMaskImage: mask, maskImage: mask }}>
+        <Image src="/img/hero/earth-4320.webp" alt="" fill quality={92} sizes="(max-width: 767px) 640px, max(100vw, 135vh)" loading="eager" className="hero-earth" />
         <motion.svg
           viewBox={`0 0 ${IMG_W} ${IMG_H}`}
           className="absolute inset-0 size-full"
@@ -446,11 +440,9 @@ function getSpeech(): SpeechCtor | null {
 
 /** `active`: on screen (the cinematic hero shows it only once its scroll story reaches the assistant) */
 function HeroAssistantStage({ active }: { active: boolean }) {
-  const awake = useAwake();
-  const phone = usePhone();
-  // phones play the guide's loop (the same character, pre-rendered) once the stage first comes up: never a 3D model
-  const [reached, setReached] = useState(false);
-  if (active && !reached) setReached(true);
+  // its model loads once the chat is first reached
+  const [seen, setSeen] = useState(active);
+  if (active && !seen) setSeen(true);
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const rec = useRef<InstanceType<SpeechCtor> | null>(null);
@@ -649,12 +641,12 @@ function HeroAssistantStage({ active }: { active: boolean }) {
           e.preventDefault();
           send(text);
         }}
-        className="chat-pane flex w-full min-w-0 items-center gap-0.5 rounded-xl p-1.5 transition-[border-color,box-shadow] duration-300 focus-within:border-[color-mix(in_srgb,var(--accent)_40%,transparent)] focus-within:shadow-[0_0_40px_-12px_var(--accent-glow)]"
+        className="chat-pane flex w-full min-w-0 items-center gap-0.5 rounded-[22px] p-1.5 transition-[border-color,box-shadow] duration-300 focus-within:border-[color-mix(in_srgb,var(--accent)_40%,transparent)] focus-within:shadow-[0_0_40px_-12px_var(--accent-glow)]"
       >
-        <button type="button" aria-label="New chat" disabled={!chatting} onClick={() => chat.load(null, [])} className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors hover:text-ink disabled:opacity-40">
+        <button type="button" aria-label="New chat" disabled={!chatting} onClick={() => chat.load(null, [])} className="grid size-11 shrink-0 place-items-center rounded-2xl text-ink-3 transition-colors hover:text-ink disabled:opacity-40">
           <Orbit className="size-[18px]" strokeWidth={1.5} />
         </button>
-        <button type="button" aria-label="Suggest a question" onClick={suggest} className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors hover:text-ink disabled:opacity-40">
+        <button type="button" aria-label="Suggest a question" onClick={suggest} className="grid size-11 shrink-0 place-items-center rounded-2xl text-ink-3 transition-colors hover:text-ink disabled:opacity-40">
           <Lightbulb className="size-[18px]" strokeWidth={1.5} />
         </button>
         <label htmlFor="hero-ai" className="sr-only">
@@ -677,7 +669,7 @@ function HeroAssistantStage({ active }: { active: boolean }) {
             onClick={toggleVoice}
             aria-pressed={listening}
             aria-label={listening ? "Stop voice input" : "Speak your question"}
-            className={`grid size-11 shrink-0 place-items-center rounded-lg transition-colors ${listening ? "bg-[var(--accent-soft)] text-ink" : "text-ink-3 hover:text-ink"}`}
+            className={`grid size-11 shrink-0 place-items-center rounded-2xl transition-colors ${listening ? "bg-[var(--accent-soft)] text-ink" : "text-ink-3 hover:text-ink"}`}
           >
             <Mic className="size-[18px]" strokeWidth={1.5} />
             {listening && <span className="sr-only">Listening</span>}
@@ -687,7 +679,7 @@ function HeroAssistantStage({ active }: { active: boolean }) {
           type="submit"
           aria-label="Send"
           disabled={!text.trim() || chat.typing}
-          className="grid size-11 shrink-0 place-items-center rounded-lg text-[var(--accent)] transition-[opacity,translate,scale] duration-200 active:scale-90 enabled:hover:translate-x-0.5 disabled:opacity-40"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl text-[var(--accent)] transition-[opacity,translate,scale] duration-200 active:scale-90 enabled:hover:translate-x-0.5 disabled:opacity-40"
         >
           <Send className="size-[18px]" strokeWidth={1.75} />
         </button>
@@ -724,24 +716,12 @@ function HeroAssistantStage({ active }: { active: boolean }) {
 
       {/* FMD AI's mascot, floated over its place (above); if its model can't load, the guide's picture stands in */}
       <motion.div style={{ x: fx, y: fy, width: fw, height: fh }} className="pointer-events-none absolute left-0 top-0 z-20">
-        {phone ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- versioned still, cached forever */}
-            <img {...stillImg("/models/stills/guide.webp?v=3")} alt="" decoding="async" className="absolute inset-0 size-full object-contain object-bottom" />
-            {reached && (
-              // eslint-disable-next-line @next/next/no-img-element -- an animated WebP, already sized
-              <img src="/models/loops/guide.webp?v=1" alt="" decoding="async" className="absolute inset-0 size-full object-contain object-bottom" />
-            )}
-          </>
-        ) : awake ? (
-          // eslint-disable-next-line @next/next/no-img-element -- the fallback is a versioned still, cached forever
-          <Contain fallback={<img {...stillImg("/models/stills/guide.webp?v=3")} alt="" decoding="async" className="size-full object-contain object-bottom" />}>
-            <AssistantMascot mood={mood} active={active} />
-          </Contain>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- the same still, until the phone has been touched
-          <img {...stillImg("/models/stills/guide.webp?v=3")} alt="" decoding="async" className="size-full object-contain object-bottom" />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- the fallback is a versioned still, cached forever */}
+        {seen && WEAK && <img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" />}
+        {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
+        <Contain fallback={<img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" />}>
+          {seen && !WEAK && <AssistantMascot mood={mood} active={active} />}
+        </Contain>
       </motion.div>
     </div>
     </MotionConfig>
@@ -761,7 +741,7 @@ function StaticHero() {
         <MascotStage>
           <div className="absolute inset-x-0 bottom-0 mx-auto [--mh:clamp(150px,26svh,260px)] h-[var(--mh)] w-[var(--mh)] -translate-y-[8%]">
             {/* eslint-disable-next-line @next/next/no-img-element -- already sized, optimised WebP */}
-            <img {...stillImg("/models/stills/hero-sitting.webp?v=1")} alt="" decoding="async" className="absolute inset-y-0 left-1/2 h-full w-[170%] max-w-none -translate-x-1/2" />
+            <img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="absolute inset-y-0 left-1/2 h-full w-[170%] max-w-none -translate-x-1/2" />
           </div>
         </MascotStage>
         <div aria-hidden className="hero-rimfront absolute left-1/2 -translate-x-1/2 translate-y-1/2" />

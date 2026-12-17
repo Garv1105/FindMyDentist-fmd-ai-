@@ -2,8 +2,9 @@
 
 import { ArrowRight, Mic } from "lucide-react";
 import { useCallback, useRef, useState, type FormEvent } from "react";
-import { Button, Panel, Tag } from "@/components/app/kit";
+import { Button, ButtonLink, Panel, Tag } from "@/components/app/kit";
 import { Sheet } from "@/components/app/Sheet";
+import { sectionHref } from "../sections";
 import type { DemoUser } from "@/lib/demo";
 import { briefingText, decideAiTask, type AiTask, type ClinicHome } from "@/sample/clinic";
 
@@ -116,10 +117,10 @@ export function TaskCard({ task, clinicId, onChange }: { task: AiTask; clinicId:
           </>
         )}
         {task.status === "approved" && <p className="text-[13.5px] text-ink-2">{DONE_NOTE[task.id] ?? "Approved (demo)"}</p>}
-        {task.status === "done" && (
-          <Button size="sm" variant="secondary">
+        {task.status === "done" && task.opens && sectionHref(`/clinic/${clinicId}`, task.opens) && (
+          <ButtonLink size="sm" variant="secondary" href={sectionHref(`/clinic/${clinicId}`, task.opens)!}>
             {task.actionLabel}
-          </Button>
+          </ButtonLink>
         )}
         {skipped && (
           <Button size="sm" variant="secondary" onClick={() => decide("undo")}>
@@ -157,7 +158,7 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
   const generated = new Date(home.generatedAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
   return (
-    <Panel as="section" className="overflow-hidden p-5 sm:p-6">
+    <Panel as="section" className="jewel overflow-hidden p-5 sm:p-6">
       <div className="pointer-events-none absolute -right-24 -top-36 h-[320px] w-[520px] rounded-full bg-[radial-gradient(closest-side,var(--accent-glow),transparent)] opacity-60" aria-hidden />
       <p className="relative flex items-center gap-2.5 text-[13.5px] text-ink-3">
         <span className="size-7 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#dbe7ff,var(--accent)_45%,#1b2c66_80%)] shadow-[0_0_18px_var(--accent-glow)]" aria-hidden />

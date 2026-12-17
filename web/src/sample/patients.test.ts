@@ -53,10 +53,15 @@ test("plan total = lines − discount", async () => {
 });
 
 test("adding a patient: listed, and needs a name and a 10-digit phone", async () => {
-  const p = await addPatient(C, { name: "Kabir Rao", phone: "98450 77777", dob: "1990-04-02", sex: "M" });
+  const p = await addPatient(C, { name: "Kabir Rao", phone: "98450 77777", ecName: "Asha Rao", ecPhone: "98450 88888", dob: "1990-04-02", sex: "M" });
   assert.equal((await listPatients(C, { q: "kabir" }))[0]?.id, p.id);
-  await assert.rejects(addPatient(C, { name: " ", phone: "9845077777", dob: "1990-04-02", sex: "M" }));
-  await assert.rejects(addPatient(C, { name: "X", phone: "123", dob: "1990-04-02", sex: "M" }));
+  await assert.rejects(addPatient(C, { name: " ", phone: "9845077777", ecName: "Asha Rao", ecPhone: "9845088888", dob: "1990-04-02", sex: "M" }));
+  await assert.rejects(addPatient(C, { name: "X", phone: "123", ecName: "Asha Rao", ecPhone: "9845088888", dob: "1990-04-02", sex: "M" }));
+  assert.deepEqual(p.emergency, { name: "Asha Rao", phone: "+91 98450 88888" });
+  const ok = { name: "X", phone: "9845077777", dob: "1990-04-02", sex: "M" as const };
+  await assert.rejects(addPatient(C, { ...ok, ecName: "", ecPhone: "9845088888" }));
+  await assert.rejects(addPatient(C, { ...ok, ecName: "Y", ecPhone: "123" }));
+  await assert.rejects(addPatient(C, { ...ok, ecName: "Y", ecPhone: "+91 98450 77777" }), /different/);
 });
 
 test("adding a note: signed, newest first, and needs text", async () => {

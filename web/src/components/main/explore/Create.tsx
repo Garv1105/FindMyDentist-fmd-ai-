@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowLeft, Plus, X } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/Link";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button, ButtonLink, Chips, IconButton, Panel, Tag, type Tone } from "@/components/app/kit";
 import { Field, fieldCls } from "@/components/app/Sheet";
@@ -14,16 +15,54 @@ import { following as listFollowing, myPosts, saveDraft, DEID_CHECKS, deleteDraf
 import { getSaved } from "@/sample/saved";
 import { cardsFor, type ProviderCard } from "@/sample/providers";
 import { cardsForJobs, type Job } from "@/sample/jobs";
-import { JobCard } from "../jobs/Jobs";
+import { JobCard } from "../jobs/JobCard";
 import { DentistCard } from "../dentists/Search";
-import { PostCard, Section } from "./Explore";
+import { PostCard } from "./PostCard";
+import { Section } from "./Explore";
+import { canCreate, fromMe, type Viewer } from "@/lib/viewer";
+import { useViewer } from "@/lib/useViewer";
+import { MEDIA } from "@/sample/media";
+import { addStory } from "@/sample/stories";
 
-const KINDS: [Kind, string][] = [
-  ["article", "Article"],
-  ["image", "Image"],
-  ["video", "Video"],
-  ["poll", "Poll"],
+const PHOTO_KEYS = Object.keys(MEDIA).filter((k) => MEDIA[k]!.src.startsWith("/media/feed/") || MEDIA[k]!.src.startsWith("/media/clinics/"));
+const CLIP_KEYS = Object.keys(MEDIA).filter((k) => k.startsWith("clip-"));
+const MOMENT_KEYS = Object.keys(MEDIA).filter((k) => k.startsWith("moment-"));
+
+const KINDS: [Kind | "moment", string, string][] = [
+  ["photo", "Photo", "One photo and a caption"],
+  ["carousel", "Swipe", "2 to 10 photos people swipe through"],
+  ["slides", "Slides", "Short notes on swipeable cards"],
+  ["video", "Clip", "A short vertical clip"],
+  ["poll", "Poll", "Ask a question, see the answers"],
+  ["moment", "Moment", "On your profile for 24 hours"],
 ];
+/** The creator profile a viewer posts moments as (only the demo clinic owner has one so far). */
+const momentCreator = (v: Viewer) => (v.kind === "clinic_owner" && v.clinicId ? v.clinicId : null);
+
+/** Pick from FMD's sample media library (stands in for uploading). */
+function MediaPicker({ keys, picked, max, onChange }: { keys: string[]; picked: string[]; max: number; onChange: (keys: string[]) => void }) {
+  return (
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {keys.map((k) => {
+        const m = MEDIA[k]!;
+        const n = picked.indexOf(k);
+        return (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={n >= 0}
+            aria-label={m.alt}
+            onClick={() => onChange(n >= 0 ? picked.filter((x) => x !== k) : max === 1 ? [k] : picked.length < max ? [...picked, k] : picked)}
+            className={`relative overflow-hidden rounded-[14px] ${m.h > m.w ? "aspect-[9/16]" : "aspect-square"} ${n >= 0 ? "ring-[3px] ring-[var(--accent)]" : ""}`}
+          >
+            <Image src={m.src} alt="" fill sizes="160px" className="object-cover" />
+            {n >= 0 && <span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-[var(--accent)] text-[12px] font-bold text-white">{max === 1 ? "\u2713" : n + 1}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 export const POST_STATUS: Record<DraftStatus, { label: string; tone: Tone }> = {
   draft: { label: "Draft", tone: "muted" },
   in_review: { label: "In review", tone: "accent" },
@@ -43,31 +82,47 @@ function Back() {
 /* ---------------- /explore/new ---------------- */
 
 export function NewPostPage() {
-  const me = useRequireMe();
+  const viewer = useViewer();
   const router = useRouter();
+  const params = useSearchParams();
   const [d, setD] = useState<Draft>(newDraft);
+  const [moment, setMoment] = useState(params.get("type") === "moment");
+  const [momentKey, setMomentKey] = useState<string[]>([]);
   const [link, setLink] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!me) return <div className="app-panel h-64 animate-pulse" aria-busy />;
-  if (me.dentist_profile?.verification_status !== "verified")
+  if (viewer === undefined) return <div className="app-panel h-64 animate-pulse" aria-busy />;
+  if (!canCreate(viewer))
     return (
       <div className="mx-auto grid w-full max-w-[720px] gap-5">
         <Back />
         <Panel className="grid justify-items-start gap-3 p-6">
-          <h1 className="text-[19px] font-medium text-ink">Posting is for verified dentists</h1>
-          <p className="text-[14.5px] text-ink-2">Once FMD has checked your registration, you can share posts in Explore. Company posts open once FMD verifies the company.</p>
-          <ButtonLink href="/account/dentist">Your dentist profile</ButtonLink>
+          <h1 className="text-[19px] font-medium text-ink">{viewer ? "Posting is for dentists, clinics and students" : "Log in to post"}</h1>
+          <p className="text-[14.5px] text-ink-2">
+            {viewer
+              ? "Explore is where verified dentists, clinics and dental students share what they know. You can still appreciate, keep and talk about any post."
+              : "Dentists, clinics and dental students can share posts, clips and moments."}
+          </p>
+          {viewer ? <ButtonLink href="/explore">Back to Explore</ButtonLink> : <ButtonLink href="/login?next=/explore/new">Log in</ButtonLink>}
         </Panel>
       </div>
     );
+  const me = viewer!;
+  const asCreator = momentCreator(me);
+  const shareMoment = async () => {
+    setErr(null);
+    if (!asCreator) return setErr("Moments open once your Explore profile is set up.");
+    if (!momentKey[0]) return setErr("Pick a photo for your moment.");
+    await addStory(me.id, asCreator, momentKey[0], d.body);
+    router.push("/explore");
+  };
 
   const edit = (patch: Partial<Draft>) => (setErr(null), setD((x) => ({ ...x, ...patch })));
   const doImport = () => {
     const r = importPreview(link);
     if ("error" in r) return setErr(r.error);
-    edit({ source: { platform: r.platform, url: r.url, credit: "" }, media: null });
+    edit({ source: { platform: r.platform, url: r.url, credit: "" }, media: [] });
   };
   const go = async (submit: boolean) => {
     setBusy(true);
@@ -86,8 +141,13 @@ export function NewPostPage() {
     kind: d.kind,
     topic: d.topic,
     title: d.title || "Your title",
-    body: d.body || "Your text",
-    author: { id: me.id, name: "You (preview)", specialty: me.dentist_profile.specialisation ?? "", verified: true, kind: "dentist" },
+    caption: d.body || "Your text",
+    tags: d.tags,
+    media: d.media.map((k) => MEDIA[k]!).filter(Boolean),
+    ...(d.treatment?.name ? { treatment: d.treatment } : {}),
+    ...(d.kind === "slides" ? { slides: [{ kicker: "Your notes", text: d.title || "Your title", tone: "accent" as const }, { text: d.body || "Your text", tone: "paper" as const }] } : {}),
+    talk: 0,
+    author: { id: me.id, handle: "you", name: `${me.name} (preview)`, specialty: "", city: "", verified: true, kind: me.kind === "student" ? "student" : me.kind === "clinic_owner" ? "clinic" : "dentist", bookable: false, clinicId: null },
     published_at: new Date(0).toISOString(),
     ...(d.kind === "poll" ? { poll: d.poll.filter((o) => o.trim()) } : {}),
     ...(d.source ? { source: d.source } : {}),
@@ -113,46 +173,58 @@ export function NewPostPage() {
 
       <Section title="1. What kind of post?">
         <div role="radiogroup" aria-label="Post type" className="flex flex-wrap gap-2">
-          {KINDS.map(([k, label]) => (
-            <label
-              key={k}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-[14px] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)] ${d.kind === k ? "border-[var(--accent)] bg-[var(--accent-soft)] text-ink" : "border-line text-ink-2"}`}
-            >
-              <input type="radio" name="kind" className="sr-only" checked={d.kind === k} onChange={() => edit({ kind: k })} />
-              {label}
-            </label>
-          ))}
+          {KINDS.map(([k, label, hint]) => {
+            const on = k === "moment" ? moment : !moment && d.kind === k;
+            return (
+              <label
+                key={k}
+                className={`grid cursor-pointer gap-0.5 rounded-[16px] border px-4 py-3 text-[14px] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)] ${on ? "border-[var(--accent)] bg-[var(--accent-soft)] text-ink" : "border-line text-ink-2"}`}
+              >
+                <input
+                  type="radio"
+                  name="kind"
+                  className="sr-only"
+                  checked={on}
+                  onChange={() => {
+                    if (k === "moment") return setMoment(true);
+                    setMoment(false);
+                    edit({ kind: k, media: [] });
+                  }}
+                />
+                <span className="font-bold">{label}</span>
+                <span className="text-[12.5px] text-ink-3">{hint}</span>
+              </label>
+            );
+          })}
         </div>
       </Section>
 
-      {(d.kind === "image" || d.kind === "video") && (
-        <Section title="2. The image or video">
-          <label className="w-fit cursor-pointer rounded-full border border-line px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-line-strong has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
-            {d.media ? `Replace ${d.media.name}` : `Upload ${d.kind === "image" ? "an image" : "a video"}`}
-            <input
-              type="file"
-              accept={d.kind === "image" ? "image/jpeg,image/png,image/webp" : "video/mp4,video/webm"}
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) edit({ media: { name: f.name, type: f.type, alt: "", captions: null }, source: null });
-              }}
-            />
-          </label>
-          {d.media && d.kind === "image" && (
-            <Field label="Describe the image (alt text)" hint="For people who use screen readers. Required.">
-              <input className={fieldCls} value={d.media.alt} onChange={(e) => edit({ media: { ...d.media!, alt: e.target.value } })} maxLength={200} />
-            </Field>
+      {moment && (
+        <Section title="2. Your moment">
+          {asCreator ? (
+            <>
+              <MediaPicker keys={MOMENT_KEYS} picked={momentKey} max={1} onChange={setMomentKey} />
+              <Field label="A line on it (optional)">
+                <input className={fieldCls} value={d.body} onChange={(e) => edit({ body: e.target.value })} maxLength={120} />
+              </Field>
+              {err && <Notice kind="error">{err}</Notice>}
+              <div>
+                <Button onClick={shareMoment}>Share moment</Button>
+              </div>
+            </>
+          ) : (
+            <p className="text-[14.5px] text-ink-2">Moments open once your Explore profile is set up. Posts, clips and polls work now.</p>
           )}
-          {d.media && d.kind === "video" && (
-            <label className="w-fit cursor-pointer rounded-full border border-line px-4 py-2 text-[13.5px] text-ink-2 hover:border-line-strong">
-              {d.media.captions ? `Captions: ${d.media.captions}` : "Add captions (.vtt or .srt), recommended"}
-              <input type="file" accept=".vtt,.srt" className="sr-only" onChange={(e) => e.target.files?.[0] && edit({ media: { ...d.media!, captions: e.target.files[0].name } })} />
-            </label>
-          )}
+        </Section>
+      )}
+
+      {!moment && (d.kind === "photo" || d.kind === "carousel" || d.kind === "video") && (
+        <Section title={`2. ${d.kind === "video" ? "Your clip" : d.kind === "carousel" ? "Your photos (in order)" : "Your photo"}`}>
+          <p className="text-[13.5px] text-ink-3">In this preview you pick from FMD&apos;s sample photos instead of uploading.</p>
+          <MediaPicker keys={d.kind === "video" ? CLIP_KEYS : PHOTO_KEYS} picked={d.media} max={d.kind === "carousel" ? 10 : 1} onChange={(media) => edit({ media, source: null })} />
           <p className="text-[13.5px] text-ink-3">Or link to your post on YouTube, Instagram or LinkedIn. FMD links to it and credits the creator; it doesn&apos;t copy it.</p>
           <div className="flex flex-wrap gap-2">
-            <input className={`${fieldCls} min-w-0 flex-1`} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://youtu.be/…" aria-label="Link to the original post" />
+            <input className={`${fieldCls} min-w-0 flex-1`} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://youtu.be/..." aria-label="Link to the original post" />
             <Button variant="secondary" onClick={doImport}>
               Link it
             </Button>
@@ -167,10 +239,16 @@ export function NewPostPage() {
               </Field>
             </div>
           )}
+          <Field label="Treatment shown (optional)" hint="Shows as a chip on the photo, e.g. Clear aligners, 9 months.">
+            <div className="flex flex-wrap gap-2">
+              <input className={`${fieldCls} min-w-0 flex-1`} placeholder="Treatment" value={d.treatment?.name ?? ""} onChange={(e) => edit({ treatment: e.target.value ? { name: e.target.value, duration: d.treatment?.duration } : undefined })} maxLength={40} />
+              <input className={`${fieldCls} w-40`} placeholder="How long" value={d.treatment?.duration ?? ""} onChange={(e) => edit({ treatment: d.treatment ? { ...d.treatment, duration: e.target.value || undefined } : undefined })} maxLength={20} aria-label="How long the treatment took" />
+            </div>
+          </Field>
         </Section>
       )}
 
-      <Section title={`${d.kind === "image" || d.kind === "video" ? 3 : 2}. Words and tags`}>
+      <Section title={`${d.kind === "poll" || d.kind === "slides" ? 2 : 3}. Words and tags`}>
         <Field label="Title">
           <input className={fieldCls} value={d.title} onChange={(e) => edit({ title: e.target.value })} maxLength={120} />
         </Field>
@@ -258,7 +336,7 @@ export function NewPostPage() {
         </Field>
       </Section>
 
-      {preview && <PostCard p={previewItem} userId={null} onChange={() => undefined} full />}
+      {preview && <PostCard p={previewItem} viewer={null} onChange={() => undefined} full />}
       {err && <Notice kind="error">{err}</Notice>}
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => go(true)} disabled={busy}>
@@ -375,7 +453,7 @@ export function SavedPage() {
           <ul className="mx-auto grid w-full max-w-[720px] gap-5">
             {posts.map((p) => (
               <li key={p.id}>
-                <PostCard p={p} userId={me.id} onChange={load} />
+                <PostCard p={p} viewer={fromMe(me)} onChange={load} />
               </li>
             ))}
           </ul>

@@ -1,12 +1,13 @@
 "use client";
 
-import { Bookmark, Flag, Heart, Info, MessageCircle, UserPlus } from "lucide-react";
-import Link from "next/link";
+import { Keep } from "@/components/main/explore/icons";
+import { Flag, Heart, Info, MessageCircle, UserPlus } from "lucide-react";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { REPORT_CATEGORIES } from "@/lib/catalog";
 import { api, type Me } from "@/lib/me";
 import { inputCls, Notice } from "../Page";
-import { SponsoredBadge } from "../ui";
+import { SponsoredBadge } from "@/components/badges";
 
 export type FeedItem = {
   id: string;
@@ -34,7 +35,7 @@ export function FeedCard({ item, me, onChange }: { item: FeedItem; me: Me | null
   const [cat, setCat] = useState("");
   const [msg, setMsg] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const signedIn = !!me;
-  const need = () => setMsg({ kind: "error", text: "Sign in to do that." });
+  const need = () => setMsg({ kind: "error", text: "Log in to do that." });
 
   const react = async (what: "like" | "save") => {
     if (!signedIn) return need();
@@ -147,7 +148,7 @@ export function FeedCard({ item, me, onChange }: { item: FeedItem; me: Me | null
           <MessageCircle className="size-4" strokeWidth={1.5} /> {it.comments}
         </Btn>
         <Btn onClick={() => react("save")} pressed={it.saved} label={it.saved ? "Saved" : "Save"}>
-          <Bookmark className="size-4" strokeWidth={1.5} fill={it.saved ? "currentColor" : "none"} />
+          <Keep size={18} filled={it.saved} /> {it.saved ? "Saved" : "Save"}
         </Btn>
         <Btn onClick={() => (signedIn ? setPanel(panel === "report" ? "" : "report") : need())} pressed={panel === "report"} label="Report" className="ml-auto">
           <Flag className="size-4" strokeWidth={1.5} />

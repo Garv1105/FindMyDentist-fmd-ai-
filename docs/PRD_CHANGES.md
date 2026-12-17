@@ -18,6 +18,7 @@ The PRD (`FMD_Master_PDR_Expanded_Revised.pdf`, 2 Oct 2026 + annex 4 Oct 2026) i
 | P8 | §6.8 Reports: no-show rate | No-shows ÷ (attended + no-shows) (stage 1 build) | **The reports spec's formula everywhere:** no-shows ÷ (attended + no-shows + late cancels), where a late cancel is a patient cancelling with under 24 hours' notice; visits the clinic cancelled are left out. The Clinic Pulse tile uses it too, so every number agrees. | Owner · 9 Nov 2026 |
 | P9 | §6.8 Reports: access | Front desk: daily collection sheet only | **Front desk also sees utilisation, no-shows, patient base, recall and pending treatment, with every ₹ figure left out.** Revenue analysis, case acceptance, new patients by source and the GST register stay with the owner. | Owner · 9 Nov 2026 |
 | P10 | §7 AI manager; reports actions | – | **The AI only drafts:** recall, follow-up and thank-you messages wait for staff approval before anything is sent. The referral list is for thank-you notes only, never rewards. | Owner · 9 Nov 2026 |
+| P11 | §8.1 Scholar access and pricing; §14 (Scholar ₹350 upgrade) | Base access has usage limits; a tentative ₹350 extra once they run out | **FMD Scholar is unlimited with the student membership.** No quotas, meters or "questions left" anywhere, and no ₹350 extra. Scholar's Usage page is being replaced by a Progress page (study progress, weak topics, suggestions). | Owner · 16 Nov 2026 |
 
 ## How it looks (design decisions not covered by the PRD)
 

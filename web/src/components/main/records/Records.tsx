@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Download, FileText, Grid2x2, List, Pencil, Share2, ShieldCheck, Trash2, Upload } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Button, ButtonLink, Panel, Tag } from "@/components/app/kit";

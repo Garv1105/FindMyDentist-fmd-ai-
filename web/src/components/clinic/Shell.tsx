@@ -2,20 +2,26 @@
 
 import {
   BarChart3, CalendarDays, Check, ChevronDown, CreditCard, House, ListChecks, LogOut, MapPin, Menu,
-  Settings, Sparkles, Users, UsersRound, X, type LucideIcon,
+  Settings, Sparkles, Users, UsersRound, X, Briefcase, Compass, MessageCircle, type LucideIcon,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/nav/ThemeSwitcher";
+import { sectionHref } from "./sections";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ButtonLink, IconButton, Panel } from "@/components/app/kit";
-import { canOpenClinic, type DemoUser } from "@/lib/demo";
+import { type DemoUser } from "@/lib/demo";
+import { logout, useMe } from "@/lib/me";
+import { clinicPerson } from "@/lib/workspaces";
 import { useDemoUser } from "@/lib/useDemoUser";
 import { cleanBranch, cleanDate, getClinic, getClinicHome, type Clinic } from "@/sample/clinic";
-import { ClinicAi } from "./ClinicAi";
+import dynamic from "next/dynamic";
+import { DEMO_MODE } from "@/toggle";
 import { useDismiss } from "./dismiss";
 import { Notifications } from "./Notifications";
-import { ThemeToggle } from "@/components/nav/ThemeSwitcher";
+
+const ClinicAi = dynamic(() => import("./ClinicAi").then((m) => m.ClinicAi), { ssr: false });
 
 /* ---------------- dates (IST) ---------------- */
 
@@ -64,6 +70,13 @@ const NAV: [slug: string, label: string, Icon: LucideIcon, count?: NavKey][] = [
   ["team", "Team", Users],
   ["settings", "Settings", Settings],
 ];
+/** Links out to FMD Main from the clinic sidebar. */
+const MAIN_LINKS: [href: string, label: string, Icon: LucideIcon][] = [
+  ["/jobs", "Jobs", Briefcase],
+  ["/explore", "Explore", Compass],
+  ["/messages", "Chats", MessageCircle],
+];
+
 export const SECTION_TITLES = Object.fromEntries(NAV.map(([slug, label]) => [slug, label]));
 /** An associate dentist works from their own schedule, patients and tasks, and keeps their profile in Settings. */
 const DENTIST_SECTIONS = new Set(["", "calendar", "patients", "tasks", "settings"]);
@@ -80,7 +93,7 @@ function SideNav({ ctx, section, counts, onPick }: { ctx: ClinicCtx; section: st
   return (
     <div className="flex h-full flex-col gap-1">
       <div className="flex items-center gap-2.5 px-2 pb-3">
-        <Link href={to("")} onClick={onPick} aria-label="FMD Clinic home">
+        <Link href="/" aria-label="FindMyDentist home">
           <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} className="h-9 w-auto" />
         </Link>
         <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">Clinic</span>
@@ -95,6 +108,15 @@ function SideNav({ ctx, section, counts, onPick }: { ctx: ClinicCtx; section: st
         {navFor(user.role).map(([slug, label, Icon, key]) => {
           const on = section === slug;
           const n = key ? counts[key] : undefined;
+          const href = sectionHref(base, slug);
+          if (!href)
+            return (
+              <span key={slug} aria-disabled className="flex cursor-default items-center gap-3 rounded-xl px-3 py-2.5 text-[14.5px] text-ink-4">
+                <Icon className="size-[18px] shrink-0" strokeWidth={1.5} />
+                {label}
+                <span className="ml-auto rounded-full border border-line px-2 text-[11px] text-ink-3">Soon</span>
+              </span>
+            );
           return (
             <Link
               key={slug}
@@ -115,6 +137,14 @@ function SideNav({ ctx, section, counts, onPick }: { ctx: ClinicCtx; section: st
             </Link>
           );
         })}
+        {/* FMD Main is the same account: Explore to share and learn, Jobs to hire or be hired, Chats for both */}
+        <p className="mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-3">FMD Main</p>
+        {MAIN_LINKS.map(([href, label, Icon]) => (
+          <Link key={href} href={href} onClick={onPick} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14.5px] text-ink-2 transition-colors hover:bg-[var(--surface-glass)] hover:text-ink">
+            <Icon className="size-[18px] shrink-0" strokeWidth={1.5} />
+            {label}
+          </Link>
+        ))}
       </nav>
       <div className="mt-auto flex shrink-0 items-center gap-3 border-t border-line px-2 pt-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[13px] font-semibold text-ink ring-[1.5px] ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]">
@@ -125,11 +155,12 @@ function SideNav({ ctx, section, counts, onPick }: { ctx: ClinicCtx; section: st
           <span className="block text-[13px] text-ink-3">{user.title}</span>
         </span>
         <IconButton
-          label="Sign out"
+          label="Log out"
           className="size-9"
-          onClick={() => {
+          onClick={async () => {
+            await logout().catch(() => undefined);
             signOut();
-            router.push("/demo");
+            router.push("/login");
           }}
         >
           <LogOut className="size-4" strokeWidth={1.5} />
@@ -200,6 +231,9 @@ function TopBar({ ctx, section, onMenu, menuBtn }: { ctx: ClinicCtx; section: st
       <IconButton ref={menuBtn} label="Open menu" className="lg:hidden" onClick={onMenu}>
         <Menu className="size-[18px]" strokeWidth={1.5} />
       </IconButton>
+      <Link href="/" aria-label="FindMyDentist home" className="shrink-0 lg:hidden">
+        <Image src="/img/logo-fmd.webp" alt="" width={337} height={180} className="h-8 w-auto" />
+      </Link>
       <h1 className="mr-auto text-[17px] font-medium text-ink">
         {SECTION_TITLES[section] ?? "FMD Clinic"}
         <span className="ml-2 hidden text-[14.5px] font-normal text-ink-3 sm:inline">{longDate(date)}</span>
@@ -230,7 +264,7 @@ function TopBar({ ctx, section, onMenu, menuBtn }: { ctx: ClinicCtx; section: st
         }))}
       />
       <ThemeToggle />
-      <Notifications clinicId={clinic.id} base={base} />
+      {DEMO_MODE && <Notifications clinicId={clinic.id} base={base} />}
     </header>
   );
 }
@@ -268,13 +302,17 @@ export function ChooseDemo({ next }: { next: string }) {
 
 /* ---------------- shell ---------------- */
 
-export function ClinicShell({ children }: { children: ReactNode }) {
+export function ClinicShell({ seedUser, seedClinic, children }: { seedUser: DemoUser | null; seedClinic: Clinic | null; children: ReactNode }) {
   const { clinicId } = useParams<{ clinicId: string }>();
   const path = usePathname();
   const params = useSearchParams();
   const router = useRouter();
-  const { user } = useDemoUser();
-  const [clinic, setClinic] = useState<Clinic | null | undefined>(undefined);
+  const { user: demo } = useDemoUser();
+  const me = useMe();
+  // the demo role if it works here, else the logged-in account's own membership of this clinic
+  // (until the browser has read who that is: whoever the server saw)
+  const user = clinicPerson(me, demo === undefined ? seedUser : demo, clinicId) ?? (demo === undefined || me === undefined ? undefined : null);
+  const [clinic, setClinic] = useState<Clinic | null | undefined>(seedClinic ?? undefined);
   const [counts, setCounts] = useState<Partial<Record<NavKey, number>>>({});
   const [menu, setMenu] = useState(false);
   const drawer = useRef<HTMLDivElement>(null);
@@ -305,10 +343,10 @@ export function ClinicShell({ children }: { children: ReactNode }) {
     getClinic(clinicId).then(setClinic);
   }, [clinicId]);
 
-  const allowed = canOpenClinic(user ?? null, clinicId);
+  const allowed = Boolean(user);
   const branchId = clinic ? cleanBranch(params.get("branch"), clinic) : "main";
   useEffect(() => {
-    if (!clinic || !allowed) return;
+    if (!clinic || !allowed || !DEMO_MODE) return; // the backend has no schedule or tasks to count yet
     getClinicHome(clinic.id, { date: todayIst(), branchId }).then((h) =>
       setCounts({
         calendar: h.counts.total,
@@ -318,10 +356,20 @@ export function ClinicShell({ children }: { children: ReactNode }) {
     );
   }, [clinic, allowed, branchId, path]);
 
+  // the backend only shows a clinic to its signed-in members, so a signed-out visitor logs in first
+  if (!DEMO_MODE && me === null)
+    return <Centered title="Log in to open FMD Clinic" text="Use the same FMD account you use everywhere." action={<ButtonLink href={`/login?next=${encodeURIComponent(path)}`}>Log in</ButtonLink>} />;
   if (user === undefined || clinic === undefined) return <div className="min-h-dvh" aria-busy />;
   if (clinic === null)
     return <Centered title="Clinic not found" text="This link doesn't match a clinic you can open." action={<ButtonLink href="/clinic" variant="secondary">Back to your clinics</ButtonLink>} />;
-  if (!user || !allowed) return <ChooseDemo next={path} />;
+  if (!user || !allowed)
+    return DEMO_MODE ? (
+      <ChooseDemo next={path} />
+    ) : me ? (
+      <Centered title="You're not on this clinic's team" text="Ask the clinic's owner to invite you. Their invitation link adds you to the team." action={<ButtonLink href="/clinic" variant="secondary">Your clinics</ButtonLink>} />
+    ) : (
+      <Centered title="Log in to open FMD Clinic" text="Use the same FMD account you use everywhere." action={<ButtonLink href={`/login?next=${encodeURIComponent(path)}`}>Log in</ButtonLink>} />
+    );
 
   const base = `/clinic/${clinic.id}`;
   const section = path.slice(base.length + 1).split("/")[0] ?? "";
@@ -340,8 +388,8 @@ export function ClinicShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
-      {/* FMD AI, on every page of the clinic */}
-      <ClinicAi />
+      {/* FMD AI, on every page of the clinic (demo: it reads the demo clinic's data) */}
+      {DEMO_MODE && <ClinicAi />}
       {menu && (
         <div className="lg:hidden">
           <div className="fixed inset-0 z-40 bg-black/60" aria-hidden />

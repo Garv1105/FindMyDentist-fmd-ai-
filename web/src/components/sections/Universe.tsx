@@ -32,7 +32,6 @@ import {
   type ReactNode,
 } from "react";
 import { Container, SectionHeader } from "../ui";
-import { usePhone } from "@/lib/phone";
 import { Atmosphere } from "./LowerWorld";
 import { ClinicWindow, Phone } from "./Products";
 
@@ -73,9 +72,6 @@ const span = (v: number, [a, b]: [number, number]) =>
   smooth(Math.min(1, Math.max(0, (v - a) / (b - a))));
 
 /** One tile: flies in from `from` as `progress` passes its stretch; glass, sheen, pointer light and tilt. */
-// a tile at rest; its opacity and y are left to the one-off rise on phones
-const PHONE_REST = { x: 0, rotateX: 0, rotateY: 0, rotate: 0, scale: 1, filter: "none" };
-
 function Tile({
   i,
   from,
@@ -106,8 +102,6 @@ function Tile({
   const filter = useTransform(k, (v) =>
     v > 0.98 ? "none" : `blur(${(1 - v) * 6}px)`,
   ); // none once in: blur is costly
-  // phones: no scroll-driven blur at all; a changing blur is repainted on the CPU every scroll frame
-  const phone = usePhone();
   const ref = useRef<HTMLDivElement>(null);
   const set = (vars: Record<string, string>) =>
     Object.entries(vars).forEach(([key, val]) =>
@@ -119,20 +113,8 @@ function Tile({
       style={
         still
           ? undefined
-          : phone
-            ? // explicit resting values, not left out: the first render (before the phone is known) has already set
-              // scattered ones, and a style key that disappears is simply no longer updated
-              PHONE_REST
-            : { x, y, rotateX, rotateY, rotate, scale, opacity, filter }
+          : { x, y, rotateX, rotateY, rotate, scale, opacity, filter }
       }
-      // phones: no scroll-linked flight (eight tiles re-tilted in 3D every scroll frame); each rises in once instead
-      {...(phone && !still
-        ? {
-            whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true, margin: "0px 0px -6% 0px" },
-            transition: { duration: 0.55, delay: (i % 2) * 0.08, ease: [0.22, 1, 0.36, 1] as const },
-          }
-        : {})}
     >
       <div
         ref={ref}
@@ -438,13 +420,12 @@ function Word({
   const filter = useTransform(k, (v) =>
     v > 0.98 ? "none" : `blur(${(1 - v) * 4}px)`,
   );
-  const phone = usePhone(); // phones: rise and turn only, no scroll-driven blur
   return (
     // the mask: a line box with a little room for descenders
     <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
       <motion.span
         className="inline-block origin-bottom-left"
-        style={still ? undefined : { y, rotate, filter: phone ? "none" : filter }}
+        style={still ? undefined : { y, rotate, filter }}
       >
         {children}
       </motion.span>
@@ -508,7 +489,7 @@ export default function Universe() {
           <div className="lg:sticky lg:top-[90px]">
             <div
               ref={grid}
-              className="relative grid grid-cols-[minmax(0,1fr)] gap-3 [perspective:1600px] sm:grid-cols-2 lg:auto-rows-[200px] lg:grid-cols-6"
+              className={`${live ? "" : "bento-paused"} relative grid grid-cols-[minmax(0,1fr)] gap-3 [perspective:1600px] sm:grid-cols-2 lg:auto-rows-[200px] lg:grid-cols-6`}
             >
               {/* FMD ONE: the phone, floating, bleeding off the tile */}
               <Tile

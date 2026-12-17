@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
+import { demoClinicPerson } from "@/lib/demoServer";
+import { getClinic } from "@/sample/clinic";
 import { ClinicShell } from "@/components/clinic/Shell";
 
 export const metadata: Metadata = {
@@ -11,10 +13,20 @@ export const metadata: Metadata = {
 export const instant = false;
 
 /** Search params (date, branch) are request-time data, so the shell streams in behind Suspense. */
-export default function ClinicLayout({ children }: { children: ReactNode }) {
+async function Frame({ params, children }: { params: Promise<{ clinicId: string }>; children: ReactNode }) {
+  const { clinicId } = await params;
+  const user = await demoClinicPerson(clinicId);
+  return (
+    <ClinicShell seedUser={user} seedClinic={user && (await getClinic(clinicId))}>
+      {children}
+    </ClinicShell>
+  );
+}
+
+export default function ClinicLayout({ params, children }: { params: Promise<{ clinicId: string }>; children: ReactNode }) {
   return (
     <Suspense fallback={<div className="min-h-dvh" aria-busy />}>
-      <ClinicShell>{children}</ClinicShell>
+      <Frame params={params}>{children}</Frame>
     </Suspense>
   );
 }

@@ -279,7 +279,7 @@ export function findRecipients(q: string): Recipient[] {
   if (t.length < 2) return [];
   const dentists = search({ q: t })
     .items.slice(0, 6)
-    .map((p): Recipient => ({ kind: "dentist", id: p.id, name: p.name, detail: `${p.specialty} · ${p.clinic.name}, ${p.clinic.city}` }));
+    .map((p): Recipient => ({ kind: "dentist", id: p.id, name: p.name, detail: p.clinic ? `${p.specialty} · ${p.clinic.name}, ${p.clinic.city}` : p.specialty }));
   const clinics = CLINICS.filter((c) => `${c.name} ${c.area} ${c.city}`.toLowerCase().includes(t))
     .slice(0, 4)
     .map((c): Recipient => ({ kind: "clinic", id: c.id, name: c.name, detail: `Clinic · ${c.area}, ${c.city}` }));

@@ -5,7 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, Empty, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { getProfile, getSettings, setAiPermission, updateClinicSettings, updateProfile, type ClinicSettings, type DentistProfile } from "@/sample/team";
+import { DEMO_MODE } from "@/toggle";
 import { useClinic } from "../Shell";
+import { LiveSettings } from "./LiveSettings";
 
 const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
@@ -13,7 +15,12 @@ const seg = (on: boolean) => `shrink-0 rounded-full border px-3.5 py-1.5 text-[1
 const COUNCILS = ["Karnataka State Dental Council", "Tamil Nadu State Dental Council", "Maharashtra State Dental Council", "Delhi State Dental Council", "Kerala State Dental Council", "Dental Council of India"];
 type Tab = "profile" | "clinic" | "ai";
 
+/** The demo clinic's settings, or the real clinic's details on the FastAPI backend. */
 export function Settings() {
+  return DEMO_MODE ? <DemoSettings /> : <LiveSettings />;
+}
+
+function DemoSettings() {
   const { user } = useClinic();
   const isOwner = user.role === "clinic_owner";
   const tabs: [Tab, string][] = user.role === "dentist" ? [["profile", "My profile"]] : [["profile", "My profile"], ["clinic", "Clinic"], ["ai", "AI permissions"]];
@@ -58,8 +65,6 @@ function MyProfile() {
           <dd className="text-ink">{user.name}</dd>
           <dt className="text-ink-3">Role</dt>
           <dd className="text-ink">{user.title}</dd>
-          <dt className="text-ink-3">Mobile</dt>
-          <dd className="text-ink">{user.phone}</dd>
         </dl>
       </Panel>
 

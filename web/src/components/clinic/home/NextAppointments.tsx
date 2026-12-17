@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Empty, Panel, Tag, type Tone } from "@/components/app/kit";
 import type { Appointment, ApptStatus } from "@/sample/clinic";
 

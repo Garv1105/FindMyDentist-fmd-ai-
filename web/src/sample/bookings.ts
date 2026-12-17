@@ -47,13 +47,11 @@ export type Booking = {
 
 export type Input = { dentist_id: string; type: TypeKey; start?: number; window?: Window; for: Booking["for"]; notes: string | null };
 
-type BookingErrorCode = "slot_taken" | "duplicate" | "not_open" | "not_allowed" | "not_found";
-
-// fields written out (not as constructor parameter properties) so node --test can strip the types
+// fields written out (not constructor parameter properties) so Node's test runner can strip the types
 export class BookingError extends Error {
-  readonly code: BookingErrorCode;
+  readonly code: "slot_taken" | "duplicate" | "not_open" | "not_allowed" | "not_found";
   readonly bookingId?: string;
-  constructor(message: string, code: BookingErrorCode, bookingId?: string) {
+  constructor(message: string, code: BookingError["code"], bookingId?: string) {
     super(message);
     this.code = code;
     this.bookingId = bookingId;
@@ -76,6 +74,7 @@ async function base(dentistId: string) {
   const p = await getProvider(dentistId);
   if (!p) throw new BookingError("That dentist isn't on FMD.", "not_found");
   const c = p.clinicDetails;
+  if (!c) throw new BookingError("This dentist can't be booked on FMD yet.", "not_found");
   return {
     dentist: { id: p.id, name: p.name, specialty: p.specialty, photo: p.photo },
     clinic: { id: c.id, name: c.name, area: c.area, city: c.city, address: c.address, mapUrl: c.mapUrl },
@@ -126,7 +125,7 @@ async function seed(now: number): Promise<Booking[]> {
       { at: iso(past - 5 * day), type: "confirmed", by: "clinic" },
       { at: iso(past + 30 * 60_000), type: "completed", by: "clinic" },
     ]),
-    await make("demo-cncl-02", "meenakshi-pillai", "cleaning", cancelled, "cancelled_by_clinic", [
+    await make("demo-cncl-02", "ananya-gupta", "cleaning", cancelled, "cancelled_by_clinic", [
       { at: iso(cancelled - 4 * day), type: "requested", by: "you" },
       { at: iso(cancelled - 4 * day), type: "confirmed", by: "clinic" },
       { at: iso(cancelled - day), type: "cancelled", by: "clinic", note: "The dentist is unwell that day. Sorry: please book another time." },

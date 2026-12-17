@@ -2,11 +2,12 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ExternalLink, GraduationCap, Languages, MapPin, Navigation, Phone, Clock, Wallet, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/me";
 import { Avatar, Verification, type ProviderProfile } from "../providers";
-import { Chip, SponsoredBadge } from "../ui";
+import { Chip } from "../ui";
+import { SponsoredBadge } from "@/components/badges";
 
 export default function ProfileDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   return <AnimatePresence>{id && <Drawer key={id} id={id} onClose={onClose} />}</AnimatePresence>;
@@ -89,7 +90,7 @@ export function ProfileBody({ p }: { p: ProviderProfile }) {
           </div>
           <h2 className="mt-2 text-[22px] font-light tracking-[-0.02em] text-ink">{p.name}</h2>
           <p className="text-[13.5px] text-ink-3">{p.specialty}</p>
-          <p className="mt-1.5 text-[12px] text-ink-4">No patient reviews yet</p>
+          <p className="mt-1.5 text-[12px] text-ink-4">No patient ratings yet</p>
         </div>
       </div>
 

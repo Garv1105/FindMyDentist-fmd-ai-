@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Check, CircleCheck, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Button, ButtonLink, Panel, Tag, type Tone } from "@/components/app/kit";
@@ -45,7 +45,7 @@ const TONE: Record<Status, Tone> = {
 const STEPS = [
   ["You ask", "Tell us what you need, where, and when."],
   ["We call you", "A coordinator gets in touch the way you prefer."],
-  ["We arrange options", "Verified dentists, times and fees that fit."],
+  ["We arrange options", "Verified dentists and times that fit."],
   ["You decide", "Nothing is booked or paid until you say yes."],
 ];
 /** a demo coordinator replies within seconds; the page checks again every few */
@@ -120,7 +120,7 @@ export function EdgePage() {
 }
 
 function RequestForm({ userId, phone, email, onDone }: { userId: string; phone: string; email: string | null; onDone: (e: Enquiry) => void }) {
-  const [f, setF] = useState<Input>({ need: "", area: "", timing: "This week", method: "phone", value: fmtPhone(phone), best_time: "Any time", notes: "", consent: false });
+  const [f, setF] = useState<Input>({ need: "", area: "", timing: "This week", method: "phone", value: fmtPhone(phone), alt: "", best_time: "Any time", notes: "", consent: false });
   const [err, setErr] = useState<string | null>(null);
   const set = <K extends keyof Input>(k: K, v: Input[K]) => (setErr(null), setF((x) => ({ ...x, [k]: v })));
   // switching method fills in the matching contact detail from the account
@@ -179,6 +179,9 @@ function RequestForm({ userId, phone, email, onDone }: { userId: string; phone: 
           </div>
           <Field label={f.method === "email" ? "Email address" : "Mobile number"}>
             <input className={`${fieldCls} sm:max-w-[320px]`} value={f.value} onChange={(e) => set("value", e.target.value)} inputMode={f.method === "email" ? "email" : "tel"} />
+          </Field>
+          <Field label="Alternate number (optional)" hint="We call it only if we can't reach you.">
+            <input className={`${fieldCls} sm:max-w-[320px]`} value={f.alt} onChange={(e) => set("alt", e.target.value)} type="tel" inputMode="tel" autoComplete="off" maxLength={20} placeholder="98765 43210" />
           </Field>
         </fieldset>
         <Field label="Anything else? (optional)" hint="Only what helps us arrange care, like access needs. Please don't add your medical history here.">

@@ -3,7 +3,10 @@
  * the real backend by changing this module only. Appointments are generated for whatever date is asked, so the demo
  * never looks stale; approvals and ticks live in memory and reset on reload.
  */
+import { clinics } from "../lib/fmd.ts";
 import { FMD_SOURCES, hash, pick, visitorsFor, type Source } from "./people.ts";
+
+import { SPECIALTIES, visitsAtClinic } from "./consults.ts";
 
 export type ApptStatus = "booked" | "unconfirmed" | "confirmed" | "checked_in" | "completed" | "no_show" | "cancelled";
 
@@ -31,6 +34,8 @@ export type Appointment = {
   newPatient?: boolean;
   /** why a no-show or cancelled visit was missed, picked from a list at the desk */
   missed?: { reason: string; rebooked: boolean; cancel?: { by: "patient" | "clinic"; noticeHours: number } };
+  /** a visiting consultant hired through Jobs › Consultation (sample/consults.ts): shown tagged "Hired consultant" */
+  consultant?: true;
 };
 
 export type AiTask = {
@@ -41,6 +46,8 @@ export type AiTask = {
   needsApproval: boolean;
   status: "proposed" | "approved" | "skipped" | "done";
   actionLabel: string;
+  /** done tasks: the clinic section (slug) the action opens */
+  opens?: string;
   preview?: { recipients: string[]; message: string } | { lines: [string, string][]; total: string };
 };
 
@@ -236,6 +243,7 @@ const TASKS: Record<string, AiTask[]> = {
       needsApproval: false,
       status: "done",
       actionLabel: "Open sheet",
+      opens: "billing",
     },
   ],
   kora: [
@@ -247,6 +255,7 @@ const TASKS: Record<string, AiTask[]> = {
       needsApproval: false,
       status: "done",
       actionLabel: "Open list",
+      opens: "patients",
     },
   ],
 };
@@ -421,7 +430,12 @@ export function dayAppointments(branchId: string, date: string, now: Date): Appo
           const source: Source = flags.viaFmd ? "FMD Main search" : "Phone";
           return { id, branchId, patientName, start, minutes, type, dentist, chair, status, viaFmd: Boolean(flags.viaFmd), source, bookedDaysAhead: hash(id) % 15, reminderDelivered: true, newPatient: plannedNew(id) };
         });
-  return [...planned, ...(added.get(date) ?? []).filter((a) => a.branchId === branchId)]
+  // ponytail: consultant visits go to the main branch; pick a branch when agreeing once clinics have several in use
+  const consults = branchId !== "main" ? [] : visitsAtClinic(CLINIC.id, date).map((r): Appointment => ({
+    id: `${branchId}-${date}-${r.start}-c${r.id}`, branchId, patientName: r.consultant.name, start: `${date}T${r.start}:00+05:30`, minutes: r.minutes,
+    type: r.procedure, dentist: SPECIALTIES[r.consultant.specialty], chair: "Visiting", status: date < today ? "completed" : "confirmed", viaFmd: false, consultant: true,
+  }));
+  return [...planned, ...consults, ...(added.get(date) ?? []).filter((a) => a.branchId === branchId)]
     .map((a) => ({ ...a, status: statusOverride.get(a.id) ?? a.status }))
     .sort((a, b) => a.start.localeCompare(b.start));
 }
@@ -432,6 +446,12 @@ const withDone = (f: FollowUp): FollowUp => ({ ...f, done: followUpDone.get(f.id
 /* ---------------- API ---------------- */
 
 export async function getClinic(clinicId: string): Promise<Clinic | null> {
+  // the FastAPI backend (GET /clinics/{id}, members only: anyone else gets a 404); one branch until it has branches
+  if (process.env.NEXT_PUBLIC_FMD_DEMO === "0")
+    return clinics.get(clinicId).then(
+      ({ clinic: c }) => ({ id: c.id, name: c.name, city: c.city, branches: [{ id: "main", name: "Main", area: c.city }] }),
+      () => null,
+    );
   return clinicId === CLINIC.id ? CLINIC : null;
 }
 

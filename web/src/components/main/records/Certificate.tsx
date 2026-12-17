@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, BadgeCheck, Check, Copy, Download, ShieldAlert, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, ButtonLink, Panel, Tag, type Tone } from "@/components/app/kit";

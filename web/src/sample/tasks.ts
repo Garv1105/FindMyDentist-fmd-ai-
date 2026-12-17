@@ -13,7 +13,6 @@ const TASKS: Task[] = [
   { id: "k-consent", title: "Get Vikram Patel's extraction consent signed before 12:00", assignee: "Kavya Menon", due: "today", done: false, fromAi: true },
   { id: "k-stock", title: "Order gloves (medium) from the usual supplier", assignee: "Kavya Menon", due: "overdue", done: false },
   { id: "k-notes", title: "Sign 2 clinical notes from yesterday", assignee: "Dr. Karthik Iyer", due: "today", done: false },
-  { id: "k-review", title: "Reply to the 3 ★ review (draft ready in AI manager)", assignee: "Dr. Ananya Rao", due: "this week", done: false, fromAi: true },
 ];
 
 export const CHECKLISTS: Record<"opening" | "closing", string[]> = {

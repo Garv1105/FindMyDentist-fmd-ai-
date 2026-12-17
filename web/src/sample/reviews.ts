@@ -2,10 +2,10 @@
  * Patient feedback and reviews (plan part 10.1, PDR Annex G): sample data until the backend has it. Proposed API:
  *   GET  /me/feedback-invites → Invite[] · POST /me/feedback-invites/{booking_id}/snooze
  *   POST /feedback {booking_id, ratings, comment, visibility: "private" | "public"} → Review
- *   GET  /providers/{id}/reviews → {summary, items} · POST /reviews/{id}/report {reason, note}
+ *   GET  /providers/{id}/reviews → {summary, items}
  * Rules: only a completed visit booked through FMD can be reviewed, once. Ratings are about the experience
  * (getting an appointment, communication, environment, overall), never clinical outcomes. Private feedback goes only
- * to the clinic. Every public review shows, low ones included; FMD doesn't pay or reward reviews. At most one
+ * to the clinic. Stars only, no written reviews (owner, Dec 2026). Every public rating counts, low ones included; FMD doesn't pay or reward reviews. At most one
  * invitation at a time, only for visits in the last 30 days, and "Not now" snoozes it for 14 days.
  */
 import { listBookings } from "./bookings.ts";
@@ -25,7 +25,7 @@ export type Review = {
   visibility: "private" | "public";
   verified_visit: boolean;
   at: string;
-  response: { text: string; at: string } | null;
+  response: null | null;
   mine?: boolean;
 };
 export type Invite = { booking_id: string; dentist_id: string; dentist: string; clinic: string; visit: string };
@@ -36,9 +36,9 @@ const key = (what: string, userId: string) => `fmd-demo:${what}:${userId}`;
 
 /** A few public reviews from other (fictitious) patients, low ones included. */
 const OTHERS: Review[] = [
-  { id: "rv-1", dentist_id: "aditi-sharma", booking_id: null, author: "Meera", ratings: { access: 5, communication: 5, environment: 4, overall: 5 }, comment: "Explained the X-ray clearly and gave me options with prices before starting.", visibility: "public", verified_visit: true, at: "2026-10-20T09:00:00.000Z", response: { text: "Thank you, Meera. We're glad the explanation helped.", at: "2026-10-21T09:00:00.000Z" } },
-  { id: "rv-2", dentist_id: "aditi-sharma", booking_id: null, author: "Arun", ratings: { access: 2, communication: 4, environment: 3, overall: 3 }, comment: "Good dentist, but I waited 40 minutes past my booked time.", visibility: "public", verified_visit: true, at: "2026-10-02T09:00:00.000Z", response: { text: "Sorry about the wait, Arun. We've added a buffer between long appointments.", at: "2026-10-03T09:00:00.000Z" } },
-  { id: "rv-3", dentist_id: "rohan-mehta", booking_id: null, author: "Sana", ratings: { access: 4, communication: 5, environment: 5, overall: 5 }, comment: "Clear plan for my aligners and a realistic timeline.", visibility: "public", verified_visit: true, at: "2026-09-15T09:00:00.000Z", response: null },
+  { id: "rv-1", dentist_id: "aditi-sharma", booking_id: null, author: "Meera", ratings: { access: 5, communication: 5, environment: 4, overall: 5 }, comment: "", visibility: "public", verified_visit: true, at: "2026-10-20T09:00:00.000Z", response: null },
+  { id: "rv-2", dentist_id: "aditi-sharma", booking_id: null, author: "Arun", ratings: { access: 2, communication: 4, environment: 3, overall: 3 }, comment: "", visibility: "public", verified_visit: true, at: "2026-10-02T09:00:00.000Z", response: null },
+  { id: "rv-3", dentist_id: "rohan-mehta", booking_id: null, author: "Sana", ratings: { access: 4, communication: 5, environment: 5, overall: 5 }, comment: "", visibility: "public", verified_visit: true, at: "2026-09-15T09:00:00.000Z", response: null },
 ];
 
 export async function feedbackInvites(userId: string, now = Date.now()): Promise<Invite[]> {
@@ -84,14 +84,4 @@ export async function dentistReviews(userId: string | null, dentistId: string) {
   const items = [...mine.filter((r) => r.visibility === "public"), ...OTHERS].filter((r) => r.dentist_id === dentistId).sort((a, b) => b.at.localeCompare(a.at));
   const avg = (a: Aspect) => (items.length ? Math.round((items.reduce((n, r) => n + r.ratings[a], 0) / items.length) * 10) / 10 : null);
   return { count: items.length, averages: Object.fromEntries((Object.keys(ASPECTS) as Aspect[]).map((a) => [a, avg(a)])) as Record<Aspect, number | null>, items };
-}
-
-export const REVIEW_REPORTS = { fake: "Looks fake or paid for", personal: "Shares someone's personal details", abusive: "Abusive or hateful", conflict: "Written by someone connected to the clinic", other: "Something else" } as const;
-
-export async function reportReview(userId: string | null, reviewId: string, reason: keyof typeof REVIEW_REPORTS | "") {
-  if (!userId) throw new Error("Log in to report a review.");
-  if (!reason) throw new Error("Choose what's wrong.");
-  const all = read<string[]>(key("review-reports", userId)) ?? [];
-  if (all.includes(reviewId)) throw new Error("You've already reported this review.");
-  write(key("review-reports", userId), [...all, reviewId]);
 }

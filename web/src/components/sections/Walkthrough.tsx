@@ -262,6 +262,10 @@ export default function Walkthrough() {
   const [active, select] = useState(0);
   const step = STEPS[active];
   const reduced = useReducedMotion();
+  // the wave's swells run only near the screen: an SVG mask animation re-lays out and repaints every frame, on screen
+  // or not (phones dropped to ~28 fps); paused off screen, they carry on from where they were
+  const wave = useRef<HTMLDivElement>(null);
+  const waveNear = useInView(wave, { margin: "200px 0px" });
 
   // the nav's "Treatments" link lands here: open the Explore step
   useEffect(() => {
@@ -280,7 +284,7 @@ export default function Walkthrough() {
             <Reveal className="relative z-10">
               <p className="mb-4 text-[12px] font-semibold uppercase tracking-widest text-[#64748B]">What is FMD</p>
               <h2 className="mb-4 text-[34px] font-bold leading-[1.1] tracking-[-0.025em] text-white [text-wrap:balance] sm:text-[48px]">
-                From a question to <span className="bg-gradient-to-r from-[#3B82F6] to-[#60A5FA] bg-clip-text text-transparent">the right care</span>
+                From a question to <span className="bg-gradient-to-r from-[#3B82F6] to-[#60A5FA] bg-clip-text text-transparent [--solid:#60A5FA]">the right care</span>
               </h2>
               <p className="max-w-2xl text-[16px] leading-relaxed text-slate-400 [text-wrap:pretty] xl:max-w-[560px]">
                 One place to understand a concern, explore treatment and find a dentist. Pick a step to see how it works.
@@ -303,7 +307,7 @@ export default function Walkthrough() {
         </div>
 
         {/* the six steps on the wave */}
-        <div className="relative mt-10 pb-14 md:mt-12 md:pb-[88px]">
+        <div ref={wave} className={`relative mt-10 pb-14 md:mt-12 md:pb-[88px] ${waveNear ? "" : "wt-paused"}`}>
           <div className="relative h-16 md:h-auto md:aspect-[var(--wt-ar)]" style={{ ["--wt-ar" as string]: `${W} / ${H}` }}>
             <svg aria-hidden className="absolute inset-0 hidden size-full overflow-visible md:block" viewBox={`0 0 ${W} ${H}`} fill="none">
               <defs>
@@ -562,10 +566,3 @@ function ActionButton({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-function ActionLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} className={CTA}>
-      {children} <ArrowRight className="arrow-nudge size-4" strokeWidth={1.75} />
-    </a>
-  );
-}

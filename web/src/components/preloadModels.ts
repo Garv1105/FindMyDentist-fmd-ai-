@@ -1,24 +1,20 @@
-import * as THREE from "three";
-import { useGLTF } from "@react-three/drei";
-import { MODEL_URLS } from "./MascotArt";
-import { ASSISTANT_URL } from "./hero/AssistantMascot";
+import { TOUCH, WEAK } from "@/lib/device";
 
 /**
- * Fetch and parse every 3D model on the home page into drei's cache, so each one appears the moment it scrolls into
- * view. Progress comes from three's shared loading manager (it counts the hero mascot too, which its own module
- * queues as soon as it's imported). Resolves when everything has loaded.
+ * What the loading screen waits for: the hero's own mascot only (touch devices: the first frames of its turntable). Every
+ * other model or video loads when its section is scrolled near (MascotArt), its still picture standing in until then.
  */
-export function preloadModels(onProgress: (fraction: number) => void): Promise<void> {
-  const urls = [ASSISTANT_URL, ...MODEL_URLS];
-  return new Promise((resolve) => {
+export async function preloadModels(onProgress: (fraction: number) => void): Promise<void> {
+  if (WEAK) return; // still pictures only
+  if (TOUCH) return (await import("./hero/HeroTurn")).firstFrames(onProgress);
+  const THREE = await import("three");
+  await new Promise<void>((resolve) => {
     const m = THREE.DefaultLoadingManager;
-    m.onProgress = (_url, loaded, total) => {
-      onProgress(total ? loaded / total : 0);
-      if (total > urls.length && loaded === total) resolve();
-    };
-    m.onLoad = () => resolve();
-    m.onError = () => resolve(); // a failed model just keeps its artwork; never hold the page
-    void import("./hero/Mascot3D");
-    urls.forEach((url) => useGLTF.preload(url));
+    const before = { onProgress: m.onProgress, onLoad: m.onLoad, onError: m.onError };
+    const done = () => (Object.assign(m, before), resolve());
+    m.onProgress = (_url, loaded, total) => onProgress(total ? loaded / total : 0);
+    m.onLoad = done;
+    m.onError = done; // a failed model just keeps its artwork; never hold the page
+    import("./hero/Mascot3D").catch(done); // queues its model as it is imported, so the hooks above come first
   });
 }

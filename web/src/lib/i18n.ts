@@ -17,6 +17,8 @@ const en = {
   "tab.home": "Home",
   "tab.find": "Find",
   "tab.me": "Me",
+  "tab.messages": "Messages",
+  "tab.ai": "FMD AI",
   soon: "Soon",
   "menu.appointments": "My appointments",
   "menu.edge": "FMD Edge requests",
@@ -25,9 +27,6 @@ const en = {
   "menu.help": "Help",
   "menu.logout": "Log out",
   "menu.login": "Log in",
-  "menu.signup": "Create account",
-  "menu.demo": "Try a demo account",
-  "menu.profile": "Log in or create an account",
 } as const;
 export type MessageKey = keyof typeof en;
 
@@ -42,6 +41,8 @@ const hiDraft: Record<MessageKey, string> = {
   "tab.home": "होम",
   "tab.find": "खोजें",
   "tab.me": "मैं",
+  "tab.messages": "संदेश",
+  "tab.ai": "FMD AI",
   soon: "जल्द",
   "menu.appointments": "मेरे अपॉइंटमेंट",
   "menu.edge": "FMD Edge अनुरोध",
@@ -50,9 +51,6 @@ const hiDraft: Record<MessageKey, string> = {
   "menu.help": "मदद",
   "menu.logout": "लॉग आउट",
   "menu.login": "लॉग इन",
-  "menu.signup": "अकाउंट बनाएं",
-  "menu.demo": "डेमो अकाउंट आज़माएं",
-  "menu.profile": "लॉग इन करें या अकाउंट बनाएं",
 };
 
 export const LANGUAGES = [

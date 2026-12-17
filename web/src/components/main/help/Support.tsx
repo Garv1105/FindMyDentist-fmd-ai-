@@ -1,131 +1,15 @@
 "use client";
 
-import { ArrowLeft, Bell, CalendarDays, CreditCard, Megaphone, MessageSquareText, Search, ShieldCheck, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { ArrowLeft, MessageSquareText, Search } from "lucide-react";
+import Link from "@/components/Link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Button, ButtonLink, IconButton, Panel, Tag, type Tone } from "@/components/app/kit";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Button, ButtonLink, Panel, Tag, type Tone } from "@/components/app/kit";
 import { Field, fieldCls } from "@/components/app/Sheet";
-import { useDismiss } from "@/components/clinic/dismiss";
 import { Notice } from "@/components/Page";
 import { when } from "@/lib/format";
 import { useMe, useRequireMe } from "@/lib/me";
 import { ARTICLES, getTicket, listTickets, raiseTicket, reopenTicket, replyTicket, searchArticles, TICKET_STATUS, TOPICS, type Ticket, type Topic } from "@/sample/help";
-import { listNotifications, markRead, type Kind, type Notification } from "@/sample/notifications";
-
-const ICON: Record<Kind, typeof Bell> = { booking: CalendarDays, reminder: CalendarDays, edge: Sparkles, payment: CreditCard, security: ShieldCheck, post: Megaphone };
-/** a few demo events happen on a timer, so the bell checks again now and then */
-const REFRESH_MS = 10_000;
-const CHANGED = "fmd:notifications";
-
-function useNotifications() {
-  const me = useMe();
-  const [list, setList] = useState<Notification[] | null>(null);
-  const userId = me?.id;
-  const signedUp = me?.created_at;
-  const load = useCallback(() => {
-    if (userId && signedUp) listNotifications(userId, signedUp).then(setList);
-  }, [userId, signedUp]);
-  useEffect(() => {
-    load();
-    const t = setInterval(load, REFRESH_MS);
-    window.addEventListener(CHANGED, load); // the bell and the page stay in step
-    return () => (clearInterval(t), window.removeEventListener(CHANGED, load));
-  }, [load]);
-  const read = async (ids: string[]) => {
-    if (userId) await markRead(userId, ids);
-    window.dispatchEvent(new Event(CHANGED));
-  };
-  return { me, list, read };
-}
-
-function Item({ n, onOpen }: { n: Notification; onOpen: () => void }) {
-  const Icon = ICON[n.kind];
-  return (
-    <Link href={n.href} onClick={onOpen} className={`flex gap-3 rounded-xl px-3 py-2.5 hover:bg-[var(--surface-glass)] ${n.read ? "" : "bg-[var(--accent-soft)]"}`}>
-      <Icon className="mt-0.5 size-4 shrink-0 text-ink-2" strokeWidth={1.75} />
-      <span className="min-w-0">
-        <span className="flex items-center gap-2 text-[14px] font-medium text-ink">
-          {n.title}
-          {!n.read && <span className="sr-only">(unread)</span>}
-        </span>
-        <span className="block text-[13px] text-ink-2">{n.body}</span>
-        <span className="block text-[12px] text-ink-3">{when(Date.parse(n.at))}</span>
-      </span>
-    </Link>
-  );
-}
-
-/** The bell in the app shell: unread count and the latest few. */
-export function NotificationsBell() {
-  const { me, list, read } = useNotifications();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const btn = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, close, box, btn);
-  if (!me || !list) return null;
-  const unread = list.filter((n) => !n.read).length;
-  return (
-    <div className="relative">
-      <IconButton ref={btn} label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Bell className="size-[18px]" strokeWidth={1.5} />
-        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-[var(--accent)] px-1 text-[11px] font-semibold text-[var(--button-primary-fg)]">{unread > 9 ? "9+" : unread}</span>}
-      </IconButton>
-      {open && (
-        <div ref={box} className="app-panel app-solid absolute right-0 top-[calc(100%+8px)] z-50 grid w-[340px] max-w-[calc(100vw-24px)] gap-1 p-2">
-          <div className="flex items-center justify-between px-2 py-1">
-            <p className="text-[14.5px] font-medium text-ink">Notifications</p>
-            {unread > 0 && (
-              <button type="button" onClick={() => read(list.map((n) => n.id))} className="text-[12.5px] text-ink-3 hover:text-ink">
-                Mark all read
-              </button>
-            )}
-          </div>
-          {list.slice(0, 5).map((n) => (
-            <Item key={n.id} n={n} onOpen={() => (read([n.id]), close())} />
-          ))}
-          <Link href="/notifications" onClick={close} className="px-3 py-2 text-[13.5px] font-medium text-ink hover:underline">
-            See all
-          </Link>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ---------------- /notifications ---------------- */
-
-export function NotificationsPage() {
-  useRequireMe();
-  const { list, read } = useNotifications();
-  if (!list) return <div className="app-panel h-48 animate-pulse" aria-busy />;
-  const unread = list.filter((n) => !n.read).length;
-  return (
-    <div className="mx-auto grid w-full max-w-[720px] gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
-          Notifications <Tag tone="muted">Demo</Tag>
-        </h1>
-        {unread > 0 && (
-          <Button variant="secondary" size="sm" onClick={() => read(list.map((n) => n.id))}>
-            Mark all read
-          </Button>
-        )}
-      </div>
-      <Panel className="grid gap-1 p-2">
-        {list.length ? list.map((n) => <Item key={n.id} n={n} onOpen={() => read([n.id])} />) : <p className="p-4 text-[14.5px] text-ink-3">Nothing yet.</p>}
-      </Panel>
-      <p className="text-[13px] text-ink-3">
-        Choose how these reach you (SMS, WhatsApp, email or app) in{" "}
-        <Link href="/account/privacy" className="font-medium text-ink underline underline-offset-4">
-          Privacy and data
-        </Link>
-        . Notifications never include health details.
-      </p>
-    </div>
-  );
-}
 
 /* ---------------- /help ---------------- */
 

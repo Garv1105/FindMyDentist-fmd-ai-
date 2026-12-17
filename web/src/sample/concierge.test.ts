@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { cancelEnquiry, checkEnquiry, createEnquiry, getEnquiry, respond, sendMessage, STEP_MS, type Input } from "./concierge.ts";
 
 const NOW = Date.parse("2026-11-10T11:00:00+05:30");
-const ok: Input = { need: "Dental implants", area: "Jayanagar, Bengaluru", timing: "This week", method: "phone", value: "98765 43210", best_time: "Morning", notes: "", consent: true };
+const ok: Input = { need: "Dental implants", area: "Jayanagar, Bengaluru", timing: "This week", method: "phone", value: "98765 43210", alt: "", best_time: "Morning", notes: "", consent: true };
 
 test("only what coordination needs, checked", () => {
   assert.equal(checkEnquiry(ok), null);

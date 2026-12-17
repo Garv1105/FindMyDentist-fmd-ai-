@@ -1,9 +1,10 @@
 "use client";
 
 import { Plus, Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Empty, Panel, Tag } from "@/components/app/kit";
+import { EmergencyFields } from "@/components/app/EmergencyFields";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { addPatient, findDuplicates, listPatients, type Flag, type PatientSummary } from "@/sample/patients";
 import { useClinic } from "../Shell";
@@ -22,7 +23,7 @@ function Avatar({ p }: { p: PatientSummary }) {
 const meta = (p: PatientSummary) => `${p.sex} · ${p.age} · ${p.guardian ? `guardian: ${p.guardian}` : p.phone}`;
 
 function NewPatient({ clinicId, onClose, onAdded }: { clinicId: string; onClose: () => void; onAdded: (p: PatientSummary) => void }) {
-  const [form, setForm] = useState({ name: "", phone: "", dob: "", sex: "F" as "F" | "M" });
+  const [form, setForm] = useState({ name: "", phone: "", ecName: "", ecPhone: "", dob: "", sex: "F" as "F" | "M" });
   const [error, setError] = useState("");
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -42,6 +43,7 @@ function NewPatient({ clinicId, onClose, onAdded }: { clinicId: string; onClose:
         <Field label="Mobile number" hint="10 digits; used for reminders once the patient agrees">
           <input className={fieldCls} type="tel" inputMode="tel" value={form.phone} onChange={set("phone")} placeholder="98450 12345" />
         </Field>
+        <EmergencyFields who="their" name={form.ecName} phone={form.ecPhone} onName={(ecName) => setForm({ ...form, ecName })} onPhone={(ecPhone) => setForm({ ...form, ecPhone })} />
         <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="Date of birth">
             <input className={fieldCls} type="date" value={form.dob} onChange={set("dob")} />

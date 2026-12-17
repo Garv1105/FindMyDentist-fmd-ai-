@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import CursorFx from "@/components/CursorFx";
+import { PageTransition } from "@/components/PageTransition";
+import SlowCheck from "@/components/SlowCheck";
+import ServiceWorker from "@/components/ServiceWorker";
 import { SITE } from "@/lib/site";
 import { noFlashScript } from "@/lib/themes";
+import { LIVE_HOSTS } from "@/toggle";
 import "./globals.css";
 
 // brand face: Plus Jakarta Sans, variable (200–800), self-hosted by next/font
 const brandSans = Plus_Jakarta_Sans({ variable: "--font-brand", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
+// reading face for dense, everyday text (notifications, chats): Inter with optical sizing, the closest open match to SF Pro
+const readSans = Inter({ variable: "--font-read", subsets: ["latin"], axes: ["opsz"], preload: false });
 
 // what search engines and social networks show for the site; the share image is app/opengraph-image.png, the icons
 // app/icon.png, app/apple-icon.png and app/favicon.ico (all picked up by file name)
@@ -79,6 +85,8 @@ const jsonLd = {
 
 export const viewport: Viewport = {
   themeColor: "#04050a",
+  // the site draws its own dark (and light) themes: tells Samsung Internet's and Chrome's forced dark mode to leave it alone
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -86,16 +94,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="obsidian-royal"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${brandSans.variable} ${geistMono.variable} antialiased`}
+      className={`${brandSans.variable} ${geistMono.variable} ${readSans.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
+        {/* weak devices: mark the page before paint (lib/device.ts WEAK, globals.css [data-lite]) */}
+        <script dangerouslySetInnerHTML={{ __html: `try{(function(n){var c=n.connection||{};if((n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=4||c.saveData||/2g/.test(c.effectiveType||"")||+localStorage.getItem("fmd-slow")>Date.now())document.documentElement.dataset.lite=""})(navigator)}catch(e){}` }} />
+        {/* Samsung Internet's dark mode darkens gradients, including the ones gradient text shows through: see globals.css */}
+        <script dangerouslySetInnerHTML={{ __html: `if(/SamsungBrowser/.test(navigator.userAgent))document.documentElement.dataset.samsung=""` }} />
+        {/* production: mark the page so the staging-only parts (data-staging) hide before paint, and drop any old demo sign-in */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(${JSON.stringify(LIVE_HOSTS)}.includes(location.hostname)){document.documentElement.dataset.live="";try{localStorage.removeItem("fmd-demo-session")}catch(e){}}`,
+          }}
+        />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </head>
       <body className="min-h-dvh">
-        {children}
+        <PageTransition>{children}</PageTransition>
         <CursorFx />
+        <ServiceWorker />
+        <SlowCheck />
       </body>
     </html>
   );

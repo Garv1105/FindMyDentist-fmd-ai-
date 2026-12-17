@@ -88,7 +88,7 @@ function visitBills(branchId: string, date: string, now: Date): Bill[] {
       const off = hash(`${a.id}-d`) % 7 === 0 ? Math.round(fee / 10) : 0;
       const l = line(`${a.type} · ${a.dentist}`, fee, off, gstRateFor(a.type));
       return {
-        id: `B-${compact(date)}-${branchId === "main" ? "" : `${branchId.toUpperCase()}-`}${a.start.slice(11, 16).replace(":", "")}`,
+        id: `B-${compact(date)}-${branchId === "main" ? "" : `${branchId.toUpperCase()}-`}${a.start.slice(11, 16).replace(":", "")}-${a.chair.replace(/\D/g, "") || "0"}`, // time and chair: two chairs can finish at the same time
         branchId,
         date,
         time: end,

@@ -5,13 +5,20 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { ACCESS, changeRole, inviteMember, listTeam, type Member, type TeamRole } from "@/sample/team";
+import { DEMO_MODE } from "@/toggle";
 import { useClinic } from "../Shell";
+import { LiveTeam } from "./LiveTeam";
 
 const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
 const ROLES: TeamRole[] = ["Associate dentist", "Hygienist", "Front desk"];
 const BRANCH: Record<string, string> = { main: "Main", kora: "Koramangala" };
 
+/** The demo clinic's team, or the real one on the FastAPI backend. */
 export function Team() {
+  return DEMO_MODE ? <DemoTeam /> : <LiveTeam />;
+}
+
+function DemoTeam() {
   const { clinic, user } = useClinic();
   const [team, setTeam] = useState<Member[] | null>(null);
   const [inviting, setInviting] = useState(false);

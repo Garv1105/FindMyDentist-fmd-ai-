@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, CalendarPlus, FileText, MessageCircle, NotebookPen } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Button, ButtonLink, Empty, Panel, Tag } from "@/components/app/kit";
@@ -271,6 +271,7 @@ export function PatientPage() {
               [
                 ["Age · sex", `${p.age} · ${p.sex === "F" ? "Female" : "Male"}`],
                 ["Phone", p.phone],
+                ["Emergency", p.emergency && `${p.emergency.name}, ${p.emergency.phone}`],
                 ["Email", p.email],
                 ["Guardian", p.guardian],
                 ["Language", p.language],

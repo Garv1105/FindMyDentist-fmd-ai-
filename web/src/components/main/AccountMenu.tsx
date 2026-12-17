@@ -1,22 +1,25 @@
 "use client";
 
-import { Bookmark, CalendarDays, CircleHelp, LogIn, LogOut, Sparkles, UserPlus, UserRound } from "lucide-react";
-import Link from "next/link";
+import { Briefcase, Building2, Compass, GraduationCap, LogOut, Search, Sparkles, UserRound } from "lucide-react";
+import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "@/components/clinic/dismiss";
 import { fmtPhone, initials } from "@/lib/fmd";
 import { useT } from "@/lib/i18n";
 import { logout, useMe } from "@/lib/me";
+import { useDemoUser } from "@/lib/useDemoUser";
+import { workspacesOf } from "@/lib/workspaces";
 
 const itemCls = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] text-ink-2 hover:bg-[var(--surface-glass)] hover:text-ink";
 
 /**
- * A profile button: signed out, it opens Log in / Create account / Try a demo account; signed in, an avatar that opens
- * the account menu. Used by the homepage navbar and the app shell.
+ * "Log in" when signed out, else an avatar that opens the account menu. Used by the homepage navbar and the app shell.
+ * `sections`: the homepage's own links, shown at the top of the menu on narrow screens (the avatar replaces the ☰ there).
  */
-export function AccountMenu({ loginClassName = "" }: { loginClassName?: string }) {
+export function AccountMenu({ loginClassName = "", sections = [] }: { loginClassName?: string; sections?: { href: string; label: string }[] }) {
   const me = useMe();
+  const { user: demo } = useDemoUser();
   const { t } = useT();
   const path = usePathname();
   const router = useRouter();
@@ -28,40 +31,15 @@ export function AccountMenu({ loginClassName = "" }: { loginClassName?: string }
   useDismiss(open, close, box, btn);
 
   if (me === undefined) return <span className="size-10 shrink-0" aria-hidden />; // holds the space while loading
-  if (me === null) {
-    const next = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
+  if (me === null)
     return (
-      <div className={`relative ${loginClassName}`}>
-        <button
-          ref={btn}
-          type="button"
-          aria-label={t("menu.profile")}
-          aria-expanded={open}
-          aria-haspopup="menu"
-          onClick={() => setOpen((o) => !o)}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-[var(--surface-glass)] text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
-        >
-          <UserRound className="size-5" strokeWidth={1.5} />
-        </button>
-        {open && (
-          // phones: across the screen under the bar (anchored to the button it would run off the left edge)
-          <div ref={box} role="menu" className="app-panel app-solid absolute right-0 top-[calc(100%+8px)] z-50 w-[240px] p-1.5 max-sm:fixed max-sm:inset-x-3 max-sm:top-[84px] max-sm:w-auto">
-            <Link href={`/login${next}`} onClick={close} role="menuitem" className={itemCls}>
-              <LogIn className="size-4" strokeWidth={1.5} /> {t("menu.login")}
-            </Link>
-            <Link href={`/register${next}`} onClick={close} role="menuitem" className={itemCls}>
-              <UserPlus className="size-4" strokeWidth={1.5} /> {t("menu.signup")}
-            </Link>
-            <div className="mx-3 my-1 border-t border-line" />
-            {/* the demo people work without the backend, so this is the way in on the preview site */}
-            <Link href={`/demo${next}`} onClick={close} role="menuitem" className={itemCls}>
-              <Sparkles className="size-4" strokeWidth={1.5} /> {t("menu.demo")}
-            </Link>
-          </div>
-        )}
-      </div>
+      <Link
+        href={path === "/" ? "/login" : `/login?next=${encodeURIComponent(path)}`}
+        className={`h-10 items-center rounded-full border border-line bg-[var(--surface-glass)] px-4 text-[13.5px] font-medium text-ink hover:border-line-strong ${loginClassName || "inline-flex"}`}
+      >
+        {t("menu.login")}
+      </Link>
     );
-  }
 
   const signOut = async () => {
     setErr(null);
@@ -87,26 +65,54 @@ export function AccountMenu({ loginClassName = "" }: { loginClassName?: string }
         {initials(me.full_name)}
       </button>
       {open && (
-        <div ref={box} className="app-panel app-solid absolute right-0 top-[calc(100%+8px)] z-50 w-[260px] p-1.5">
+        <div ref={box} className="app-panel app-solid absolute right-0 top-[calc(100%+8px)] z-50 max-h-[calc(100dvh-96px)] w-[260px] max-w-[calc(100vw-24px)] overflow-y-auto p-1.5">
           <div className="border-b border-line px-3 pb-2.5 pt-2">
             <p className="truncate text-[14.5px] font-medium text-ink">{me.full_name}</p>
             <p className="text-[13px] text-ink-3">{fmtPhone(me.phone)}</p>
           </div>
+          {sections.length > 0 && (
+            <div className="border-b border-line py-1.5 xl:hidden">
+              {sections.map((l) => (
+                <a key={l.href} href={l.href} onClick={close} className={itemCls}>
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )}
+          {/* the apps this person works or studies in: FMD Clinic for the clinic team, FMD Scholar for a student */}
+          {workspacesOf(me, demo).length > 0 && (
+            <div className="border-b border-line py-1.5">
+              <p className="px-3 pb-1 pt-1 text-[12px] font-medium text-ink-3">Your workspaces</p>
+              {workspacesOf(me, demo).map((w) => (
+                <Link key={w.href} href={w.href} onClick={close} className={`${itemCls} !items-start`}>
+                  {w.kind === "clinic" ? <Building2 className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" strokeWidth={1.5} /> : <GraduationCap className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" strokeWidth={1.5} />}
+                  <span className="min-w-0">
+                    <span className="block font-medium text-ink">{w.title}</span>
+                    <span className="block truncate text-[12.5px] text-ink-3">{w.detail}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
           <div className="pt-1.5">
+            {/* hidden for now, with the Appointments tab (MainShell); uncomment with CalendarDays in the import to bring it back
             <Link href="/appointments" onClick={close} className={itemCls}>
               <CalendarDays className="size-4" strokeWidth={1.5} /> {t("menu.appointments")}
+            </Link> */}
+            <Link href="/dentists" onClick={close} className={itemCls}>
+              <Search className="size-4" strokeWidth={1.5} /> Find a dentist
+            </Link>
+            <Link href="/explore" onClick={close} className={itemCls}>
+              <Compass className="size-4" strokeWidth={1.5} /> Explore
+            </Link>
+            <Link href="/jobs" onClick={close} className={itemCls}>
+              <Briefcase className="size-4" strokeWidth={1.5} /> Jobs
             </Link>
             <Link href="/concierge/enquiries" onClick={close} className={itemCls}>
               <Sparkles className="size-4" strokeWidth={1.5} /> {t("menu.edge")}
             </Link>
-            <Link href="/saved" onClick={close} className={itemCls}>
-              <Bookmark className="size-4" strokeWidth={1.5} /> {t("menu.saved")}
-            </Link>
             <Link href="/account" onClick={close} className={itemCls}>
               <UserRound className="size-4" strokeWidth={1.5} /> {t("menu.account")}
-            </Link>
-            <Link href="/help" onClick={close} className={itemCls}>
-              <CircleHelp className="size-4" strokeWidth={1.5} /> {t("menu.help")}
             </Link>
             <button type="button" onClick={signOut} className={itemCls}>
               <LogOut className="size-4" strokeWidth={1.5} /> {t("menu.logout")}

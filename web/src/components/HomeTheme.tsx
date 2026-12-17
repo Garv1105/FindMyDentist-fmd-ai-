@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { DEFAULT_THEME, resolveTheme, STORAGE_KEY } from "@/lib/themes";
 
 /**
@@ -9,7 +9,8 @@ import { DEFAULT_THEME, resolveTheme, STORAGE_KEY } from "@/lib/themes";
  * theme back when they leave.
  */
 export default function HomeTheme() {
-  useEffect(() => {
+  // before paint, so the light page never flashes first
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = DEFAULT_THEME;
     return () => {

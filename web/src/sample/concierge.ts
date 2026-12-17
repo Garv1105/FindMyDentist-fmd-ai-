@@ -11,6 +11,7 @@
  * until the person accepts it. FMD coordinates; dentists treat. No promise of a 24/7 service.
  */
 import { CONCIERGE } from "../lib/concierge.ts";
+import { indianMobile } from "../lib/fmd.ts";
 import { read, write } from "./store.ts";
 
 /** Where the demo pretends FMD Edge runs. The real list is an open decision (plan D4). */
@@ -43,14 +44,14 @@ export type Enquiry = {
   need: string;
   area: string;
   timing: string;
-  contact: { method: Method; value: string; best_time: string };
+  contact: { method: Method; value: string; alt?: string; best_time: string };
   notes: string | null;
   status: Status;
   events: { at: string; status: Status; by: "you" | "coordinator"; note?: string }[];
   messages: { at: string; from: "you" | "coordinator"; text: string }[];
   proposals: Proposal[];
 };
-export type Input = { need: string; area: string; timing: string; method: Method; value: string; best_time: string; notes: string; consent: boolean };
+export type Input = { need: string; area: string; timing: string; method: Method; value: string; alt: string; best_time: string; notes: string; consent: boolean };
 
 const key = (userId: string) => `fmd-demo:edge:${userId}`;
 const iso = (t: number) => new Date(t).toISOString();
@@ -63,6 +64,8 @@ export function checkEnquiry(i: Input): string | null {
   if (!TIMINGS.includes(i.timing)) return "Choose when you'd like help.";
   if (i.method === "email" ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.value.trim()) : !/^(\+91)?[6-9]\d{9}$/.test(i.value.replace(/[\s-]/g, "")))
     return i.method === "email" ? "Enter an email address we can reach you on." : "Enter a 10-digit Indian mobile number.";
+  if (i.alt.trim() && !indianMobile(i.alt)) return "Enter a 10-digit Indian mobile number as the alternate number, or leave it empty.";
+  if (i.alt.trim() && indianMobile(i.alt) === indianMobile(i.value)) return "The alternate number must be different from the main number.";
   if (i.notes.length > 500) return "Keep the note under 500 characters.";
   if (!i.consent) return "Agree to FMD Edge contacting you about this request.";
   return null;
@@ -134,7 +137,7 @@ export async function createEnquiry(userId: string, i: Input, now = Date.now()):
     need: i.need,
     area: i.area.trim(),
     timing: i.timing,
-    contact: { method: i.method, value: i.value.trim(), best_time: i.best_time },
+    contact: { method: i.method, value: i.value.trim(), alt: indianMobile(i.alt) ?? undefined, best_time: i.best_time },
     notes: i.notes.trim() || null,
     status: "new",
     events: [{ at: iso(now), status: "new", by: "you" }],

@@ -1,14 +1,14 @@
 "use client";
 
-import { AnimatePresence, motion, useAnimate, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
-import { ArrowRight, Check, Info, Mail, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
-import MascotArt from "@/components/MascotArt";
+import { AnimatePresence, motion, useAnimate, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
+import { ArrowRight, Check, Info, Mail, MessageCircle, Phone, Sparkles } from "lucide-react";
+// import MascotArt from "@/components/MascotArt"; // the earlier butler, see below
+import { MascotLoop } from "@/components/MascotLoop";
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Link from "@/components/Link";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, useMe } from "@/lib/me";
-import { usePhone } from "@/lib/phone";
-import { Container, Reveal, rest, useLoop } from "../ui";
+import { Container, Reveal } from "../ui";
 import { Atmosphere } from "./LowerWorld";
 
 // the request form on the right is hidden for now; set to true to bring it back (the /api/concierge routes are ready)
@@ -17,7 +17,7 @@ const SHOW_REQUEST_FORM = false;
 const FLOW = [
   { title: "You share what you need", body: "Your dental need, location and timing." },
   { title: "A coordinator follows up", body: "A real person from our team reaches out." },
-  { title: "Explore tailored options", body: "Suitable clinics, appointments and fees." },
+  { title: "Explore tailored options", body: "Suitable clinics and appointments." },
   { title: "You proceed with assurance", body: "Approve the details before anything is booked." },
 ];
 
@@ -102,48 +102,51 @@ function Plane({ mx, my, depth, children }: { mx: MotionValue<number>; my: Motio
   );
 }
 
-function Ambience({ mx, my }: { mx: MotionValue<number>; my: MotionValue<number> }) {
-  const { ref, on: near } = useLoop();
-  // phones: the orbs and rings hold still. Fifteen blurred orbs drifting on the main thread and a 2400px ring turning
-  // (a texture over 6000px wide at phone density) were among the costliest things on the page while scrolling
-  const phone = usePhone();
-  const on = near && !phone;
+function Ambience({ reduced, mx, my }: { reduced: boolean | null; mx: MotionValue<number>; my: MotionValue<number> }) {
   const orb = (p: (typeof BOKEH)[number], i: number) => (
     <motion.div
       key={i}
       className={`absolute rounded-full ${p.b} ${orbTone(p)}`}
       style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.s, height: p.s }}
-      animate={on ? { x: [0, p.dx], y: [0, -p.dy] } : rest({ x: 0, y: 0 })}
+      animate={reduced ? undefined : { x: [0, p.dx], y: [0, -p.dy] }}
       transition={{ duration: p.d, ease: "easeInOut", repeat: Infinity, repeatType: "mirror", delay: (i % 5) * 1.2 }}
     />
   );
+  // only near the screen: off screen the drifting, blurred orbs and the turning ring would still be restyled and
+  // repainted every frame (phones dropped to ~28 fps); they're set up again just before the section scrolls in
+  const box = useRef<HTMLDivElement>(null);
+  const near = useInView(box, { margin: "200px 0px" });
   return (
     <div
-      ref={ref}
+      ref={box}
       aria-hidden
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(180deg,transparent,#000_14%,#000_86%,transparent)]"
     >
-      {/* arcs (farthest plane): one 2400px square centred on the card's top-right corner (container edge, top of the panel) */}
-      <Plane mx={mx} my={my} depth={14}>
-        <motion.svg
-          viewBox="-1200 -1200 2400 2400"
-          className="absolute size-[2400px] -translate-x-1/2 -translate-y-1/2 left-[calc(50%+min(600px,46vw))] top-28 sm:top-40"
-          fill="none"
-          animate={on ? { rotate: 360 } : rest({ rotate: 0 })}
-          transition={{ duration: 240, ease: "linear", repeat: Infinity }}
-        >
-          {RINGS.map((g) => (
-            <circle key={g.r} r={g.r} stroke={`rgba(218,165,32,${g.o})`} strokeWidth={2} strokeDasharray={g.dash} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          ))}
-        </motion.svg>
-      </Plane>
-      {/* far orbs (the small specks) drift a little more, near orbs (large, soft) the most */}
-      <Plane mx={mx} my={my} depth={24}>
-        {BOKEH.map((p, i) => (p.s < 24 ? orb(p, i) : null))}
-      </Plane>
-      <Plane mx={mx} my={my} depth={40}>
-        {BOKEH.map((p, i) => (p.s >= 24 ? orb(p, i) : null))}
-      </Plane>
+      {near && (
+        <>
+          {/* arcs (farthest plane): one 2400px square centred on the card's top-right corner (container edge, top of the panel) */}
+          <Plane mx={mx} my={my} depth={14}>
+            <motion.svg
+              viewBox="-1200 -1200 2400 2400"
+              className="absolute size-[2400px] -translate-x-1/2 -translate-y-1/2 left-[calc(50%+min(600px,46vw))] top-28 sm:top-40"
+              fill="none"
+              animate={reduced ? undefined : { rotate: 360 }}
+              transition={{ duration: 240, ease: "linear", repeat: Infinity }}
+            >
+              {RINGS.map((g) => (
+                <circle key={g.r} r={g.r} stroke={`rgba(218,165,32,${g.o})`} strokeWidth={2} strokeDasharray={g.dash} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              ))}
+            </motion.svg>
+          </Plane>
+          {/* far orbs (the small specks) drift a little more, near orbs (large, soft) the most */}
+          <Plane mx={mx} my={my} depth={24}>
+            {BOKEH.map((p, i) => (p.s < 24 ? orb(p, i) : null))}
+          </Plane>
+          <Plane mx={mx} my={my} depth={40}>
+            {BOKEH.map((p, i) => (p.s >= 24 ? orb(p, i) : null))}
+          </Plane>
+        </>
+      )}
     </div>
   );
 }
@@ -181,7 +184,7 @@ export default function Concierge() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   // name/contactValue stay null until typed, so they fall back to the signed-in account's details
-  const [f, setF] = useState({ name: null as string | null, contactMethod: "phone" as Config["contactMethods"][number], contactValue: null as string | null, need: "", area: "", timing: "This week", notes: "", consent: false });
+  const [f, setF] = useState({ name: null as string | null, contactMethod: "phone" as Config["contactMethods"][number], contactValue: null as string | null, altPhone: "", need: "", area: "", timing: "This week", notes: "", consent: false });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
 
   useEffect(() => {
@@ -207,13 +210,18 @@ export default function Concierge() {
   // the concierge on the pedestal; `box` is his square box's width as a share of the stage's width
   const concierge = (box: string, sizes: string) => (
     // no entrance of his own: the panel's Reveal brings him in with everything else
-    <div className="absolute" style={{ left: PEDESTAL.x, top: PEDESTAL.y, width: box, aspectRatio: "1", translate: "-50% -93.5%" }}>
+    // his feet (and the bell's stand) are 89.7% down the picture
+    <div className="absolute" style={{ left: PEDESTAL.x, top: PEDESTAL.y, width: box, aspectRatio: "1", translate: "-50% -89.7%" }}>
       {/* grounding on the pedestal: a soft gold glow and a tight contact shadow at the feet */}
       <div aria-hidden className="absolute bottom-[1%] left-1/2 h-[14%] w-[62%] -translate-x-1/2 scale-y-50 rounded-full bg-[rgb(255_215_0/0.08)] blur-md" />
       <div aria-hidden className="absolute bottom-[5%] left-1/2 h-[4%] w-[32%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(0_0_0/0.7),transparent)] blur-[3px]" />
       <motion.div whileHover={tap} className="absolute inset-0">
         <motion.div data-attend="" className="absolute inset-0">
-          <MascotArt src="/img/mascots/mascot-edge-1024.webp" sizes={sizes} />
+          {/* the earlier butler (live 3D on desktop), off for now:
+          <MascotArt src="/img/mascots/mascot-edge-1024.webp" sizes={sizes} /> */}
+          {/* presenting the service bell: a welcoming bow, the hand towards the bell, its chime, a glint, a few sparkles
+              (model/blender/mascots/animate_concierge.py) */}
+          <MascotLoop still="/img/mascots/mascot-concierge-1024.webp" video="/img/mascots/mascot-concierge-action.webm?v=1" sizes={sizes} />
         </motion.div>
       </motion.div>
     </div>
@@ -229,7 +237,7 @@ export default function Concierge() {
     >
       {/* data-no-tilt: the site-wide cursor tilt (CursorFx) leaves this whole section still */}
       <Atmosphere scene="edge" />
-      <Ambience mx={mx} my={my} />
+      <Ambience reduced={reduced} mx={mx} my={my} />
       {/* film grain so the black around the lounge isn't perfectly flat; strongest behind the card, dissolving to nothing
           at the section's edges so it never shows as a box */}
       <div
@@ -269,7 +277,7 @@ export default function Concierge() {
                   }`}
                 />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_7_10/0.35),transparent_25%,transparent_80%,rgb(8_7_10/0.55))]" />
-                {concierge("28%", "(min-width:1320px) 350px, 28vw")}
+                {concierge("30%", "(min-width:1320px) 380px, 30vw")}
               </div>
             </div>
 
@@ -293,7 +301,7 @@ export default function Concierge() {
                 <div aria-hidden className="relative -mx-6 mt-8 aspect-[4/3] overflow-hidden sm:-mx-10 lg:hidden">
                   <Image src={BG} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: `${PEDESTAL.x} ${PEDESTAL.y}` }} />
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--edge-black),transparent_22%,transparent_78%,var(--edge-black))]" />
-                  {concierge("56%", "60vw")}
+                  {concierge("46%", "50vw") /* narrow: the plinth is small, so he and the bell stand both fit on it */}
                 </div>
 
                 {/* the four steps: a short title and one short line each, with room between them so the list reads at a glance */}
@@ -411,6 +419,10 @@ export default function Concierge() {
                           </select>
                         </label>
                       </div>
+                      <label className="block">
+                        <span className="mb-1.5 block text-[12px] text-ink-3">Alternate number (optional, only if we can&apos;t reach you)</span>
+                        <input value={f.altPhone} onChange={(e) => set("altPhone", e.target.value)} type="tel" inputMode="tel" autoComplete="off" maxLength={20} placeholder="98765 43210" className={field} />
+                      </label>
                       <label className="flex items-start gap-3 text-[12.5px] leading-relaxed text-ink-2">
                         {/* required: the button stays live and inviting; pressing it without consent, the browser points to this box */}
                         <input type="checkbox" required checked={f.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 accent-[var(--edge-gold)]" />

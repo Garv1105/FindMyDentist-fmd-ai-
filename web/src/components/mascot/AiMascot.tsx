@@ -2,10 +2,13 @@
 
 import { AlertTriangle, ChartColumn, CircleHelp, Heart, Sparkles, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useSyncExternalStore } from "react";
 import Contain from "@/components/Contain";
 import { FEELING_LABEL, type Feeling, type Mood } from "@/lib/expression";
-import { usePhone } from "@/lib/phone";
+import { TOUCH } from "@/lib/device";
 import { stillImg } from "@/lib/stills";
+
+const noSubscribe = () => () => {};
 
 export const GUIDE_STILL = "/models/stills/guide.webp?v=3";
 const GUIDE_LOOP = "/models/loops/guide.webp?v=1";
@@ -33,7 +36,7 @@ const CUES: Record<Exclude<Feeling, "calm">, { Icon: LucideIcon; color: string }
  * (for small, always-visible spots like a launcher button, where a WebGL canvas isn't worth it).
  */
 export function AiMascot({ mood, feeling = "calm", lite = false, className }: { mood: Mood; feeling?: Feeling; lite?: boolean; className: string }) {
-  const phone = usePhone();
+  const phone = useSyncExternalStore(noSubscribe, () => TOUCH, () => false); // touch-first device, read after hydration
   const cue = feeling === "calm" ? null : CUES[feeling];
   return (
     <div className={`relative ${className}`}>

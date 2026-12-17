@@ -29,7 +29,7 @@ const AI_PERMISSIONS: AiPermission[] = [
   { id: "read", label: "Read the schedule, patients and bills", detail: "So it can answer questions and prepare lists.", allowed: true },
   { id: "draft-messages", label: "Draft reminders and recall messages", detail: "Drafts wait in the approval queue.", allowed: true },
   { id: "send-messages", label: "Send messages without approval", detail: "Always off: a person approves every message before it leaves the clinic.", allowed: false, locked: true },
-  { id: "draft-content", label: "Draft posts and review replies", detail: "You edit and post them yourself.", allowed: true },
+  { id: "draft-content", label: "Draft posts", detail: "You edit and post them yourself.", allowed: true },
   { id: "book", label: "Book, move or cancel appointments", detail: "Off: it can suggest slots; staff make the booking.", allowed: false },
   { id: "billing", label: "Prepare the daily payment sheet", detail: "Totals only; it never changes a bill.", allowed: true },
   { id: "clinical", label: "Give clinical advice", detail: "Always off: no diagnosis, no prescriptions.", allowed: false, locked: true },

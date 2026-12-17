@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, CalendarPlus, ExternalLink, Info } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button, ButtonLink, Panel, Tag, type Tone } from "@/components/app/kit";

@@ -62,7 +62,7 @@ export function AiManager() {
     <div className="flex flex-col gap-4">
       <p className="flex items-start gap-2 rounded-2xl border border-line px-4 py-3 text-[14px] text-ink-2">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--tone-ok)]" strokeWidth={1.75} />
-        FMD Manager prepares and drafts. Anything that leaves the clinic, like a message, a post or a review reply, waits for a person to approve it. It never gives clinical advice.
+        FMD Manager prepares and drafts. Anything that leaves the clinic, like a message, or a post, waits for a person to approve it. It never gives clinical advice.
       </p>
 
       <section className="flex flex-col gap-3">

@@ -1,10 +1,11 @@
 "use client";
 
 import { Bell, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/app/kit";
 import { listNotices, markNoticesRead, type Notice } from "@/sample/clinic";
+import { sectionHref } from "./sections";
 import { useDismiss } from "./dismiss";
 
 const clock = (hm: string) => {
@@ -46,10 +47,10 @@ export function Notifications({ clinicId, base }: { clinicId: string; base: stri
             ref={panel}
             role="dialog"
             aria-label="Notifications"
-            className="app-panel app-solid fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto rounded-b-none p-4 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[calc(100%+10px)] lg:w-[380px] lg:rounded-b-[22px]"
+            className="glossy fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto overscroll-contain rounded-b-none p-4 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[calc(100%+10px)] lg:max-h-[calc(100dvh-110px)] lg:w-[420px] lg:rounded-b-[26px]"
           >
             <div className="mb-1 flex items-center justify-between">
-              <p className="text-[16px] font-medium text-ink">Notifications</p>
+              <p className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Notifications</p>
               <IconButton label="Close notifications" className="size-9 lg:hidden" onClick={() => setOpen(false)}>
                 <X className="size-4" strokeWidth={1.5} />
               </IconButton>
@@ -60,12 +61,22 @@ export function Notifications({ clinicId, base }: { clinicId: string; base: stri
               <ul>
                 {items.map((n) => (
                   <li key={n.id} className="border-t border-line first:border-0">
-                    <Link href={`${base}/${n.href}`} onClick={() => setOpen(false)} className="flex gap-3 rounded-xl px-1 py-3 hover:bg-[var(--accent-soft)]">
-                      <span className="text-[14.5px] leading-snug text-ink">
-                        {n.text}
-                        <span className="mt-0.5 block text-[13px] text-ink-3">{clock(n.at)}</span>
-                      </span>
-                    </Link>
+                    {(() => {
+                      const body = (
+                        <span className="text-[15px] font-medium leading-snug text-ink">
+                          {n.text}
+                          <span className="mt-1 block text-[11.5px] font-normal tabular-nums text-ink-3">{clock(n.at)}</span>
+                        </span>
+                      );
+                      const href = sectionHref(base, n.href);
+                      return href ? (
+                        <Link href={href} onClick={() => setOpen(false)} className="flex gap-3 rounded-xl px-1 py-3 hover:bg-[var(--accent-soft)]">
+                          {body}
+                        </Link>
+                      ) : (
+                        <div className="flex gap-3 px-1 py-3">{body}</div>
+                      );
+                    })()}
                   </li>
                 ))}
               </ul>

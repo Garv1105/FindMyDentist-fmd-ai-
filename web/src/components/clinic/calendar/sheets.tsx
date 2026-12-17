@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
@@ -78,6 +78,14 @@ export function ApptSheet({ appt, clinicId, base, onClose, onChanged }: { appt: 
           <>
             <dt className="text-ink-3">Phone</dt>
             <dd className="text-ink">{patient.phone}</dd>
+            {patient.emergency && (
+              <>
+                <dt className="text-ink-3">Emergency</dt>
+                <dd className="text-ink">
+                  {patient.emergency.name}, {patient.emergency.phone}
+                </dd>
+              </>
+            )}
           </>
         )}
       </dl>

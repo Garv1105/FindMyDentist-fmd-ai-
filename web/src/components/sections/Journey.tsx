@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import { BadgeCheck, EyeOff, History, LockKeyhole, Pause, Play, Scale, ShieldCheck } from "lucide-react";
 import MascotArt from "@/components/MascotArt";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Container, Reveal, rest } from "../ui";
+import { Container, Reveal } from "../ui";
 import { Atmosphere } from "./LowerWorld";
 
 const STEPS = [
@@ -32,7 +32,7 @@ const STEPS = [
     line: "Algorithmic transparency",
     eyebrow: "Search integrity",
     heading: "Algorithmic transparency in search.",
-    body: "Our ranking algorithm prioritizes verified status, clinical rating, distance, and live availability. Sponsored placements are strictly capped and explicitly labeled. You cannot buy organic rank.",
+    body: "Our ranking algorithm prioritises verified status, clinical rating, distance, and live availability. Sponsored placements are strictly capped and explicitly labeled. You cannot buy organic rank.",
     img: "/img/mascots/mascot-guide-1024.webp",
   },
   {
@@ -55,11 +55,11 @@ const STEPS = [
   },
   {
     icon: EyeOff,
-    title: "Anonymization",
+    title: "Anonymisation",
     line: "Strict PHI redaction",
     eyebrow: "Privacy compliance",
-    heading: "Clinical-grade data sanitization.",
-    body: "We enforce strict data sanitization protocols. No identifiable patient cases are ever used, displayed, or fed into AI models without documented consent and rigorous clinical review.",
+    heading: "Clinical-grade data sanitisation.",
+    body: "We enforce strict data sanitisation protocols. No identifiable patient cases are ever used, displayed, or fed into AI models without documented consent and rigorous clinical review.",
     img: "/img/mascots/mascot-trust-1024.webp",
   },
 ];
@@ -139,7 +139,7 @@ export default function Journey() {
         <Reveal className="max-w-3xl">
           <p className="eyebrow mb-4">The FMD Trust Standard</p>
           <h2 className="type-h2-lg text-ink">
-            Engineered for <span className="bg-[linear-gradient(90deg,#9db8ff,#5b8cff)] bg-clip-text text-transparent">absolute clinical safety.</span>
+            Engineered for <span className="bg-[linear-gradient(90deg,#9db8ff,#5b8cff)] bg-clip-text text-transparent [--solid:#9db8ff]">absolute clinical safety.</span>
           </h2>
           <p className="type-lede mt-5 max-w-xl">
             From strict AI guardrails to zero-trust data architecture, discover the technical infrastructure that protects your privacy and ensures verified care.
@@ -181,7 +181,7 @@ export default function Journey() {
               aria-hidden
               className="absolute inset-0"
               style={{ transformOrigin: ORIGIN }}
-              animate={reduced || !inView ? rest({ rotate: 0 }) : { rotate: 360 }}
+              animate={reduced ? undefined : { rotate: 360 }}
               transition={{ duration: 70, ease: "linear", repeat: Infinity }}
             >
               <svg className="size-full" viewBox={`0 0 ${W} ${H}`} fill="none">
@@ -241,7 +241,7 @@ export default function Journey() {
                             aria-hidden
                             className="absolute inset-0 rounded-full border border-blue-400 motion-reduce:hidden"
                             initial={{ scale: 1, opacity: 0.6 }}
-                            animate={inView ? { scale: 1.9, opacity: 0 } : rest({ scale: 1, opacity: 0.6 })}
+                            animate={{ scale: 1.9, opacity: 0 }}
                             transition={{ duration: 1.8, ease: "easeOut", repeat: Infinity }}
                           />
                         )}

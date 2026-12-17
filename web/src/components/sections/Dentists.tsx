@@ -3,12 +3,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, CalendarClock, ChevronLeft, ChevronRight, Clock3, MapPin, SlidersHorizontal, X } from "lucide-react";
 import MascotArt from "@/components/MascotArt";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { LANGUAGES, SERVICES } from "@/lib/catalog";
 import { useDiscovery } from "../discovery";
 import { Avatar, Verification, type ProviderCard } from "../providers";
-import { Container, Reveal, SponsoredBadge } from "../ui";
+import { Container, Reveal } from "../ui";
+import { SponsoredBadge } from "@/components/badges";
 import { fmtDay, fmtTime } from "../booking/BookingPanel";
 import ProfileDrawer from "./ProfileDrawer";
 import { Atmosphere } from "./LowerWorld";

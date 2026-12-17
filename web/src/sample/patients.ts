@@ -2,6 +2,7 @@
  * FMD Clinic patients sample data (PRD 6.3): the list with search, filters and duplicate warnings, and each patient's
  * record. Signed notes are never edited: changes are appended as amendments with a reason.
  */
+import { emergencyProblem, fmtPhone, indianMobile } from "../lib/fmd.ts";
 import { onReset, requireClinic } from "./clinic.ts";
 
 export type Tone = "ok" | "warn" | "bad" | "accent" | "muted";
@@ -17,6 +18,7 @@ export type PatientSummary = {
   phone: string;
   dob: string;
   guardian?: string;
+  emergency?: { name: string; phone: string };
   lastVisit?: { date: string; what: string };
   next?: { label: string; tone?: Tone };
   treatment?: { label: string; tone: Tone };
@@ -233,12 +235,14 @@ export const patientByPhone = (phone: string) => {
 
 export const planTotal = (plan: Plan) => plan.lines.reduce((n, l) => n + l.qty * l.feeInr, 0) - plan.discountInr;
 
-export async function addPatient(clinicId: string, input: { name: string; phone: string; dob: string; sex: "F" | "M" }): Promise<PatientSummary> {
+export async function addPatient(clinicId: string, input: { name: string; phone: string; ecName: string; ecPhone: string; dob: string; sex: "F" | "M" }): Promise<PatientSummary> {
   requireClinic(clinicId);
   const name = input.name.trim();
   const d = digits(input.phone).replace(/^91(?=\d{10}$)/, "");
   if (!name) throw new Error("Enter the patient's name");
   if (d.length !== 10) throw new Error("Enter a 10-digit mobile number");
+  const ec = emergencyProblem(input.ecName, input.ecPhone, input.phone);
+  if (ec) throw new Error(ec);
   const age = new Date().getFullYear() - Number(input.dob.slice(0, 4));
   const p: PatientSummary = {
     id: `p-new-${extra.length + 1}`,
@@ -249,6 +253,7 @@ export async function addPatient(clinicId: string, input: { name: string; phone:
     age: Number.isFinite(age) ? age : 0,
     phone: `+91 ${d.slice(0, 5)} ${d.slice(5)}`,
     dob: input.dob,
+    emergency: { name: input.ecName.trim(), phone: fmtPhone(indianMobile(input.ecPhone)!) },
     consent: { label: "To be signed", tone: "warn" },
     flags: ["consent_missing"],
   };
