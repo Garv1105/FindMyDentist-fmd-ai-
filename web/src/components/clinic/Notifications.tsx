@@ -47,7 +47,7 @@ export function Notifications({ clinicId, base }: { clinicId: string; base: stri
             ref={panel}
             role="dialog"
             aria-label="Notifications"
-            className="glossy fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto overscroll-contain rounded-b-none p-4 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[calc(100%+10px)] lg:max-h-[calc(100dvh-110px)] lg:w-[420px] lg:rounded-b-[26px]"
+            className="glossy fixed inset-x-0 bottom-0 z-50 max-h-[calc(var(--dvh)*75)] overflow-y-auto overscroll-contain rounded-b-none p-4 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[calc(100%+10px)] lg:max-h-[calc(calc(var(--dvh)*100)-110px)] lg:w-[420px] lg:rounded-b-[26px]"
           >
             <div className="mb-1 flex items-center justify-between">
               <p className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Notifications</p>

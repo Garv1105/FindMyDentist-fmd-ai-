@@ -485,7 +485,7 @@ export default function Universe() {
         />
 
         {/* the stage: on desktop, as tall as the grid plus the stretch it stays pinned for */}
-        <div ref={stage} className="relative overflow-x-clip lg:h-[calc(624px+75vh)]">
+        <div ref={stage} className="relative overflow-x-clip lg:h-[calc(624px+calc(var(--vh)*75))]">
           <div className="lg:sticky lg:top-[90px]">
             <div
               ref={grid}

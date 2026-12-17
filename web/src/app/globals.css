@@ -287,6 +287,15 @@ html {
   background: var(--background);
 }
 
+/* Sizes are set in px for a large screen, so on laptops (a 14" at 125–150% Windows scaling is ~1280–1536px wide) everything read as
+   zoomed in. Scale the whole page to the 80% that reads right there; phones and tablets keep their sizes. */
+/* Zoom scales viewport units too, so heights use these: 1.25 × 0.8 = 1, a full screen stays a full screen. */
+:root { --vh: 1vh; --dvh: 1dvh; --svh: 1svh; --lvh: 1lvh; }
+@media (min-width: 1024px) {
+  html { zoom: 0.8; }
+  :root { --vh: 1.25vh; --dvh: 1.25dvh; --svh: 1.25svh; --lvh: 1.25lvh; }
+}
+
 body {
   background: var(--background);
   color: var(--text-primary);
@@ -1012,7 +1021,7 @@ header > .nav-matte { view-transition-name: site-nav; }
   mix-blend-mode: var(--blend-glow);
 }
 .hero-mascot-clip {
-  --mh: min(clamp(190px, 40svh, 380px), calc(var(--stage) * 0.48)); /* settled top = 73% − 1.4 × 48% of the stage > 0: never reaches the nav */
+  --mh: min(clamp(190px, calc(var(--svh)*40), 380px), calc(var(--stage) * 0.48)); /* settled top = 73% − 1.4 × 48% of the stage > 0: never reaches the nav */
   /* same box as the Earth band; Hero.tsx clips it to the measured rim with clip-path */
   width: var(--ew);
   perspective: 1100px;
@@ -1991,7 +2000,7 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
 
   /* Explore on a laptop: a whole post (header, media, actions, caption) fits under the top bar */
   @media (min-width: 1024px) {
-    .post-media { aspect-ratio: auto; height: clamp(220px, calc(100dvh - 364px), 640px); }
+    .post-media { aspect-ratio: auto; height: clamp(220px, calc(calc(var(--dvh)*100) - 364px), 640px); }
   }
 }
 /* role pills: pale text on dark, deep text on light */

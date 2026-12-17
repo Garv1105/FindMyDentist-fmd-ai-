@@ -137,10 +137,10 @@ export function ScholarShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="scholar min-h-dvh bg-[var(--background)] pb-[calc(72px+env(safe-area-inset-bottom))] text-ink lg:pb-0">
+    <div className="scholar min-h-[calc(var(--dvh)*100)] bg-[var(--background)] pb-[calc(72px+env(safe-area-inset-bottom))] text-ink lg:pb-0">
       <div className="lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-5 lg:p-5">
         {/* laptop: the whole menu in a floating panel on the left, as in FMD Clinic */}
-        <aside className="app-panel sticky top-5 hidden h-[calc(100dvh-40px)] flex-col gap-1 self-start p-3 lg:flex">
+        <aside className="app-panel sticky top-5 hidden h-[calc(calc(var(--dvh)*100)-40px)] flex-col gap-1 self-start p-3 lg:flex">
           <div className="flex items-center justify-between gap-2 px-2 pb-3">
             <Logo />
             <ThemeToggle className="size-9" />

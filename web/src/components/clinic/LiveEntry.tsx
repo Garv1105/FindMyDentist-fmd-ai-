@@ -26,7 +26,7 @@ export function LiveEntry() {
     else if (only && !adding) router.replace(`/clinic/${only.clinic_id}`);
   }, [me, only, adding, router]);
 
-  if (!me || (only && !adding)) return <div className="min-h-dvh" aria-busy />;
+  if (!me || (only && !adding)) return <div className="min-h-[calc(var(--dvh)*100)]" aria-busy />;
   if (!me.email_verified) return <WorkEmail me={me} />;
   if (me.workspaces.length > 1 && !adding) return <Choose me={me} onAdd={() => setAdding(true)} />;
   return <NewClinic me={me} onCancel={me.workspaces.length ? () => setAdding(false) : undefined} />;

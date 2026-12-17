@@ -297,12 +297,12 @@ export function MessagesPage() {
     if (threadId && threads && !threads.some((t) => t.id === threadId)) router.replace("/messages");
   }, [threadId, threads, router]);
 
-  if (viewer === undefined) return <div className="card h-[70vh] animate-pulse" aria-busy />;
+  if (viewer === undefined) return <div className="card h-[calc(var(--vh)*70)] animate-pulse" aria-busy />;
   if (viewer === null) return <SignedOut />;
-  if (!threads) return <div className="card h-[70vh] animate-pulse" aria-busy />;
+  if (!threads) return <div className="card h-[calc(var(--vh)*70)] animate-pulse" aria-busy />;
 
   const box = (
-    <div className="frost type-read flex h-[calc(100dvh-180px)] min-h-[520px] overflow-hidden rounded-[28px]">
+    <div className="frost type-read flex h-[calc(calc(var(--dvh)*100)-180px)] min-h-[520px] overflow-hidden rounded-[28px]">
       <div className={`w-full flex-col border-line lg:flex lg:w-[360px] lg:shrink-0 lg:border-r ${threadId ? "hidden" : "flex"}`}>
         <ThreadList me={viewer} threads={threads} active={threadId} />
       </div>

@@ -281,7 +281,7 @@ export function SpaceBoard({ space }: { space: Space }) {
               ))}
             </ul>
             {open && (
-              <div className="sticky top-[204px] hidden max-h-[calc(100dvh-220px)] overflow-y-auto rounded-[var(--radius-card)] [scrollbar-width:thin] lg:block">
+              <div className="sticky top-[204px] hidden max-h-[calc(calc(var(--dvh)*100)-220px)] overflow-y-auto rounded-[var(--radius-card)] [scrollbar-width:thin] lg:block">
                 <JobPage key={open.id} jobId={open.id} />
               </div>
             )}

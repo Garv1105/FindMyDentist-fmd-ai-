@@ -347,7 +347,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8 min-[115rem]:grid-cols-[minmax(0,1fr)]">
         {/* treatments: a row of big circles on smaller screens, a sidebar on desktop, and on very wide screens a sidebar in the empty left margin */}
-        <aside aria-label="Find by treatment" className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-110px)] lg:gap-3 lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:none] min-[115rem]:fixed min-[115rem]:left-5 min-[115rem]:w-[250px]">
+        <aside aria-label="Find by treatment" className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:sticky lg:top-[92px] lg:max-h-[calc(calc(var(--dvh)*100)-110px)] lg:gap-3 lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:none] min-[115rem]:fixed min-[115rem]:left-5 min-[115rem]:w-[250px]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[22px] font-semibold text-ink sm:text-[26px] lg:text-[18px]">Find by treatment</h2>
             <div className="hidden gap-2 sm:flex lg:hidden">
@@ -716,7 +716,7 @@ function DentistPreview({ open: want, p, last, onClose }: { open: boolean; p: Pr
       aria-label={d ? `${d.name}, preview` : "Dentist preview"}
       aria-hidden={!open}
       inert={!open}
-      className={`fixed right-5 top-[92px] z-30 hidden max-h-[calc(100dvh-110px)] w-[340px] flex-col overflow-hidden rounded-2xl border border-line bg-[var(--surface)] shadow-[0_16px_50px_var(--shadow)] transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none min-[115rem]:flex ${
+      className={`fixed right-5 top-[92px] z-30 hidden max-h-[calc(calc(var(--dvh)*100)-110px)] w-[340px] flex-col overflow-hidden rounded-2xl border border-line bg-[var(--surface)] shadow-[0_16px_50px_var(--shadow)] transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none min-[115rem]:flex ${
         open ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-8 opacity-0"
       }`}
     >
@@ -782,7 +782,7 @@ function DentistSheet({ open: want, p, last, onClose }: { open: boolean; p: Prov
         aria-label={d ? `${d.name}, preview` : "Dentist preview"}
         style={{
           translate: open ? `0 ${Math.max(0, drag)}px` : "0 100%",
-          height: grow === null ? "100dvh" : `calc(67dvh + ${grow}px)`,
+          height: grow === null ? "calc(var(--dvh)*100)" : `calc(calc(var(--dvh)*67) + ${grow}px)`,
           borderRadius: expanded ? 0 : undefined,
           transitionDuration: dragging ? "0ms" : expanded ? "480ms" : undefined,
         }}

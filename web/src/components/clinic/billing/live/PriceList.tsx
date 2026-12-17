@@ -26,7 +26,7 @@ export function PriceList({ clinicId, prices, onClose, onSaved }: { clinicId: st
           <span>GST</span>
           <span className="text-center">On</span>
         </div>
-        <ul className="flex max-h-[52vh] flex-col gap-2 overflow-y-auto">
+        <ul className="flex max-h-[calc(var(--vh)*52)] flex-col gap-2 overflow-y-auto">
           {rows.map((r) => (
             <li key={r.key} className={`grid grid-cols-[minmax(0,1fr)_6.5rem_5.5rem_3.5rem] items-center gap-2 ${r.active ? "" : "opacity-55"}`}>
               <input aria-label="Treatment" className={fieldCls} value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} />

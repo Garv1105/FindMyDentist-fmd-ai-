@@ -102,7 +102,7 @@ export function DeckPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[150px_1fr_240px]">
-        <ol ref={thumbs} aria-label="Slides" onKeyDown={onThumbKey} className="flex gap-2 overflow-x-auto pb-1 lg:block lg:max-h-[70vh] lg:overflow-y-auto lg:pb-0">
+        <ol ref={thumbs} aria-label="Slides" onKeyDown={onThumbKey} className="flex gap-2 overflow-x-auto pb-1 lg:block lg:max-h-[calc(var(--vh)*70)] lg:overflow-y-auto lg:pb-0">
           {d.slides.map((x, i) => (
             <li key={x.id} className="shrink-0 lg:mb-2">
               <button

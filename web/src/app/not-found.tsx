@@ -5,7 +5,7 @@ export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#03050f] px-6 text-center text-[#eef2ff]">
+    <main className="relative isolate flex min-h-[calc(var(--vh)*100)] flex-col items-center justify-center overflow-hidden bg-[#03050f] px-6 text-center text-[#eef2ff]">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#03050f_0%,#060b1c_45%,#0a1428_75%,#03050f_100%)]" />
         <div className="absolute -left-[10%] top-[20%] h-[60%] w-[45%] rounded-full bg-[radial-gradient(closest-side,rgb(40_80_170/0.22),transparent)] blur-2xl" />

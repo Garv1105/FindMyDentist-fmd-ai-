@@ -65,7 +65,7 @@ export function AccountMenu({ loginClassName = "", sections = [] }: { loginClass
         {initials(me.full_name)}
       </button>
       {open && (
-        <div ref={box} className="app-panel app-solid absolute right-0 top-[calc(100%+8px)] z-50 max-h-[calc(100dvh-96px)] w-[260px] max-w-[calc(100vw-24px)] overflow-y-auto p-1.5">
+        <div ref={box} className="app-panel app-solid absolute right-0 top-[calc(100%+8px)] z-50 max-h-[calc(calc(var(--dvh)*100)-96px)] w-[260px] max-w-[calc(100vw-24px)] overflow-y-auto p-1.5">
           <div className="border-b border-line px-3 pb-2.5 pt-2">
             <p className="truncate text-[14.5px] font-medium text-ink">{me.full_name}</p>
             <p className="text-[13px] text-ink-3">{fmtPhone(me.phone)}</p>

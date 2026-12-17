@@ -92,7 +92,7 @@ export function ExploreSkeleton() {
       </div>
 
       {/* messages panel, bottom right */}
-      <div className="fixed bottom-6 right-6 z-30 hidden h-[calc(100dvh-140px)] max-h-[640px] w-[380px] flex-col gap-4 rounded-2xl border border-line bg-[var(--surface)] p-4 lg:flex">
+      <div className="fixed bottom-6 right-6 z-30 hidden h-[calc(calc(var(--dvh)*100)-140px)] max-h-[640px] w-[380px] flex-col gap-4 rounded-2xl border border-line bg-[var(--surface)] p-4 lg:flex">
         <div className="flex items-center justify-between">
           <span className="grid gap-1.5">
             <span className={`${sk} h-5 w-28 rounded`} />

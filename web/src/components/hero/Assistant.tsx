@@ -172,7 +172,7 @@ export function ChatThread({ chat }: { chat: Chat }) {
     <div
       // room left for the question box (and the mascot beside it, a little taller), the suggestions and the note below
       // it (they wrap to more rows on phones)
-      className="flex h-[clamp(200px,calc(100svh-564px),600px)] w-full flex-col overflow-hidden text-left sm:h-[clamp(220px,calc(100svh-494px),640px)]"
+      className="flex h-[clamp(200px,calc(calc(var(--svh)*100)-564px),600px)] w-full flex-col overflow-hidden text-left sm:h-[clamp(220px,calc(calc(var(--svh)*100)-494px),640px)]"
     >
       <header className="flex items-center gap-3 px-2">
         <p className="flex-1 text-[11.5px] text-ink-4">

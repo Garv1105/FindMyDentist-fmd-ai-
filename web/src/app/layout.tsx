@@ -112,7 +112,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </head>
-      <body className="min-h-dvh">
+      <body className="min-h-[calc(var(--dvh)*100)]">
         <PageTransition>{children}</PageTransition>
         <CursorFx />
         <ServiceWorker />

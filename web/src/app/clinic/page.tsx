@@ -22,6 +22,6 @@ function DemoEntry() {
   useEffect(() => {
     if (clinicId) router.replace(`/clinic/${clinicId}`);
   }, [clinicId, router]);
-  if (user === undefined || me === undefined || clinicId) return <div className="min-h-dvh" aria-busy />;
+  if (user === undefined || me === undefined || clinicId) return <div className="min-h-[calc(var(--dvh)*100)]" aria-busy />;
   return <ChooseDemo next="/clinic" />;
 }

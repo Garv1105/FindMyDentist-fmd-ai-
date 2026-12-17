@@ -35,9 +35,9 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
   // log in, sign up, reset password: a split screen, brand on the left (wide screens), the form on a quiet right side
   if (brand)
     return (
-      <div className="grid min-h-dvh bg-[var(--background)] lg:grid-cols-2">
+      <div className="grid min-h-[calc(var(--dvh)*100)] bg-[var(--background)] lg:grid-cols-2">
         <aside
-          className="relative hidden overflow-hidden border-r border-line lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:gap-8 lg:p-12 xl:p-16"
+          className="relative hidden overflow-hidden border-r border-line lg:sticky lg:top-0 lg:flex lg:h-[calc(var(--dvh)*100)] lg:flex-col lg:justify-between lg:gap-8 lg:p-12 xl:p-16"
           style={{
             viewTransitionName: "auth-brand",
             background:
@@ -102,7 +102,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
           </p>
         </aside>
 
-        <main className="flex min-h-dvh flex-col px-5 py-5 sm:px-10">
+        <main className="flex min-h-[calc(var(--dvh)*100)] flex-col px-5 py-5 sm:px-10">
           <div className="flex items-center justify-between">
             <Link href="/" aria-label="FindMyDentist home" className="lg:invisible">
               <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} priority className="h-9 w-auto" />
@@ -136,7 +136,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
       </div>
     );
   return (
-    <div className="app-glow relative grid min-h-dvh place-items-center px-4 py-10">
+    <div className="app-glow relative grid min-h-[calc(var(--dvh)*100)] place-items-center px-4 py-10">
       <Link href="/" className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] text-ink-3 hover:bg-ink/[0.05] hover:text-ink sm:left-6 sm:top-6">
         <ArrowLeft className="size-4" strokeWidth={1.75} /> Home
       </Link>

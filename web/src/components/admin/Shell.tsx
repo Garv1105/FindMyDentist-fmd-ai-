@@ -50,13 +50,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </Link>
       </AuthCard>
     );
-  if (me === undefined) return <div className="min-h-dvh" aria-busy />;
+  if (me === undefined) return <div className="min-h-[calc(var(--dvh)*100)]" aria-busy />;
   if (me === null) return <AdminLogin error={err} onDone={load} />;
 
   const on = (href: string) => (href === "/admin" ? path === "/admin" || path.startsWith("/admin/cases") : path.startsWith(href));
   return (
     <Ctx value={me}>
-      <div className="app-glow min-h-dvh">
+      <div className="app-glow min-h-[calc(var(--dvh)*100)]">
         <header className="sticky top-0 z-30 border-b border-line bg-[color-mix(in_srgb,var(--background)_82%,transparent)] backdrop-blur">
           <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
             <Link href="/" className="flex items-center gap-2.5" aria-label="FindMyDentist home">

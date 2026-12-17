@@ -144,13 +144,13 @@ function CinematicHero() {
       id="top"
       ref={ref}
       aria-label="FindMyDentist introduction"
-      className="relative h-[235vh] md:h-[287vh]"
+      className="relative h-[calc(var(--vh)*235)] md:h-[calc(var(--vh)*287)]"
     >
       <div
         // lvh, not svh: on phones the stage fills the screen even once the browser toolbar has slid away (svh left a blank
         // strip under it); on desktop the two are the same
-        className="sticky top-0 h-lvh overflow-hidden"
-        style={stageVars("100lvh")}
+        className="sticky top-0 h-[calc(var(--lvh)*100)] overflow-hidden"
+        style={stageVars("calc(var(--lvh)*100)")}
       >
         {/* faint atmosphere above the planet; dims as the light gathers */}
         <motion.div aria-hidden style={{ opacity: sky }} className="hero-sky pointer-events-none absolute inset-0" />
@@ -204,7 +204,7 @@ function CinematicHero() {
           <p className="eyebrow mx-auto max-w-[640px] text-balance leading-relaxed">The World&apos;s First Dental Ecosystem Where AI Doesn&apos;t Just Answer. It Acts.</p>
           <RotatingHeadline
             glow
-            className="mx-auto mt-5 max-w-[1000px] text-[clamp(36px,min(5.6vw,8.5svh),88px)] font-light leading-[1.02] tracking-[-0.045em]"
+            className="mx-auto mt-5 max-w-[1000px] text-[clamp(36px,min(5.6vw,calc(var(--svh)*8.5)),88px)] font-light leading-[1.02] tracking-[-0.045em]"
           />
           <p aria-hidden className="mt-7 type-label tracking-[0.3em] text-ink-4">
             Scroll
@@ -735,11 +735,11 @@ function StaticHero() {
   const full = useMotionValue(1);
   return (
     <section id="top" aria-label="FindMyDentist introduction" className="relative">
-      <div className="relative h-lvh min-h-[620px] overflow-hidden" style={stageVars("max(100lvh, 620px)")}>
+      <div className="relative h-[calc(var(--lvh)*100)] min-h-[620px] overflow-hidden" style={stageVars("max(calc(var(--lvh)*100), 620px)")}>
         <div aria-hidden className="hero-sky absolute inset-0 opacity-60" />
         <Earth spread={full} core={full} coreScale={full} />
         <MascotStage>
-          <div className="absolute inset-x-0 bottom-0 mx-auto [--mh:clamp(150px,26svh,260px)] h-[var(--mh)] w-[var(--mh)] -translate-y-[8%]">
+          <div className="absolute inset-x-0 bottom-0 mx-auto [--mh:clamp(150px,calc(var(--svh)*26),260px)] h-[var(--mh)] w-[var(--mh)] -translate-y-[8%]">
             {/* eslint-disable-next-line @next/next/no-img-element -- already sized, optimised WebP */}
             <img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="absolute inset-y-0 left-1/2 h-full w-[170%] max-w-none -translate-x-1/2" />
           </div>
@@ -749,7 +749,7 @@ function StaticHero() {
           <p className="eyebrow mx-auto max-w-[640px] text-balance leading-relaxed">The World&apos;s First Dental Ecosystem Where AI Doesn&apos;t Just Answer. It Acts.</p>
           <RotatingHeadline
             still
-            className="mx-auto mt-4 max-w-[1000px] text-[clamp(30px,min(5vw,7.5svh),72px)] font-light leading-[1.02] tracking-[-0.045em]"
+            className="mx-auto mt-4 max-w-[1000px] text-[clamp(30px,min(5vw,calc(var(--svh)*7.5)),72px)] font-light leading-[1.02] tracking-[-0.045em]"
           />
         </div>
       </div>

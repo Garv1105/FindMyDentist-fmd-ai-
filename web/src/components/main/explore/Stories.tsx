@@ -135,14 +135,14 @@ export function StoryViewer({ stories, start, onClose, onSeen }: { stories: Stor
   return (
     <div role="dialog" aria-modal aria-label={`Story: ${story.name}`} className="fixed inset-0 z-[80] grid place-items-center bg-black/95 backdrop-blur-sm">
       {/* desktop: step between people */}
-      <button type="button" onClick={() => si > 0 && (setSi(si - 1), setK(0))} disabled={si === 0} aria-label="Previous story" className="absolute left-[calc(50%-min(46dvh,260px)-64px)] top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black disabled:opacity-0 sm:grid">
+      <button type="button" onClick={() => si > 0 && (setSi(si - 1), setK(0))} disabled={si === 0} aria-label="Previous story" className="absolute left-[calc(50%-min(calc(var(--dvh)*46),260px)-64px)] top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black disabled:opacity-0 sm:grid">
         <ChevronLeft className="size-6" strokeWidth={2} />
       </button>
-      <button type="button" onClick={() => (si < stories.length - 1 ? (setSi(si + 1), setK(0)) : onClose())} aria-label="Next story" className="absolute right-[calc(50%-min(46dvh,260px)-64px)] top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black sm:grid">
+      <button type="button" onClick={() => (si < stories.length - 1 ? (setSi(si + 1), setK(0)) : onClose())} aria-label="Next story" className="absolute right-[calc(50%-min(calc(var(--dvh)*46),260px)-64px)] top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black sm:grid">
         <ChevronRight className="size-6" strokeWidth={2} />
       </button>
 
-      <div className="relative h-dvh w-full overflow-hidden bg-neutral-950 sm:h-[min(92dvh,920px)] sm:w-auto sm:aspect-[9/16] sm:rounded-2xl">
+      <div className="relative h-[calc(var(--dvh)*100)] w-full overflow-hidden bg-neutral-950 sm:h-[min(calc(var(--dvh)*92),920px)] sm:w-auto sm:aspect-[9/16] sm:rounded-2xl">
         {/* the slide */}
         <div key={`${si}-${k}`} className="fmd-enter absolute inset-0">
           {full ? (
