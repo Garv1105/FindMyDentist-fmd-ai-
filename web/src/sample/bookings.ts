@@ -12,6 +12,10 @@
  */
 import { availability, getProvider, hash, PARTS, POLICY, requestWindows, type Window } from "./providers.ts";
 import { read, write } from "./store.ts";
+import { cancelLive, createLive, listLive } from "../lib/bookingsLive.ts";
+
+/** demo mode off: bookings and My appointments read Keshav's backend (lib/bookingsLive.ts) */
+const live = () => process.env.NEXT_PUBLIC_FMD_DEMO === "0";
 
 export const TYPES = {
   consultation: { label: "Consultation", minutes: 30, text: "First visit or a new problem" },
@@ -43,6 +47,11 @@ export type Booking = {
   events: BookingEvent[];
   created_at: string;
   key: string;
+  /** from the backend: its treatment name and length, the dentist's own words for when, and that it can't be moved here */
+  typeLabel?: string;
+  minutes?: number;
+  whenText?: string;
+  live?: boolean;
 };
 
 export type Input = { dentist_id: string; type: TypeKey; start?: number; window?: Window; for: Booking["for"]; notes: string | null };
@@ -84,9 +93,11 @@ async function base(dentistId: string) {
 
 /** Moves demo bookings along as time passes: the clinic confirms requests, and past visits are completed. */
 function advance(b: Booking, now: number): Booking {
-  if (b.status === "requested" && b.window && now - Date.parse(b.events.at(-1)!.at) >= CONFIRM_AFTER_MS) {
-    const start = windowStart(b.window) + 30 * 60_000;
-    return { ...b, status: "confirmed", start, events: [...b.events, { at: iso(now), type: "confirmed", by: "clinic", note: "The clinic set a time in the part of the day you asked for." }] };
+  if (b.status === "requested" && now - Date.parse(b.events.at(-1)!.at) >= CONFIRM_AFTER_MS) {
+    // every booking is a request: the clinic confirms the time asked for, or sets one in the part of the day asked for
+    const start = b.start ?? windowStart(b.window!) + 30 * 60_000;
+    const note = b.start ? "The clinic confirmed the time you asked for." : "The clinic set a time in the part of the day you asked for.";
+    return { ...b, status: "confirmed", start, events: [...b.events, { at: iso(now), type: "confirmed", by: "clinic", note }] };
   }
   if (b.status === "confirmed" && b.start && b.start + 2 * 3_600_000 < now) {
     return { ...b, status: "completed", events: [...b.events, { at: iso(b.start + TYPES[b.type].minutes * 60_000), type: "completed", by: "clinic" }] };
@@ -139,6 +150,7 @@ async function seed(now: number): Promise<Booking[]> {
 }
 
 export async function listBookings(userId: string, now = Date.now()): Promise<Booking[]> {
+  if (live()) return listLive();
   const stored = read<Booking[]>(key(userId)) ?? (await seed(now));
   const all = stored.map((b) => advance(b, now));
   save(userId, all);
@@ -168,6 +180,7 @@ async function checkTime(userId: string, dentistId: string, when: { start?: numb
 }
 
 export async function createBooking(userId: string, input: Input, idempotencyKey: string, now = Date.now()): Promise<Booking> {
+  if (live() && /^FMD-D-\d+$/.test(input.dentist_id)) return createLive(input, now);
   const all = await listBookings(userId, now);
   const same = all.find((b) => b.key === idempotencyKey);
   if (same) return same; // a retry or a double tap: the same booking, never a second one
@@ -178,7 +191,6 @@ export async function createBooking(userId: string, input: Input, idempotencyKey
   const time = await checkTime(userId, input.dentist_id, input, now);
   const id = `bk-${hash(idempotencyKey).toString(36)}${now.toString(36).slice(-4)}`;
   const events: BookingEvent[] = [{ at: iso(now), type: "requested", by: "you" }];
-  if (time.start) events.push({ at: iso(now), type: "confirmed", by: "clinic", note: "Booked straight into the clinic's calendar." });
   const b: Booking = {
     id,
     ref: `FMD-${hash(idempotencyKey).toString(36).slice(0, 6).toUpperCase()}`,
@@ -188,7 +200,7 @@ export async function createBooking(userId: string, input: Input, idempotencyKey
     for: input.for ? { name: input.for.name.trim(), age: input.for.age } : null,
     notes: input.notes?.trim() || null,
     payment: "at_clinic",
-    status: time.start ? "confirmed" : "requested",
+    status: "requested",
     events,
     created_at: iso(now),
     key: idempotencyKey,
@@ -201,6 +213,7 @@ export async function createBooking(userId: string, input: Input, idempotencyKey
 export const lateToCancel = (b: Booking, now = Date.now()) => b.start !== null && b.start - now < POLICY.freeCancelHours * 3_600_000;
 
 export async function cancelBooking(userId: string, id: string, now = Date.now()): Promise<Booking> {
+  if (live()) return cancelLive(id);
   const all = await listBookings(userId, now);
   const b = all.find((x) => x.id === id);
   if (!b) throw new BookingError("We couldn't find that appointment.", "not_found");
@@ -212,6 +225,7 @@ export async function cancelBooking(userId: string, id: string, now = Date.now()
 }
 
 export async function rescheduleBooking(userId: string, id: string, when: { start?: number; window?: Window }, now = Date.now()): Promise<Booking> {
+  if (live()) throw new BookingError("To change the time, cancel this one and send a new request.", "not_allowed");
   const all = await listBookings(userId, now);
   const b = all.find((x) => x.id === id);
   if (!b) throw new BookingError("We couldn't find that appointment.", "not_found");
@@ -220,8 +234,8 @@ export async function rescheduleBooking(userId: string, id: string, when: { star
   const moved: Booking = {
     ...b,
     ...time,
-    status: time.start ? "confirmed" : "requested",
-    events: [...b.events, { at: iso(now), type: "rescheduled", by: "you" }, ...(time.start ? [] : [{ at: iso(now), type: "requested" as const, by: "you" as const }])],
+    status: "requested",
+    events: [...b.events, { at: iso(now), type: "rescheduled", by: "you" }, { at: iso(now), type: "requested", by: "you" }],
   };
   save(userId, all.map((x) => (x.id === id ? moved : x)));
   return moved;

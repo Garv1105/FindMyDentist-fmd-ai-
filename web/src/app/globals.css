@@ -2018,3 +2018,10 @@ html[data-lite] :is(.mascot-float, .fmd-slow-pan > img, .edge-panel, .fmd-glass-
 /* anything that loops plays once, except what says "loading" */
 html[data-lite] :not(.fmd-sk, .animate-spin, .animate-pulse), html[data-lite] :not(.fmd-sk, .animate-spin, .animate-pulse)::before, html[data-lite] :not(.fmd-sk)::after { animation-iteration-count: 1 !important; }
 html[data-lite]::view-transition-group(*), html[data-lite]::view-transition-old(*), html[data-lite]::view-transition-new(*) { animation-duration: 1ms !important; }
+
+/* Clinic OS: print only the prescription when one is open (components/clinic/patients/live/RxTab.tsx). */
+@media print {
+  body.printing-rx * { visibility: hidden; }
+  body.printing-rx #rx-print, body.printing-rx #rx-print * { visibility: visible; }
+  body.printing-rx #rx-print { position: absolute; inset: 0; padding: 12mm; border-radius: 0; }
+}

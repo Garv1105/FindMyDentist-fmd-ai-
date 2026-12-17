@@ -108,7 +108,7 @@ const TYPE_ICON: Record<TypeKey, typeof Sun> = { consultation: Stethoscope, clea
 function Steps({ at }: { at: 0 | 1 | 2 }) {
   return (
     <ol aria-label="Booking steps" className="flex items-center gap-2 text-[13.5px]">
-      {["Choose", "Review", "Booked"].map((label, i) => (
+      {["Choose", "Review", "Requested"].map((label, i) => (
         <li key={label} aria-current={i === at ? "step" : undefined} className="flex items-center gap-2">
           <span className={`grid size-6 place-items-center rounded-full text-[12px] font-semibold ${i < at ? "bg-sky-600 text-white" : i === at ? "border-2 border-sky-500 text-sky-400" : "border border-line text-ink-3"}`}>
             {i < at ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
@@ -306,7 +306,8 @@ export function BookPage() {
       </Panel>
     );
   // booking needs the dentist's clinic, which FMD doesn't list for them yet
-  if (!p.clinicDetails)
+  // a demo dentist needs a clinic to be booked; on FMD a dentist without one is asked directly (a visit request)
+  if (!p.clinicDetails && p.demo)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
         <h1 className="text-[19px] font-medium text-ink">{p.name} can&apos;t be booked on FMD yet</h1>
@@ -389,17 +390,17 @@ export function BookPage() {
           <div className="flex items-center gap-3">
             <CircleCheck aria-hidden className="size-9 shrink-0 text-sky-400" strokeWidth={1.75} />
             <div>
-              <h1 className="text-[22px] font-bold text-ink">{done.status === "confirmed" ? "You're booked" : "Request sent"}</h1>
-              <p className="text-[14px] text-ink-3">{done.status === "confirmed" ? "We've saved it in your appointments." : "The clinic confirms a time, usually within a day."}</p>
+              <h1 className="text-[22px] font-bold text-ink">Request sent</h1>
+              <p className="text-[14px] text-ink-3">{done.start ? "The clinic will confirm this time, usually within a day. We'll let you know." : "The clinic will confirm a time, usually within a day. We'll let you know."}</p>
             </div>
           </div>
           <Tear />
           <Who p={p} />
           <p className="text-[18px] font-semibold text-ink">
-            {done.status === "confirmed" ? `${longDay(done.start!)}, ${timeLabel(done.start!)}` : windowLabel(done.window!)}
+            {done.start ? `${longDay(done.start)}, ${timeLabel(done.start)}` : windowLabel(done.window!)}
           </p>
           <p className="text-[14.5px] text-ink-2">
-            {TYPES[done.type].label} at {done.clinic.name}
+            {TYPES[done.type].label}{done.clinic.name ? ` at ${done.clinic.name}` : `, the dentist replies with where`}
           </p>
           <Tear />
           <div className="flex items-end justify-between gap-3">
@@ -436,7 +437,7 @@ export function BookPage() {
           <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} /> Change details
         </button>
         <Steps at={1} />
-        <h1 className="text-[26px] font-bold text-ink">Check and confirm</h1>
+        <h1 className="text-[26px] font-bold text-ink">Check and send</h1>
         {err && (
           <Notice kind="error">
             {err.msg}{" "}
@@ -456,7 +457,7 @@ export function BookPage() {
           <div className="rounded-xl bg-sky-500/15 px-4 py-3">
             <p className="text-[13px] text-sky-300">When</p>
             <p className="text-[18px] font-semibold text-ink">{f.start ? `${longDay(f.start)}, ${timeLabel(f.start)}` : f.window ? windowLabel(f.window) : ""}</p>
-            <p className="text-[13px] text-ink-3">{f.start ? "India time" : "The clinic confirms an exact time."}</p>
+            <p className="text-[13px] text-ink-3">{f.start ? "India time. The clinic confirms it." : "The clinic confirms an exact time."}</p>
           </div>
           <Tear />
           <dl className="grid gap-3 text-[14.5px]">
@@ -476,17 +477,17 @@ export function BookPage() {
         </div>
         {me ? (
           <button type="button" onClick={confirm} disabled={busy} className={primary}>
-            {busy ? "Booking…" : f.start ? "Confirm booking" : "Send request"}
+            {busy ? "Sending…" : f.start ? "Request this time" : "Send request"}
           </button>
         ) : (
           <>
-            <p className="text-[14.5px] text-ink-2">Log in or create an account to confirm. We&apos;ll keep what you&apos;ve chosen.</p>
+            <p className="text-[14.5px] text-ink-2">Log in or create an account to send it. We&apos;ll keep what you&apos;ve chosen.</p>
             <button type="button" onClick={logInFirst} className={primary}>
-              Log in to confirm
+              Log in to send
             </button>
           </>
         )}
-        <p className="text-[13px] text-ink-3">Nothing is booked until you confirm. FMD AI never books for you.</p>
+        <p className="text-[13px] text-ink-3">Nothing is booked until the clinic confirms it. FMD AI never books for you.</p>
       </div>
     );
   }
@@ -502,7 +503,7 @@ export function BookPage() {
         <Who p={p} />
         <Steps at={0} />
       </div>
-      <h1 className="text-[26px] font-bold text-ink">{avail.mode === "live" ? "Book an appointment" : "Request an appointment"}</h1>
+      <h1 className="text-[26px] font-bold text-ink">Request an appointment</h1>
       {err && <Notice kind="error">{err.msg}</Notice>}
 
       <section aria-labelledby="when-h" className={`grid gap-4 ${card}`}>

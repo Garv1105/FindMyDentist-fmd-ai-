@@ -59,14 +59,14 @@ export function useDentistProfile() {
     ...(p.experienceYears ? [[p.experienceYears, "yrs exp."] as [number, string]] : []),
   ];
   // booking needs a clinic, which the backend doesn't list yet: no Book buttons, times or Book & fees tab until then
-  const bookable = p.clinicDetails !== null;
+  const bookable = p.clinicDetails !== null || !p.demo; // an FMD dentist without a clinic still takes visit requests
   return {
     me: me ?? null,
     p,
     avail,
     bookable,
     /** the tabs this profile has */
-    tabs: (["posts", "about", "reviews", "book", "clinic"] as const).filter((t) => bookable || (t !== "book" && t !== "clinic")),
+    tabs: (["posts", "about", "reviews", "book", "clinic"] as const).filter((t) => (t === "clinic" ? !!p.clinicDetails : t !== "book" || bookable)),
     /** the dentist's clinic */
     c: p.clinicDetails,
     posts,
@@ -81,7 +81,8 @@ export function useDentistProfile() {
     save: async () => (me ? setSaved(await toggleSaved(me.id, "dentist", id)) : signIn()),
     followed,
     follow: async () => (me ? setFollowed(await toggleFollow(me.id, id)) : signIn()),
-    bookLabel: avail.mode === "live" ? "Book appointment" : "Request appointment",
+    // every booking is a request the clinic confirms, even when its calendar shows open times
+    bookLabel: "Request appointment",
     claim,
     // the claim sheet, drawn by DentistProfile
     claiming,

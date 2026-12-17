@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, ChevronRight, CreditCard, KeyRound, Pencil, Lock, LogOut, Mail, Monitor, ShieldCheck, SlidersHorizontal, Smartphone, Stethoscope, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronDown, Inbox, ChevronRight, CreditCard, KeyRound, Pencil, Lock, LogOut, Mail, Monitor, ShieldCheck, SlidersHorizontal, Smartphone, Stethoscope, UserRound, type LucideIcon } from "lucide-react";
 import Link from "@/components/Link";
 import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Panel, Tag } from "@/components/app/kit";
@@ -166,6 +166,7 @@ export function AccountSettings() {
           sub={dp ? `${councilName(dp.council)} · Registration no. ${dp.registration_no}` : "Are you a dentist? Add your registration so patients can find you on FMD."}
           tag={dp ? <Tag tone={STATUS[dp.verification_status].tone}>{STATUS[dp.verification_status].tag}</Tag> : type === "dentist" ? <Tag tone="bad">Not verified</Tag> : undefined}
         />
+        {dp && !DEMO_MODE && <LinkRow href="/account/visit-requests" icon={Inbox} label="Visit requests" sub="Patients who asked to see you. Accept with a time, or decline." />}
       </Group>
 
       <Group id="security" title="Security">

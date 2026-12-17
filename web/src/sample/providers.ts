@@ -17,6 +17,7 @@ import { CITIES, LANGUAGES, SERVICES, SPECIALTIES } from "../lib/catalog.ts";
 import { checkDocument } from "./dentist.ts";
 import { read, write } from "./store.ts";
 import { providerLive, searchLive } from "../lib/providersApi.ts";
+import { availabilityLive } from "../lib/bookingsLive.ts";
 
 /** the frontend demo (toggle.ts DEMO_MODE); off, Find a dentist reads the FastAPI backend */
 const demo = () => process.env.NEXT_PUBLIC_FMD_DEMO !== "0";
@@ -451,6 +452,11 @@ export async function submitClaim(
 
 /** GET /providers/{id}/availability, minus times this person already holds */
 export async function getAvailability(dentistId: string, booked?: ReadonlySet<number>): Promise<Availability> {
+  // a clinic calendar on the backend gives exact times to ask for; without one the patient asks for a part of a day
+  if (!demo() && /^FMD-D-\d+$/.test(dentistId)) {
+    const { slots } = await availabilityLive(dentistId).catch(() => ({ slots: [] as number[] }));
+    return slots.length ? { mode: "live", slots: slots.filter((t) => !booked?.has(t)) } : { mode: "request", windows: requestWindows() };
+  }
   return availability(dentistId, Date.now(), booked);
 }
 

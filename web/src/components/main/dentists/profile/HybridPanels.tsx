@@ -448,7 +448,7 @@ function Book({ v }: { v: DentistView }) {
         </div>
         <p className="-mt-2 text-[13px] text-ink-3">You pay at the clinic, after the dentist confirms the cost.</p>
         <Link href={href} className={`${hy.primary} w-full`}>
-          <CalendarClock aria-hidden className="size-[18px]" strokeWidth={2} /> {slot ? "Book this time" : bookLabel}
+          <CalendarClock aria-hidden className="size-[18px]" strokeWidth={2} /> {slot ? "Request this time" : bookLabel}
         </Link>
         <ul aria-label="What's assured" className="grid gap-2 text-[13.5px] text-ink-2">
           <li className="flex items-center gap-2">
@@ -483,7 +483,7 @@ function Clinic({ v }: { v: DentistView }) {
         <h2 id="clinic-h" className={h2}>
           {c.name}
         </h2>
-        <Tag tone={avail.mode === "live" ? "ok" : "muted"}>{avail.mode === "live" ? "Books online" : "Confirms times by request"}</Tag>
+        <Tag tone={avail.mode === "live" ? "ok" : "muted"}>{avail.mode === "live" ? "Shows open times" : "Confirms times by request"}</Tag>
       </div>
       <dl className="grid gap-x-8 divide-y divide-[var(--border)] sm:grid-cols-2 sm:divide-y-0">
         <Row even icon={MapPin} label="Address">

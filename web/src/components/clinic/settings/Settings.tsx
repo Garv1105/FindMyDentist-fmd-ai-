@@ -8,6 +8,9 @@ import { getProfile, getSettings, setAiPermission, updateClinicSettings, updateP
 import { DEMO_MODE } from "@/toggle";
 import { useClinic } from "../Shell";
 import { LiveSettings } from "./LiveSettings";
+import { ActivityLog, DataRequests } from "./Records";
+import { Tabs } from "../patients/live/ui";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
@@ -17,7 +20,30 @@ type Tab = "profile" | "clinic" | "ai";
 
 /** The demo clinic's settings, or the real clinic's details on the FastAPI backend. */
 export function Settings() {
-  return DEMO_MODE ? <DemoSettings /> : <LiveSettings />;
+  return DEMO_MODE ? <DemoSettings /> : <LiveTabs />;
+}
+
+const LIVE_TABS = [
+  ["clinic", "Clinic"],
+  ["log", "Activity log"],
+  ["data", "Data requests"],
+] as const;
+
+/** Live settings: the clinic's details for everyone; the owner also sees the activity log and data requests. */
+function LiveTabs() {
+  const { clinic, user, base } = useClinic();
+  const params = useSearchParams();
+  const path = usePathname();
+  const router = useRouter();
+  if (user.role !== "clinic_owner") return <LiveSettings />;
+  const asked = params.get("tab");
+  const tab = LIVE_TABS.find(([t]) => t === asked)?.[0] ?? "clinic";
+  return (
+    <div className="flex flex-col gap-4">
+      <Tabs label="Settings" tabs={LIVE_TABS} value={tab} onChange={(t) => router.replace(t === "clinic" ? path : `${path}?tab=${t}`, { scroll: false })} />
+      {tab === "clinic" ? <LiveSettings /> : tab === "log" ? <ActivityLog clinicId={clinic.id} base={base} /> : <DataRequests clinicId={clinic.id} />}
+    </div>
+  );
 }
 
 function DemoSettings() {

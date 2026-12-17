@@ -8,7 +8,7 @@ import type { OwnProfile, Qualification, VDocument } from "./dentistApi.ts";
 
 const BASE = "/api/v1/admin";
 
-async function call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(BASE + path, {

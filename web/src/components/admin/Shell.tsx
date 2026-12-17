@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, LogOut, Users } from "lucide-react";
+import { BadgeCheck, Building2, Flag, LogOut, Newspaper, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +23,9 @@ export const useAdmin = () => {
 const NAV: [href: string, label: string, Icon: typeof Users][] = [
   ["/admin", "Verifications", BadgeCheck],
   ["/admin/dentists", "Dentists", Users],
+  ["/admin/clinics", "Clinics", Building2],
+  ["/admin/reports", "Reports", Flag],
+  ["/admin/content", "Content", Newspaper],
 ];
 
 /**

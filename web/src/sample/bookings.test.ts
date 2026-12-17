@@ -15,13 +15,16 @@ test("a first visit gets the demo history: past, cancelled by the clinic, moved 
   assert.equal(all[2].events.at(-1)?.by, "clinic");
 });
 
-test("a clinic with a calendar confirms at once; the same key never books twice", async () => {
+test("a picked time is a request the clinic confirms later; the same key never books twice", async () => {
   const start = freeSlot("aditi-sharma");
   const a = await createBooking("b1", { ...me, dentist_id: "aditi-sharma", start }, "key-1", NOW);
-  assert.equal(a.status, "confirmed");
+  assert.equal(a.status, "requested"); // never confirmed instantly: the clinic confirms
+  const later = (await listBookings("b1", NOW + CONFIRM_AFTER_MS)).find((b) => b.id === a.id)!;
+  assert.equal(later.status, "confirmed");
+  assert.equal(later.start, start);
   const again = await createBooking("b1", { ...me, dentist_id: "aditi-sharma", start }, "key-1", NOW);
   assert.equal(again.id, a.id);
-  assert.equal((await listBookings("b1", NOW)).filter((b) => b.dentist.id === "aditi-sharma" && b.status === "confirmed").length, 1);
+  assert.equal((await listBookings("b1", NOW)).filter((b) => b.dentist.id === "aditi-sharma" && b.status !== "completed").length, 1);
 });
 
 test("a second active booking with the same dentist is refused, pointing at the first", async () => {
@@ -52,7 +55,8 @@ test("cancel and reschedule: terms, events, and no double cancel", async () => {
   assert.equal(lateToCancel(b, start - 3_600_000), true);
   assert.equal(lateToCancel(b, start - 6 * 3_600_000), false);
   const moved = await rescheduleBooking("b5", b.id, { start: freeSlot("nikhil-joshi", 3) }, NOW);
-  assert.equal(moved.events.at(-1)?.type, "rescheduled");
+  assert.deepEqual(moved.events.slice(-2).map((e) => e.type), ["rescheduled", "requested"]);
+  assert.equal(moved.status, "requested");
   const c = await cancelBooking("b5", b.id, NOW);
   assert.equal(c.status, "cancelled_by_patient");
   assert.equal((await cancelBooking("b5", b.id, NOW)).events.length, c.events.length);

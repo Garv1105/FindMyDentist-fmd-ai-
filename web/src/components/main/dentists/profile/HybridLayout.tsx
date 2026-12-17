@@ -48,7 +48,7 @@ export function HybridLayout({ v }: { v: DentistView }) {
           <>
             {bookable && (
               <Link href={`/book/${p.id}`} className={`${hy.primary} flex-1 sm:flex-none`}>
-                <CalendarClock aria-hidden className="size-[18px]" strokeWidth={2} /> <span className="sm:hidden">{avail.mode === "live" ? "Book" : "Request"}</span>
+                <CalendarClock aria-hidden className="size-[18px]" strokeWidth={2} /> <span className="sm:hidden">Request</span>
                 <span className="hidden sm:inline">{bookLabel}</span>
               </Link>
             )}

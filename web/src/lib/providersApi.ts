@@ -6,6 +6,7 @@
  * next open slot, cover picture. Payment never changes the order there, so nothing is sponsored.
  */
 import { fmd } from "./fmd.ts";
+import type { components } from "./api/schema";
 import type { Filters, ProviderCard, ProviderProfile, SearchResult } from "../sample/providers.ts";
 
 /** ProviderCard in server/app/schemas/providers.py */
@@ -38,6 +39,7 @@ type ApiDetail = Omit<ApiCard, "degrees" | "reasons" | "new_on_fmd"> & {
   has_photo: boolean;
   registration_no: string | null;
   registration_year: number | null;
+  clinics?: { id: string; name: string; locality: string | null; city: string }[];
   degrees: { degree: "BDS" | "MDS"; specialty: string | null; institute: string; year: number }[];
   about: string | null;
   treatments: string[];
@@ -91,6 +93,31 @@ export async function searchLive(f: Filters): Promise<SearchResult & { searchId:
   return { items: r.items.map(card), sponsored: [], total: r.total, page: r.page, pages: r.pages, suggestions, searchId: r.search_id };
 }
 
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const hhmm = (t: string) => t.slice(0, 5);
+/** the dentist's first clinic on FMD, as the profile and booking pages show it; null when they list none */
+async function clinicLive(id: string): Promise<ProviderProfile["clinicDetails"]> {
+  const c = await fmd<components["schemas"]["PublicClinic"]>(`/public/clinics/${id}`).catch(() => null);
+  if (!c) return null;
+  const address = [c.address_line1, c.address_line2, c.landmark].filter(Boolean).join(", ");
+  const days = [...new Set(c.hours.map((h) => `${hhmm(h.opens)}–${hhmm(h.closes)}`))];
+  const hours = days.length === 1 ? `${c.hours.map((h) => DAYS[h.weekday] ?? "").join(", ")}: ${days[0]}` : c.hours.map((h) => `${DAYS[h.weekday] ?? ""} ${hhmm(h.opens)}–${hhmm(h.closes)}`).join(" · ");
+  const q = c.lat != null && c.lng != null ? `${c.lat},${c.lng}` : encodeURIComponent(`${c.name}, ${address}, ${c.city}`);
+  return {
+    id: c.id,
+    name: c.name,
+    area: c.locality ?? "",
+    city: c.city,
+    address,
+    hours: hours || "Hours not listed",
+    lat: c.lat ?? 0,
+    lng: c.lng ?? 0,
+    live: true,
+    facilities: c.facilities.map((f) => f.name),
+    mapUrl: `https://www.google.com/maps/search/?api=1&query=${q}`,
+  };
+}
+
 /** `from` records which search result was opened (search logs: no user, session or IP). */
 export async function providerLive(id: string, from?: { sid: string; pos: number }): Promise<ProviderProfile | null> {
   const qs = from ? `?sid=${encodeURIComponent(from.sid)}&pos=${from.pos}` : "";
@@ -103,7 +130,7 @@ export async function providerLive(id: string, from?: { sid: string; pos: number
       qualifications: d.degrees.map((g) => [g.specialty ? `${g.degree} (${g.specialty})` : g.degree, g.institute, g.year].join(", ")),
       bio: d.about ?? "",
       claimed: true,
-      clinicDetails: null,
+      clinicDetails: d.clinics?.[0] ? await clinicLive(d.clinics[0].id) : null,
       serviceFees: [],
       cover: "",
     };

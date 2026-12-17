@@ -4,8 +4,8 @@
  */
 import { DEMO_MODE } from "../../toggle.ts";
 
-// On the FastAPI backend only the workspace, team and settings exist so far; the rest show as Soon.
-const BUILT = new Set(DEMO_MODE ? ["", "calendar", "patients", "billing", "tasks", "reports", "ai", "team", "settings"] : ["", "team", "settings"]);
+// On the FastAPI backend: the workspace, calendar, patients, billing, team and settings so far; the rest show as Soon.
+const BUILT = new Set(DEMO_MODE ? ["", "calendar", "patients", "billing", "tasks", "reports", "ai", "team", "settings"] : ["", "calendar", "patients", "billing", "team", "settings"]);
 
 /** The link for a clinic section (with any ?query), or null while that section isn't built. */
 export const sectionHref = (base: string, slug: string) => (BUILT.has(slug.split("?")[0]!) ? (slug ? `${base}/${slug}` : base) : null);
