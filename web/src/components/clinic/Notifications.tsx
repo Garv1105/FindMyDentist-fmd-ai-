@@ -50,7 +50,7 @@ export function Notifications({ clinicId, base }: { clinicId: string; base: stri
             className="glossy fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto overscroll-contain rounded-b-none p-4 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[calc(100%+10px)] lg:max-h-[calc(100dvh-110px)] lg:w-[420px] lg:rounded-b-[26px]"
           >
             <div className="mb-1 flex items-center justify-between">
-              <p className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Notifications</p>
+              <p className="text-[length:calc(17px*var(--ts))] font-semibold tracking-[-0.015em] text-ink">Notifications</p>
               <IconButton label="Close notifications" className="size-9 lg:hidden" onClick={() => setOpen(false)}>
                 <X className="size-4" strokeWidth={1.5} />
               </IconButton>
@@ -63,7 +63,7 @@ export function Notifications({ clinicId, base }: { clinicId: string; base: stri
                   <li key={n.id} className="border-t border-line first:border-0">
                     {(() => {
                       const body = (
-                        <span className="text-[15px] font-medium leading-snug text-ink">
+                        <span className="text-[length:calc(15px*var(--ts))] font-medium leading-snug text-ink">
                           {n.text}
                           <span className="mt-1 block text-[11.5px] font-normal tabular-nums text-ink-3">{clock(n.at)}</span>
                         </span>

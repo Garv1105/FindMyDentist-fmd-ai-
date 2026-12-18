@@ -48,7 +48,7 @@ export function ClinicView() {
       {/* the clinic, as the page's heading */}
       <header className="grid gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[26px] font-semibold text-ink sm:text-[30px]">{c.name}</h1>
+          <h1 className="text-[length:calc(26px*var(--hs))] font-semibold text-ink sm:text-[length:calc(30px*var(--hs))]">{c.name}</h1>
           <Tag tone="muted">Demo</Tag>
           <span className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${c.live ? "bg-emerald-500/15 text-emerald-300" : "bg-ink/[0.06] text-ink-2"}`}>
             <CalendarClock aria-hidden className="size-4" strokeWidth={1.9} />
@@ -82,7 +82,7 @@ export function ClinicView() {
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8">
         {/* its treatments: a row of circles on smaller screens, a sidebar on desktop (as on Find a dentist) */}
         <aside aria-label="Treatments at this clinic" className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:sticky lg:top-[92px]">
-          <h2 className="text-[20px] font-semibold text-ink lg:text-[18px]">Treatments here</h2>
+          <h2 className="text-[length:calc(20px*var(--hs))] font-semibold text-ink lg:text-[length:calc(18px*var(--hs))]">Treatments here</h2>
           <ul className="-mx-3 flex gap-3 overflow-x-auto px-3 py-2 [scrollbar-width:none] sm:mx-0 sm:gap-6 sm:px-1 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:py-0">
             {[null, ...c.services].map((t) => {
               const on = service === t;
@@ -137,7 +137,7 @@ export function ClinicView() {
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[24px] font-semibold text-ink sm:text-[28px]">{service ? `${service} at ${c.name}` : `Dentists at ${c.name}`}</h2>
+            <h2 className="text-[length:calc(24px*var(--hs))] font-semibold text-ink sm:text-[length:calc(28px*var(--hs))]">{service ? `${service} at ${c.name}` : `Dentists at ${c.name}`}</h2>
             <p aria-live="polite" className="text-[14px] text-ink-3">
               {shown.length} {shown.length === 1 ? "dentist" : "dentists"}
             </p>
@@ -151,7 +151,7 @@ export function ClinicView() {
             </section>
           ) : (
             <div className="grid justify-items-start gap-3 rounded-2xl border border-line bg-[var(--surface)] p-6">
-              <p className="text-[17px] font-semibold text-ink">No dentists here match those filters</p>
+              <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">No dentists here match those filters</p>
               <p className="text-[14.5px] text-ink-3">Try fewer filters, or see every dentist at this clinic.</p>
               <button type="button" onClick={reset} className={`${chip} ${chipOn}`}>
                 Show all dentists

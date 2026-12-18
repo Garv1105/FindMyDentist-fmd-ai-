@@ -41,7 +41,7 @@ function Choose({ me, onAdd }: { me: Me; onAdd: () => void }) {
             <Link href={`/clinic/${w.clinic_id}`} className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3.5 hover:border-line-strong hover:bg-[var(--surface-glass)]">
               <Building2 className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15.5px] font-medium text-ink">{w.clinic_name}</span>
+                <span className="block truncate text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{w.clinic_name}</span>
                 <span className="block text-[13px] text-ink-3">{ROLE_LABEL[w.role]}</span>
               </span>
               <ChevronRight className="size-5 text-ink-3" strokeWidth={1.75} />

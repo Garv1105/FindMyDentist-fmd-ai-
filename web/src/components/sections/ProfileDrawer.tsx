@@ -88,7 +88,7 @@ export function ProfileBody({ p }: { p: ProviderProfile }) {
             <Verification v={p.verification} />
             {p.sponsored && <SponsoredBadge />}
           </div>
-          <h2 className="mt-2 text-[22px] font-light tracking-[-0.02em] text-ink">{p.name}</h2>
+          <h2 className="mt-2 text-[length:calc(22px*var(--hs))] font-light tracking-[-0.02em] text-ink">{p.name}</h2>
           <p className="text-[13.5px] text-ink-3">{p.specialty}</p>
           <p className="mt-1.5 text-[12px] text-ink-4">No patient ratings yet</p>
         </div>

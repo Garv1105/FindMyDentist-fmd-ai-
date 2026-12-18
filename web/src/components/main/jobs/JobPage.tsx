@@ -55,10 +55,10 @@ function List({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <section className="grid gap-3">
-      <h2 className="text-[18px] font-bold text-ink">{title}</h2>
+      <h2 className="text-[length:calc(18px*var(--hs))] font-bold text-ink">{title}</h2>
       <ul className="grid gap-2.5">
         {items.map((x) => (
-          <li key={x} className="flex gap-3 text-[15px] leading-relaxed text-ink-2">
+          <li key={x} className="flex gap-3 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">
             <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
             {x}
           </li>
@@ -104,7 +104,7 @@ function ApplySheet({ j, viewer, onClose, onDone }: { j: Job; viewer: Viewer; on
             </div>
           ) : (
             <div className="grid gap-1 rounded-[18px] border border-line p-4">
-              <p className="text-[15px] font-bold text-ink">{p!.name}</p>
+              <p className="text-[length:calc(15px*var(--ts))] font-bold text-ink">{p!.name}</p>
               <p className="text-[13.5px] text-ink-2">{p!.headline}</p>
               <p className="text-[13px] text-ink-3">
                 {p!.qualifications.join(", ")} · {p!.city} · CV: {p!.cv?.name}
@@ -196,7 +196,7 @@ export function JobPage({ jobId }: { jobId?: string }) {
   if (j === null)
     return (
       <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-        <p className="text-[17px] font-semibold text-ink">This job isn&apos;t listed any more</p>
+        <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">This job isn&apos;t listed any more</p>
         <ButtonLink href="/jobs" variant="secondary">
           Browse jobs
         </ButtonLink>
@@ -286,8 +286,8 @@ export function JobPage({ jobId }: { jobId?: string }) {
           <header className="flex items-center gap-4">
             <EmployerLogo e={j.employer} size={54} dark />
             <div className="min-w-0">
-              <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-ink">{j.title}</h2>
-              <p className="flex flex-wrap items-center gap-1.5 text-[15px] text-ink-3">
+              <h2 className="text-[length:calc(26px*var(--hs))] font-semibold leading-tight tracking-[-0.025em] text-ink">{j.title}</h2>
+              <p className="flex flex-wrap items-center gap-1.5 text-[length:calc(15px*var(--ts))] text-ink-3">
                 {j.employer.name} {j.employer.verified ? <Verified size={15} /> : "(not yet checked by FMD)"} <span>in {j.area}, {j.city}</span>
               </p>
             </div>
@@ -296,11 +296,11 @@ export function JobPage({ jobId }: { jobId?: string }) {
             {([["Pay", payParts(j).join(" ")], ["Type", TYPES[j.type]], ["Experience", j.min_years ? `${j.min_years}+ years` : "Freshers welcome"]] as const).map(([k, v]) => (
               <div key={k}>
                 <dt className="text-[14px] text-ink-3">{k}</dt>
-                <dd className="text-[17px] font-semibold text-ink">{v}</dd>
+                <dd className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="max-w-[65ch] text-[15.5px] leading-relaxed text-ink-2">{j.description}</p>
+          <p className="max-w-[65ch] text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink-2">{j.description}</p>
           <div className="grid gap-6 xl:grid-cols-2">
             <List title="You need" items={j.requirements} />
             <List title="You get" items={j.benefits} />
@@ -333,7 +333,7 @@ export function JobPage({ jobId }: { jobId?: string }) {
             <div className="flex items-center gap-3">
               <EmployerLogo e={j.employer} size={56} dark={dentistOnly} />
               <div>
-                <p className="flex items-center gap-1.5 text-[15px] font-bold text-ink">
+                <p className="flex items-center gap-1.5 text-[length:calc(15px*var(--ts))] font-bold text-ink">
                   {j.employer.name} {j.employer.verified ? <Verified size={16} /> : <span className="text-[12.5px] font-medium text-ink-3">(not yet checked by FMD)</span>}
                 </p>
                 <p className="text-[13.5px] text-ink-3">
@@ -342,7 +342,7 @@ export function JobPage({ jobId }: { jobId?: string }) {
                 </p>
               </div>
             </div>
-            <h1 className="text-[clamp(28px,3.6vw,42px)] font-bold leading-[1.1] tracking-[-0.03em] text-ink">{j.title}</h1>
+            <h1 className="text-[length:calc(clamp(28px,3.6vw,42px)*var(--hs))] font-bold leading-[1.1] tracking-[-0.03em] text-ink">{j.title}</h1>
             <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
               {[ROLES[j.role], TYPES[j.type], j.specialization ?? QUALIFICATIONS[j.qualification], j.min_years ? `${j.min_years}+ years` : "Freshers welcome", `Posted ${postedAgo(j.posted_at).toLowerCase()}`].map((x) => (
                 <span key={x} className="rounded-full bg-[var(--surface)] px-3.5 py-1.5 text-ink-2 shadow-[var(--shadow-card)]">
@@ -353,16 +353,16 @@ export function JobPage({ jobId }: { jobId?: string }) {
             {state !== "active" && <Notice kind="info">This listing is {state === "closed" ? "closed" : "no longer open"}. It stays here so saved links still work.</Notice>}
           </header>
           <section className="grid gap-3">
-            <h2 className="text-[18px] font-bold text-ink">About the role</h2>
-            <p className="text-[15.5px] leading-relaxed text-ink-2">{j.description}</p>
+            <h2 className="text-[length:calc(18px*var(--hs))] font-bold text-ink">About the role</h2>
+            <p className="text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink-2">{j.description}</p>
           </section>
           <List title="Day to day" items={j.day_to_day.filter((x) => x !== "-")} />
           <List title="What you'll need" items={j.requirements} />
           <List title="What you get" items={j.benefits} />
           {j.employer.about && (
             <section className="card grid gap-3 p-6">
-              <h2 className="text-[18px] font-bold text-ink">About {j.employer.name}</h2>
-              <p className="text-[15px] leading-relaxed text-ink-2">{j.employer.about}</p>
+              <h2 className="text-[length:calc(18px*var(--hs))] font-bold text-ink">About {j.employer.name}</h2>
+              <p className="text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">{j.employer.about}</p>
               {j.employer.kind === "clinic" && j.employer.clinic_id && j.employer.clinic_id !== "smile-studio" && (
                 <Link href={`/clinics/${j.employer.clinic_id}`} className="w-fit text-[14px] font-semibold">
                   See the clinic on FMD →
@@ -379,7 +379,7 @@ export function JobPage({ jobId }: { jobId?: string }) {
         </article>
 
         <aside className="card grid gap-4 p-6 lg:sticky lg:top-24">
-          <p className="text-[24px] font-bold tracking-[-0.02em] text-ink">{pay(j)}</p>
+          <p className="text-[length:calc(24px*var(--hs))] font-bold tracking-[-0.02em] text-ink">{pay(j)}</p>
           {actions}
         </aside>
       </div>

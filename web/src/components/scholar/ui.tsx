@@ -16,8 +16,8 @@ export function PageHead({ meta, title, lede, children }: { meta?: ReactNode; ti
   return (
     <header className="mb-8 grid gap-2.5">
       {meta && <p className="text-[13px] font-medium text-ink-3">{meta}</p>}
-      <h1 className="sch-serif text-[28px] font-semibold leading-[1.12] tracking-[-0.015em] text-ink [text-wrap:balance] sm:text-[36px]">{title}</h1>
-      {lede && <p className="max-w-[62ch] text-[15.5px] leading-[1.6] text-ink-2">{lede}</p>}
+      <h1 className="sch-serif text-[length:calc(28px*var(--hs))] font-semibold leading-[1.12] tracking-[-0.015em] text-ink [text-wrap:balance] sm:text-[length:calc(36px*var(--hs))]">{title}</h1>
+      {lede && <p className="max-w-[62ch] text-[length:calc(15.5px*var(--ts))] leading-[1.6] text-ink-2">{lede}</p>}
       {children}
     </header>
   );
@@ -25,13 +25,13 @@ export function PageHead({ meta, title, lede, children }: { meta?: ReactNode; ti
 
 export function SectionLabel({ children, as: Tag = "p" }: { children: ReactNode; as?: "p" | "h2" | "h3" }) {
   // a section's own heading: sentence case and readable, not a tiny all-caps kicker
-  return <Tag className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink">{children}</Tag>;
+  return <Tag className="text-[length:calc(15px*var(--ts))] font-semibold leading-snug tracking-[-0.01em] text-ink">{children}</Tag>;
 }
 
 /** "Uncertain" or "Evidence differs": an amber rule and italics, never hidden in the prose (SCH-11). */
 export function UncertainNote({ kind, children }: { kind: "uncertain" | "differs"; children: ReactNode }) {
   return (
-    <p className="sch-serif my-3 max-w-[62ch] border-l-[3px] border-[var(--sch-amber)] py-1 pl-3.5 text-[15.5px] italic leading-relaxed text-[var(--sch-amber-ink)]">
+    <p className="sch-serif my-3 max-w-[62ch] border-l-[3px] border-[var(--sch-amber)] py-1 pl-3.5 text-[length:calc(15.5px*var(--ts))] italic leading-relaxed text-[var(--sch-amber-ink)]">
       <span className="not-italic font-semibold">{kind === "uncertain" ? "Uncertain:" : "Evidence differs:"}</span> {children}
     </p>
   );
@@ -52,7 +52,7 @@ export function ReadOnly({ children }: { children: ReactNode }) {
   if (s.access.status === "active" || s.access.status === "grace") return <>{children}</>;
   return (
     <div className="rounded-2xl border border-dashed border-line px-5 py-6">
-      <p className="text-[15px] text-ink-2">Your membership has ended, so Scholar is read-only. Your work is all still here.</p>
+      <p className="text-[length:calc(15px*var(--ts))] text-ink-2">Your membership has ended, so Scholar is read-only. Your work is all still here.</p>
       <Link href="/membership" className="mt-2 inline-block text-[14px] font-semibold text-[var(--accent)] underline-offset-4 hover:underline">
         Renew to create new work
       </Link>

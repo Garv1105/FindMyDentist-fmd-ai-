@@ -43,7 +43,7 @@ export function TestsTab({ clinicId, patientId, say }: { clinicId: string; patie
                   <span className="flex min-w-0 items-center gap-3">
                     {t.category === "imaging" ? <ScanLine className="size-5 shrink-0 text-ink-3" strokeWidth={1.5} /> : <FlaskConical className="size-5 shrink-0 text-ink-3" strokeWidth={1.5} />}
                     <span className="min-w-0">
-                      <span className="block text-[15px] text-ink">
+                      <span className="block text-[length:calc(15px*var(--ts))] text-ink">
                         {t.name}
                         {t.teeth.length ? <span className="text-ink-3"> · {t.teeth.join(", ")}</span> : null}
                       </span>

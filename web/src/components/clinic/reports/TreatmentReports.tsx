@@ -11,7 +11,7 @@ export type AcceptData = Awaited<ReturnType<typeof acceptanceReport>>;
 export type PendingData = Awaited<ReturnType<typeof pendingReport>>;
 type Open = (id: string, label: string, extra?: Partial<Filters>) => void;
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const short = (d: string) => new Date(`${d}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Kolkata" });
 const segBtn = (on: boolean) =>
@@ -191,7 +191,7 @@ export function Pending({ data, money, onOpen, onSay }: { data: PendingData; mon
           <Panel key={g.key} className="p-3.5 sm:p-4">
             <button type="button" onClick={() => setOpen(g.key)} className="block w-full text-left" aria-pressed={open === g.key}>
               <span className="block text-[13.5px] text-ink-3">{g.label}</span>
-              <span className={`mt-0.5 block text-[24px] font-light tracking-[-0.03em] sm:text-[28px] ${open === g.key ? "text-[var(--accent)]" : "text-ink"}`}>{g.count}</span>
+              <span className={`mt-0.5 block text-[length:calc(24px*var(--hs))] font-light tracking-[-0.03em] sm:text-[length:calc(28px*var(--hs))] ${open === g.key ? "text-[var(--accent)]" : "text-ink"}`}>{g.count}</span>
               {money && g.valueInr !== undefined && <span className="block text-[13px] text-ink-3">{inr(g.valueInr)} estimated</span>}
             </button>
           </Panel>

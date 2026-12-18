@@ -117,7 +117,7 @@ export function RecordsPage() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+          <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
             Records <Tag tone="muted">Demo · stored in this browser</Tag>
           </h1>
           <p className="mt-1 max-w-[640px] text-[14.5px] text-ink-3">Your reports, X-rays, plans and invoices in one private place. Only you can see them, unless you share them.</p>
@@ -229,7 +229,7 @@ export function RecordsPage() {
 
           {data.records.length === 0 ? (
             <Panel className="grid justify-items-start gap-3 p-6">
-              <p className="text-[15px] text-ink">{filtered ? "No records match these filters." : "No records yet."}</p>
+              <p className="text-[length:calc(15px*var(--ts))] text-ink">{filtered ? "No records match these filters." : "No records yet."}</p>
               <Button onClick={() => setOpen("upload")}>Upload a record</Button>
             </Panel>
           ) : view === "grid" ? (
@@ -293,7 +293,7 @@ function RecordCard({ userId, r, journeys }: { userId: string; r: DentalRecord; 
         )}
       </div>
       <div className="grid gap-1.5 p-4">
-        <p className="truncate text-[15px] font-medium text-ink">{r.title}</p>
+        <p className="truncate text-[length:calc(15px*var(--ts))] font-medium text-ink">{r.title}</p>
         <p className="text-[13px] text-ink-3">
           {dateLabel(r.date)} · {r.source === "clinic" ? `From ${r.clinic?.name}` : "Added by you"}
         </p>
@@ -582,12 +582,12 @@ function SharedTab({ userId }: { userId: string }) {
   return (
     <div className="grid gap-4">
       <Panel as="section" className="overflow-hidden">
-        <h2 className="px-5 pt-4 text-[16px] font-medium text-ink">Shared now ({active.length})</h2>
+        <h2 className="px-5 pt-4 text-[length:calc(16px*var(--ts))] font-medium text-ink">Shared now ({active.length})</h2>
         {active.length ? <ul className="divide-y divide-[var(--border)]">{active.map(row)}</ul> : <p className="px-5 pb-5 pt-2 text-[14px] text-ink-3">You aren&apos;t sharing anything right now.</p>}
       </Panel>
       {ended.length > 0 && (
         <Panel as="section" className="overflow-hidden">
-          <h2 className="px-5 pt-4 text-[16px] font-medium text-ink">Ended</h2>
+          <h2 className="px-5 pt-4 text-[length:calc(16px*var(--ts))] font-medium text-ink">Ended</h2>
           <ul className="divide-y divide-[var(--border)]">{ended.map(row)}</ul>
         </Panel>
       )}
@@ -628,7 +628,7 @@ export function RecordPage() {
   if (r === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that record</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that record</h1>
         <ButtonLink href="/records" variant="secondary">
           Records
         </ButtonLink>
@@ -667,7 +667,7 @@ export function RecordPage() {
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Records
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[22px] font-medium text-ink">{r.title}</h1>
+        <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">{r.title}</h1>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={download}>
             <Download className="size-4" strokeWidth={1.75} /> Download
@@ -716,7 +716,7 @@ export function RecordPage() {
           </Panel>
           {(r.type === "report" || r.type === "plan") && <ReportSummaryPanel recordId={r.id} />}
           <Panel as="section" className="grid gap-3 p-5">
-            <h2 className="text-[15px] font-medium text-ink">Who opened it</h2>
+            <h2 className="text-[length:calc(15px*var(--ts))] font-medium text-ink">Who opened it</h2>
             <ol className="grid gap-2.5">
               {events.slice(0, 12).map((e, i) => (
                 <li key={i} className="text-[13.5px]">

@@ -58,7 +58,7 @@ export function JobsLanding() {
     <div className="grid gap-[var(--space-section)] pb-10">
       <header className="jewel grid gap-5">
         <h1 className="type-display max-w-[760px]">Careers in dentistry, from India&apos;s most trusted clinics.</h1>
-        <p className="max-w-[560px] text-[17px] leading-relaxed text-ink-2">Apply with one profile. Talk to the clinic before you decide. Every listing is free to apply to, always.</p>
+        <p className="max-w-[560px] text-[length:calc(17px*var(--ts))] leading-relaxed text-ink-2">Apply with one profile. Talk to the clinic before you decide. Every listing is free to apply to, always.</p>
         <JobsTopLinks />
       </header>
 
@@ -67,8 +67,8 @@ export function JobsLanding() {
           <Image src={hero("implant-surgery")} alt="" fill sizes="(min-width: 1024px) 620px, 100vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-[1.04]" priority />
           <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(8_10_18/0.15),rgb(8_10_18/0.88))]" />
           <span className="text-[12.5px] font-bold uppercase tracking-[0.22em] text-white/75">For verified dentists</span>
-          <span className="mt-3 text-[clamp(30px,3.6vw,44px)] font-bold leading-[1.05] tracking-[-0.03em]">{SPACES.dentist.title}</span>
-          <span className="mt-3 max-w-[420px] text-[15.5px] leading-relaxed text-white/85">{SPACES.dentist.line}</span>
+          <span className="mt-3 text-[length:calc(clamp(30px,3.6vw,44px)*var(--hs))] font-bold leading-[1.05] tracking-[-0.03em]">{SPACES.dentist.title}</span>
+          <span className="mt-3 max-w-[420px] text-[length:calc(15.5px*var(--ts))] leading-relaxed text-white/85">{SPACES.dentist.line}</span>
           <span className="mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-6 text-[14.5px] font-bold text-[#1d1d1f]">
             {counts ? `${counts.dentist} open roles` : "Open roles"} →
           </span>
@@ -79,8 +79,8 @@ export function JobsLanding() {
           </span>
           <span className="grid gap-2 p-8 sm:p-10">
             <span className="text-[12.5px] font-bold uppercase tracking-[0.22em] text-[var(--accent)]">For the whole clinic</span>
-            <span className="text-[clamp(28px,3.2vw,40px)] font-bold leading-[1.05] tracking-[-0.03em] text-ink">{SPACES.team.title}</span>
-            <span className="text-[15.5px] leading-relaxed text-ink-2">{SPACES.team.line}</span>
+            <span className="text-[length:calc(clamp(28px,3.2vw,40px)*var(--hs))] font-bold leading-[1.05] tracking-[-0.03em] text-ink">{SPACES.team.title}</span>
+            <span className="text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink-2">{SPACES.team.line}</span>
             <span className="mt-3 text-[14.5px] font-bold text-[var(--accent)]">{counts ? `${counts.team} open roles →` : "Open roles →"}</span>
           </span>
         </Link>
@@ -90,15 +90,15 @@ export function JobsLanding() {
           </span>
           <span className="grid gap-2 p-8 sm:p-10">
             <span className="text-[12.5px] font-bold uppercase tracking-[0.22em] text-[var(--accent)]">A specialist for a case</span>
-            <span className="text-[clamp(28px,3.2vw,40px)] font-bold leading-[1.05] tracking-[-0.03em] text-ink">Consultation</span>
-            <span className="text-[15.5px] leading-relaxed text-ink-2">Clinics bring in visiting consultants for special cases; specialists list the visits they take.</span>
+            <span className="text-[length:calc(clamp(28px,3.2vw,40px)*var(--hs))] font-bold leading-[1.05] tracking-[-0.03em] text-ink">Consultation</span>
+            <span className="text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink-2">Clinics bring in visiting consultants for special cases; specialists list the visits they take.</span>
             <span className="mt-3 text-[14.5px] font-bold text-[var(--accent)]">{consults === null ? "Open cases →" : `${consults} open cases →`}</span>
           </span>
         </Link>
       </section>
 
       <section className="grid gap-6" aria-labelledby="featured">
-        <h2 id="featured" className="text-[24px] font-bold tracking-[-0.02em] text-ink">
+        <h2 id="featured" className="text-[length:calc(24px*var(--hs))] font-bold tracking-[-0.02em] text-ink">
           Featured employers
         </h2>
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -180,7 +180,7 @@ export function SpaceBoard({ space }: { space: Space }) {
           ← FMD Jobs
         </Link>
         <h1 className="type-display">{SPACES[space].title}</h1>
-        <p className="max-w-[560px] text-[16px] text-ink-2">{SPACES[space].line}</p>
+        <p className="max-w-[560px] text-[length:calc(16px*var(--ts))] text-ink-2">{SPACES[space].line}</p>
         {space === "dentist" && (
           <p className="w-fit rounded-full bg-ink/10 px-4 py-2 text-[13px] font-semibold text-ink">Only dentists verified by FMD can apply to these roles</p>
         )}
@@ -203,7 +203,7 @@ export function SpaceBoard({ space }: { space: Space }) {
         >
           <label className="flex-1">
             <span className="sr-only">Search {SPACES[space].title.toLowerCase()}</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by role, clinic or area" className="h-full w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by role, clinic or area" className="h-full w-full bg-transparent text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-3" />
           </label>
           <button type="submit" className="h-9 rounded-full bg-[var(--button-primary)] px-5 text-[13.5px] font-bold text-[var(--button-primary-fg)]">
             Search
@@ -261,7 +261,7 @@ export function SpaceBoard({ space }: { space: Space }) {
         </div>
       ) : items.length === 0 ? (
         <div className="card grid justify-items-center gap-2 px-6 py-14 text-center">
-          <p className="text-[17px] font-semibold text-ink">No roles match these filters</p>
+          <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">No roles match these filters</p>
           <button type="button" onClick={() => router.replace("?", { scroll: false })} className="text-[14px] font-semibold text-[var(--accent)]">
             Clear filters
           </button>

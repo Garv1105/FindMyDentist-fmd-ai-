@@ -96,7 +96,7 @@ function Pulse({ data, alerts, onOpen }: { data: PulseData; alerts: Alert[]; onO
         ))}
       </div>
       <Panel as="section" className="p-4 sm:p-5">
-        <h2 className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-[16px] font-medium text-ink">
+        <h2 className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
           Alerts <span className="text-[13px] font-normal text-ink-3">Default thresholds until your first 90 days set a baseline</span>
         </h2>
         <ul>
@@ -104,7 +104,7 @@ function Pulse({ data, alerts, onOpen }: { data: PulseData; alerts: Alert[]; onO
             <li key={`${a.id}-${a.detail}`} className="flex items-start gap-3 border-t border-line py-3 first:border-0">
               <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${TONE[a.tone]}`} aria-hidden />
               <span>
-                <span className="block text-[15px] font-medium text-ink">{a.title}</span>
+                <span className="block text-[length:calc(15px*var(--ts))] font-medium text-ink">{a.title}</span>
                 <span className="block text-[13.5px] text-ink-3">{a.detail}</span>
               </span>
             </li>
@@ -138,7 +138,7 @@ function DailyOps({ ops, onSay }: { ops: Ops; onSay: (t: string) => void }) {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
         {cells.map(([label, n, color]) => (
           <Panel key={label} className="p-3.5">
-            <span className="block text-[26px] font-light leading-tight" style={{ color: color ?? "var(--text-primary)" }}>
+            <span className="block text-[length:calc(26px*var(--hs))] font-light leading-tight" style={{ color: color ?? "var(--text-primary)" }}>
               {n}
             </span>
             <span className="text-[13.5px] text-ink-3">{label}</span>
@@ -146,14 +146,14 @@ function DailyOps({ ops, onSay }: { ops: Ops; onSay: (t: string) => void }) {
         ))}
       </div>
       <Panel as="section" className="p-4 sm:p-5">
-        <h2 className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-[16px] font-medium text-ink">
+        <h2 className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
           Open items <span className="text-[13px] font-normal text-ink-3">things to clear before closing</span>
         </h2>
         <ul>
           {items.map(([title, list, action]) => (
             <li key={title} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-0">
               <span className="min-w-0">
-                <span className="block text-[15px] text-ink">
+                <span className="block text-[length:calc(15px*var(--ts))] text-ink">
                   {title} <span className="text-ink-3">· {list.length || "none"}</span>
                 </span>
                 {list.length > 0 && <span className="block text-[13.5px] text-ink-3">{list.join(", ")}</span>}
@@ -178,7 +178,7 @@ function Collection({ sheet, isOwner, onCount, onSignOff }: { sheet: SheetData; 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <Panel as="section" className="p-4 sm:p-5">
-        <h2 className="mb-2 text-[16px] font-medium text-ink">By payment method</h2>
+        <h2 className="mb-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">By payment method</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[420px] text-left text-[14.5px]">
             <thead>
@@ -230,7 +230,7 @@ function Collection({ sheet, isOwner, onCount, onSignOff }: { sheet: SheetData; 
         )}
       </Panel>
       <Panel as="section" className="p-4 sm:p-5">
-        <h2 className="mb-1 text-[16px] font-medium text-ink">Discounts today</h2>
+        <h2 className="mb-1 text-[length:calc(16px*var(--ts))] font-medium text-ink">Discounts today</h2>
         {sheet.discounts.length === 0 ? (
           <p className="py-2 text-[14px] text-ink-3">No discounts today</p>
         ) : (
@@ -250,7 +250,7 @@ function Collection({ sheet, isOwner, onCount, onSignOff }: { sheet: SheetData; 
             ))}
           </ul>
         )}
-        <h2 className="mb-1 mt-4 text-[16px] font-medium text-ink">Completed, not billed</h2>
+        <h2 className="mb-1 mt-4 text-[length:calc(16px*var(--ts))] font-medium text-ink">Completed, not billed</h2>
         <p className="text-[14px] text-ink-3">{sheet.notBilled.length ? sheet.notBilled.join(", ") : "Every completed visit has a bill"}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
           {sheet.locked ? (
@@ -288,7 +288,7 @@ function CashSheet({ recorded, onClose, onSave }: { recorded: number; onClose: (
   return (
     <Sheet title="Count the cash at close" onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-3.5">
-        <p className="text-[15px] text-ink-2">Cash recorded today: {inr(recorded)}</p>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-2">Cash recorded today: {inr(recorded)}</p>
         <Field label="Cash counted (₹)">
           <input className={fieldCls} type="number" inputMode="numeric" min={0} step={1} value={counted} onChange={(e) => setCounted(e.target.value)} />
         </Field>

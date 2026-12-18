@@ -88,7 +88,7 @@ export function BookingPanel({ profile }: { profile: ProviderProfile }) {
         <span className="icon-tile size-14 !rounded-full">
           <Check className="size-6" strokeWidth={1.5} />
         </span>
-        <h2 className="mt-5 text-[22px] font-light text-ink">{reschedule ? "New time requested" : "Request sent"}</h2>
+        <h2 className="mt-5 text-[length:calc(22px*var(--hs))] font-light text-ink">{reschedule ? "New time requested" : "Request sent"}</h2>
         <p className="mt-2 text-[13px] text-ink-3">
           Reference <span className="font-mono text-ink">{done.reference}</span>
         </p>
@@ -107,7 +107,7 @@ export function BookingPanel({ profile }: { profile: ProviderProfile }) {
         <button onClick={() => setStep("choose")} className="flex items-center gap-2 text-[13px] text-ink-3 hover:text-ink">
           <ArrowLeft className="size-4" strokeWidth={1.5} /> Change details
         </button>
-        <h2 className="mt-4 text-[22px] font-light tracking-[-0.02em] text-ink">Review before you confirm</h2>
+        <h2 className="mt-4 text-[length:calc(22px*var(--hs))] font-light tracking-[-0.02em] text-ink">Review before you confirm</h2>
         <p className="mt-1 text-[13px] text-ink-4">Nothing is sent until you confirm below.</p>
         <dl className="mt-5 divide-y divide-[var(--border)] rounded-[18px] border border-line">
           {[
@@ -238,5 +238,5 @@ export function BookingPanel({ profile }: { profile: ProviderProfile }) {
 }
 
 function Heading({ reschedule }: { reschedule: boolean }) {
-  return <h2 className="text-[20px] font-light tracking-[-0.02em] text-ink">{reschedule ? "Choose a new time" : "Request an appointment"}</h2>;
+  return <h2 className="text-[length:calc(20px*var(--hs))] font-light tracking-[-0.02em] text-ink">{reschedule ? "Choose a new time" : "Request an appointment"}</h2>;
 }

@@ -54,7 +54,7 @@ export function PrivacyPage() {
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Settings
       </Link>
       <div>
-        <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+        <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
           Privacy and data <Tag tone="muted">Demo · saved in this browser</Tag>
         </h1>
         <p className="mt-1 max-w-[680px] text-[14.5px] text-ink-3">

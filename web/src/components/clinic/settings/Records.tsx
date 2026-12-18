@@ -56,7 +56,7 @@ export function ActivityLog({ clinicId, base }: { clinicId: string; base: string
             {v.ok ? <ShieldCheck className="size-5 text-[var(--tone-ok)]" strokeWidth={1.75} /> : <ShieldAlert className="size-5 text-[var(--tone-bad)]" strokeWidth={1.75} />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[15.5px] font-medium text-ink">{v.ok ? "The log is intact" : "The log failed its check"}</span>
+            <span className="block text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{v.ok ? "The log is intact" : "The log failed its check"}</span>
             <span className="block text-[13.5px] text-ink-3">
               {v.ok ? `All ${v.entries.toLocaleString("en-IN")} entries are chained and unchanged. Checked ${time(v.checked_at)}.` : `${v.problem?.message ?? "An entry doesn't match the chain."} (entry ${v.problem?.seq}). Tell FMD support.`}
             </span>
@@ -114,7 +114,7 @@ export function ActivityLog({ clinicId, base }: { clinicId: string; base: string
                     <button type="button" aria-expanded={open} onClick={() => setOpenSeq(open ? null : e.seq)} className="grid w-full grid-cols-[64px_minmax(0,1fr)_auto] items-start gap-3 py-3 text-left">
                       <span className="pt-0.5 text-[13.5px] tabular-nums text-ink-3">{time(e.occurred_at)}</span>
                       <span className="min-w-0">
-                        <span className="block text-[15px] text-ink">{e.summary}</span>
+                        <span className="block text-[length:calc(15px*var(--ts))] text-ink">{e.summary}</span>
                         <span className="block truncate text-[13px] text-ink-3">
                           {e.actor.name}
                           {e.actor.role ? ` · ${e.actor.role.replace(/_/g, " ")}` : ""}
@@ -205,7 +205,7 @@ export function DataRequests({ clinicId }: { clinicId: string }) {
             return (
               <li key={r.id} className={row}>
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-[15px] text-ink">
+                  <span className="flex flex-wrap items-center gap-2 text-[length:calc(15px*var(--ts))] text-ink">
                     {r.patients.map((p) => (p.erased ? "Erased patient" : p.full_name)).join(", ")}
                     <Tag tone={late ? "bad" : tone}>{late ? "Overdue" : label}</Tag>
                   </span>

@@ -36,11 +36,11 @@ export function SettingsPage() {
 
       <nav aria-label="Scholar" className="grid gap-1 lg:hidden">
         {MENU.filter((m) => !["/scholar", "/scholar/ask", "/scholar/library", "/scholar/settings"].includes(m.href)).map((m) => (
-          <Link key={m.href} href={m.href} className="border-t border-line py-2.5 text-[15px] text-ink-2 hover:text-ink">
+          <Link key={m.href} href={m.href} className="border-t border-line py-2.5 text-[length:calc(15px*var(--ts))] text-ink-2 hover:text-ink">
             {m.label}
           </Link>
         ))}
-        <Link href="/assistant" className="border-t border-line py-2.5 text-[15px] text-ink-3 hover:text-ink">
+        <Link href="/assistant" className="border-t border-line py-2.5 text-[length:calc(15px*var(--ts))] text-ink-3 hover:text-ink">
           Back to FMD
         </Link>
       </nav>
@@ -101,7 +101,7 @@ export function SettingsPage() {
         >
           <label className="grid gap-1.5 text-[13.5px] text-ink-3">
             Type DELETE to confirm
-            <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-10 w-40 rounded-xl border border-line bg-[var(--surface)] px-3 text-[15px] text-ink" />
+            <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-10 w-40 rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(15px*var(--ts))] text-ink" />
           </label>
           <Button type="submit" variant="secondary" disabled={confirm !== "DELETE"}>
             Delete everything

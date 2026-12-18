@@ -149,7 +149,7 @@ export function AskPage() {
           <ul className="mb-10 mt-3 grid gap-2">
             {SUGGESTED.map((q) => (
               <li key={q}>
-                <button type="button" onClick={() => send(q, level)} disabled={busy || !(s.access.status === "active" || s.access.status === "grace")} className="sch-serif text-left text-[17px] text-ink-2 hover:text-ink disabled:opacity-60">
+                <button type="button" onClick={() => send(q, level)} disabled={busy || !(s.access.status === "active" || s.access.status === "grace")} className="sch-serif text-left text-[length:calc(17px*var(--ts))] text-ink-2 hover:text-ink disabled:opacity-60">
                   {q}
                 </button>
               </li>
@@ -173,7 +173,7 @@ export function AskPage() {
         </>
       )}
 
-      {id && !item && <p className="text-[15px] text-ink-3">Loading this conversation…</p>}
+      {id && !item && <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading this conversation…</p>}
 
       <div aria-live="polite" className="grid gap-12">
         {turns.map((t, i) => {
@@ -185,7 +185,7 @@ export function AskPage() {
                 {i === 0 ? "Your question" : "Follow-up"}
                 {isLast && ` · ${LEVELS[idx(level)].label} level`}
               </p>
-              <Head ref={isLast ? lastHead : undefined} tabIndex={-1} className="sch-serif mb-5 text-[22px] font-semibold leading-tight text-ink outline-none sm:text-[28px]">
+              <Head ref={isLast ? lastHead : undefined} tabIndex={-1} className="sch-serif mb-5 text-[length:calc(22px*var(--hs))] font-semibold leading-tight text-ink outline-none sm:text-[length:calc(28px*var(--hs))]">
                 {t.q}
               </Head>
               <AnswerView
@@ -239,7 +239,7 @@ export function AskPage() {
                     }
                   }}
                   placeholder={last ? "Ask a follow-up…" : "Ask a question…"}
-                  className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[15.5px] text-ink outline-none placeholder:text-ink-4"
+                  className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[length:calc(15.5px*var(--ts))] text-ink outline-none placeholder:text-ink-4"
                 />
                 <Button type="submit" size="sm" disabled={busy || !text.trim()}>
                   Ask

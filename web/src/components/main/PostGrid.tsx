@@ -20,10 +20,10 @@ export function PostGrid({ posts, square = false }: { posts: FeedItem[]; square?
                   <Image src={x.media[0].src} alt="" fill sizes="80px" className="object-cover" />
                 </span>
               )}
-              <span className="line-clamp-3 text-[11.5px] font-semibold leading-tight text-ink sm:text-[15px]">{x.title}</span>
+              <span className="line-clamp-3 text-[11.5px] font-semibold leading-tight text-ink sm:text-[length:calc(15px*var(--ts))]">{x.title}</span>
               {x.kind === "video" && <Film aria-label="Video" className="absolute right-2 top-2 size-4 text-ink" strokeWidth={1.75} />}
               {x.kind === "poll" && <BarChart3 aria-label="Poll" className="absolute right-2 top-2 size-4 text-ink" strokeWidth={1.75} />}
-              <span className="absolute inset-0 hidden items-center justify-center gap-5 bg-black/55 text-[15px] font-semibold text-white group-hover:flex">
+              <span className="absolute inset-0 hidden items-center justify-center gap-5 bg-black/55 text-[length:calc(15px*var(--ts))] font-semibold text-white group-hover:flex">
                 <span className="flex items-center gap-1.5">
                   <ThumbsUp className="size-5 fill-white" strokeWidth={0} /> {x.likes}
                 </span>
@@ -46,7 +46,7 @@ export function PostGrid({ posts, square = false }: { posts: FeedItem[]; square?
                 <Image src={x.media[0].src} alt="" fill sizes="80px" className="object-cover" />
               </span>
             )}
-            <span className="line-clamp-3 text-[13px] font-semibold leading-tight text-ink sm:text-[15px]">{x.title}</span>
+            <span className="line-clamp-3 text-[13px] font-semibold leading-tight text-ink sm:text-[length:calc(15px*var(--ts))]">{x.title}</span>
             {x.kind === "video" && <SquarePlay aria-label="Video" className="absolute left-3 top-3 size-[18px] text-ink" strokeWidth={1.75} />}
             {x.kind === "poll" && <BarChart3 aria-label="Poll" className="absolute left-3 top-3 size-[18px] text-ink" strokeWidth={1.75} />}
             <span className="absolute inset-x-2 top-2 hidden justify-end gap-1.5 text-[12.5px] font-semibold text-white group-hover:flex">

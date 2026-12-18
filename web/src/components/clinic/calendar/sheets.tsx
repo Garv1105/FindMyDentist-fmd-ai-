@@ -61,7 +61,7 @@ export function ApptSheet({ appt, clinicId, base, onClose, onChanged }: { appt: 
           </Link>
         )}
       </div>
-      <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[15px]">
+      <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[length:calc(15px*var(--ts))]">
         <dt className="text-ink-3">Time</dt>
         <dd className="text-ink">
           {hm(current.start)} – {new Date(Date.parse(end)).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })} · {current.minutes} min

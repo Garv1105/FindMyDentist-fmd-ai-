@@ -330,7 +330,7 @@ export default function Records() {
                 <br />
                 <span className="text-ink-3">in one private vault.</span>
               </h2>
-              <p className="mt-6 max-w-md text-[15px] leading-relaxed text-ink-3">
+              <p className="mt-6 max-w-md text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-3">
                 Maintain your organised records, including X-rays, reports, photographs and treatment plans for easy access during future visits.
               </p>
             </Reveal>

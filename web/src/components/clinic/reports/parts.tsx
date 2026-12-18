@@ -87,7 +87,7 @@ export function MetricTile({ t, onOpen, note }: { t: Tile; onOpen: (id: string, 
         type="button"
         onClick={() => onOpen(t.id, t.def.label)}
         disabled={!drillable}
-        className="mt-0.5 block text-left text-[24px] font-light tracking-[-0.03em] text-ink enabled:hover:underline enabled:hover:decoration-[var(--accent)] enabled:hover:underline-offset-4 disabled:cursor-default sm:text-[28px]"
+        className="mt-0.5 block text-left text-[length:calc(24px*var(--hs))] font-light tracking-[-0.03em] text-ink enabled:hover:underline enabled:hover:decoration-[var(--accent)] enabled:hover:underline-offset-4 disabled:cursor-default sm:text-[length:calc(28px*var(--hs))]"
         aria-label={`${t.def.label}: ${fmt(t.value, t.def.unit)}${drillable ? ". Show the rows behind it" : ""}`}
       >
         {fmt(t.value, t.def.unit)}

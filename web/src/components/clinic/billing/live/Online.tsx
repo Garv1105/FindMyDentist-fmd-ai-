@@ -47,7 +47,7 @@ export function OnlinePayments({ clinicId, say }: { clinicId: string; say: (m: s
               <ShieldCheck className="size-5 text-[var(--accent)]" strokeWidth={1.75} />
             </span>
             <span>
-              <span className="flex flex-wrap items-center gap-2 text-[17px] font-medium text-ink">
+              <span className="flex flex-wrap items-center gap-2 text-[length:calc(17px*var(--ts))] font-medium text-ink">
                 Online payments <Tag tone={tone}>{a.paused ? "Paused" : label}</Tag>
               </span>
               <span className="mt-0.5 block max-w-[52ch] text-[14px] text-ink-2">{line}</span>
@@ -91,11 +91,11 @@ export function OnlinePayments({ clinicId, say }: { clinicId: string; say: (m: s
         <div className="grid grid-cols-2 gap-3">
           <Panel className="p-4 sm:p-5">
             <span className="block text-[13.5px] text-ink-3">Paid online, last 30 days</span>
-            <span className="mt-1 block text-[28px] font-light tracking-[-0.03em] text-ink">{inrPaise(paid.data.paid_paise)}</span>
+            <span className="mt-1 block text-[length:calc(28px*var(--hs))] font-light tracking-[-0.03em] text-ink">{inrPaise(paid.data.paid_paise)}</span>
           </Panel>
           <Panel className="p-4 sm:p-5">
             <span className="block text-[13.5px] text-ink-3">Razorpay fees</span>
-            <span className="mt-1 block text-[28px] font-light tracking-[-0.03em] text-ink">{inrPaise(paid.data.fees_paise)}</span>
+            <span className="mt-1 block text-[length:calc(28px*var(--hs))] font-light tracking-[-0.03em] text-ink">{inrPaise(paid.data.fees_paise)}</span>
           </Panel>
         </div>
       )}
@@ -112,7 +112,7 @@ export function OnlinePayments({ clinicId, say }: { clinicId: string; say: (m: s
               {paid.data.items.map((o) => (
                 <li key={o.id} className={row}>
                   <span className="min-w-0">
-                    <span className="block text-[15px] text-ink">
+                    <span className="block text-[length:calc(15px*var(--ts))] text-ink">
                       {o.patient_name ?? "Patient"} · {inrPaise(o.amount_paise)}
                     </span>
                     <span className="block text-[13px] text-ink-3">
@@ -141,7 +141,7 @@ export function OnlinePayments({ clinicId, say }: { clinicId: string; say: (m: s
                   <span className="flex min-w-0 items-center gap-2.5">
                     <Landmark className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
                     <span className="min-w-0">
-                      <span className="block text-[15px] tabular-nums text-ink">{inrPaise(p.amount_paise)}</span>
+                      <span className="block text-[length:calc(15px*var(--ts))] tabular-nums text-ink">{inrPaise(p.amount_paise)}</span>
                       <span className="block truncate text-[12.5px] text-ink-3">
                         {shortDate(p.settled_at)}
                         {p.utr ? ` · UTR ${p.utr}` : ""}

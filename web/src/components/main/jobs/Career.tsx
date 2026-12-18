@@ -18,7 +18,7 @@ const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 function SignIn({ next }: { next: string }) {
   return (
     <div className="card mx-auto grid max-w-[520px] justify-items-center gap-3 px-6 py-14 text-center">
-      <h1 className="text-[17px] font-semibold text-ink">Log in to apply for jobs</h1>
+      <h1 className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">Log in to apply for jobs</h1>
       <ButtonLink href={`/login?next=${encodeURIComponent(next)}`}>Log in</ButtonLink>
     </div>
   );
@@ -61,13 +61,13 @@ export function CareerProfilePage() {
         <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← FMD Jobs
         </Link>
-        <h1 className="text-[32px] font-bold tracking-[-0.03em] text-ink">Career profile</h1>
-        <p className="text-[15px] text-ink-2">Fill it once. Every application you send uses it, and employers see it as it was when you applied.</p>
+        <h1 className="text-[length:calc(32px*var(--hs))] font-bold tracking-[-0.03em] text-ink">Career profile</h1>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-2">Fill it once. Every application you send uses it, and employers see it as it was when you applied.</p>
         {gaps.length > 0 && <p className="text-[13.5px] text-ink-3">Still needed to apply: {gaps.join(", ")}.</p>}
       </header>
 
       <section className="card grid gap-4 p-6">
-        <h2 className="text-[17px] font-bold text-ink">You</h2>
+        <h2 className="text-[length:calc(17px*var(--ts))] font-bold text-ink">You</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name">
             <input className={fieldCls} value={p.name} onChange={(e) => edit({ name: e.target.value })} maxLength={100} autoComplete="name" />
@@ -89,7 +89,7 @@ export function CareerProfilePage() {
 
       {isDentist && (
         <section className="card grid gap-4 p-6">
-          <h2 className="text-[17px] font-bold text-ink">Registration</h2>
+          <h2 className="text-[length:calc(17px*var(--ts))] font-bold text-ink">Registration</h2>
           <p className="text-[13.5px] text-ink-3">Dentist roles need your council registration. Employers see it with your application.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="State dental council">
@@ -117,7 +117,7 @@ export function CareerProfilePage() {
       )}
 
       <section className="card grid gap-4 p-6">
-        <h2 className="text-[17px] font-bold text-ink">Experience and skills</h2>
+        <h2 className="text-[length:calc(17px*var(--ts))] font-bold text-ink">Experience and skills</h2>
         <Field label="Qualifications" hint="Separate with commas, e.g. BDS, Diploma in Dental Hygiene.">
           <input className={fieldCls} value={p.qualifications.join(", ")} onChange={(e) => edit({ qualifications: list(e.target.value) })} maxLength={200} />
         </Field>
@@ -178,13 +178,13 @@ export function ApplicationsPage() {
         <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← FMD Jobs
         </Link>
-        <h1 className="text-[32px] font-bold tracking-[-0.03em] text-ink">Your applications</h1>
+        <h1 className="text-[length:calc(32px*var(--hs))] font-bold tracking-[-0.03em] text-ink">Your applications</h1>
       </header>
       {items === null ? (
         <div className="card h-48 animate-pulse" aria-busy />
       ) : items.length === 0 ? (
         <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-          <p className="text-[17px] font-semibold text-ink">You haven&apos;t applied anywhere yet</p>
+          <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">You haven&apos;t applied anywhere yet</p>
           <ButtonLink href="/jobs">Browse jobs</ButtonLink>
         </div>
       ) : (
@@ -194,7 +194,7 @@ export function ApplicationsPage() {
               <Link href={`/jobs/${a.job.id}`} className="card flex items-center gap-4 p-5 transition-shadow hover:shadow-[var(--shadow-lift)]">
                 <EmployerLogo e={a.job.employer} size={48} dark={a.job.space === "dentist"} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[16px] font-bold text-ink">{a.job.title}</span>
+                  <span className="block truncate text-[length:calc(16px*var(--ts))] font-bold text-ink">{a.job.title}</span>
                   <span className="block truncate text-[13.5px] text-ink-3">
                     {a.job.employer.name} · applied {postedAgo(a.at).toLowerCase()}
                   </span>

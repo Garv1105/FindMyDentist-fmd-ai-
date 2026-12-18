@@ -57,8 +57,8 @@ export function LivePatient() {
     if (!p.err) return <Loading tall />;
     return (
       <Panel className="mx-auto max-w-[460px] p-7 text-center">
-        <h2 className="text-[20px] font-medium text-ink">Patient not found</h2>
-        <p className="mt-2 text-[15px] text-ink-3">{p.err}</p>
+        <h2 className="text-[length:calc(20px*var(--hs))] font-medium text-ink">Patient not found</h2>
+        <p className="mt-2 text-[length:calc(15px*var(--ts))] text-ink-3">{p.err}</p>
         <ButtonLink href={`${base}/patients`} variant="secondary" className="mt-5">
           Back to patients
         </ButtonLink>
@@ -96,9 +96,9 @@ export function LivePatient() {
         <div className="flex flex-col gap-4 self-start">
           <Panel as="section" className="p-5">
             <div className="mb-4 flex items-center gap-3.5">
-              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[17px] font-semibold text-ink ring-[1.5px] ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]">{initialsOf(d.full_name)}</span>
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[length:calc(17px*var(--ts))] font-semibold text-ink ring-[1.5px] ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]">{initialsOf(d.full_name)}</span>
               <span className="min-w-0">
-                <span className="block text-[19px] font-medium text-ink">{d.full_name}</span>
+                <span className="block text-[length:calc(19px*var(--hs))] font-medium text-ink">{d.full_name}</span>
                 <span className="block text-[13.5px] text-ink-3">
                   #{d.number} · since {shortDate(d.created_at)}
                 </span>
@@ -190,7 +190,7 @@ function Visits({ d, base }: { d: PatientDetail; base: string }) {
             <p className="text-[13px] text-ink-3">
               {new Date(v.starts_at).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}
             </p>
-            <p className="flex flex-wrap items-center gap-2 text-[15.5px] font-medium text-ink">
+            <p className="flex flex-wrap items-center gap-2 text-[length:calc(15.5px*var(--ts))] font-medium text-ink">
               <Link href={`${base}/calendar?visit=${v.id}`} className="hover:underline">
                 {v.treatment || "Visit"}
               </Link>
@@ -213,7 +213,7 @@ function FmdInvite({ clinicId, patientId, say }: { clinicId: string; patientId: 
   if (!s) return null;
   return (
     <Panel as="section" className="p-5">
-      <p className="mb-1 flex items-center gap-2 text-[15px] font-medium text-ink">
+      <p className="mb-1 flex items-center gap-2 text-[length:calc(15px*var(--ts))] font-medium text-ink">
         <Smartphone className="size-4 text-[var(--accent)]" strokeWidth={1.75} /> FMD app
       </p>
       <p className="text-[14px] text-ink-2">

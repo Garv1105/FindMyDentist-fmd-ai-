@@ -27,7 +27,7 @@ export function CashDay({ clinicId, say }: { clinicId: string; say: (m: string) 
         <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {d.flows.map((f) => (
             <div key={f.mode} className="rounded-2xl border border-line p-3">
-              <span className="block text-[22px] font-light tabular-nums text-ink">{inrPaise(f.in_paise)}</span>
+              <span className="block text-[length:calc(22px*var(--hs))] font-light tabular-nums text-ink">{inrPaise(f.in_paise)}</span>
               <span className="text-[13.5px] text-ink-3">
                 {MODE[f.mode]}
                 {f.out_paise ? ` · ${inrPaise(f.out_paise)} out` : ""}
@@ -36,7 +36,7 @@ export function CashDay({ clinicId, say }: { clinicId: string; say: (m: string) 
           ))}
           {(d.online_in_paise ?? 0) > 0 && (
             <div className="rounded-2xl border border-line p-3">
-              <span className="block text-[22px] font-light tabular-nums text-ink">{inrPaise(d.online_in_paise!)}</span>
+              <span className="block text-[length:calc(22px*var(--hs))] font-light tabular-nums text-ink">{inrPaise(d.online_in_paise!)}</span>
               <span className="text-[13.5px] text-ink-3">Paid online</span>
             </div>
           )}
@@ -44,7 +44,7 @@ export function CashDay({ clinicId, say }: { clinicId: string; say: (m: string) 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-[var(--surface-glass)] px-4 py-3.5">
           <span>
             <span className="block text-[13.5px] text-ink-3">Cash that should be in the drawer</span>
-            <span className="block text-[24px] font-semibold tabular-nums text-ink">{inrPaise(d.cash_expected_paise)}</span>
+            <span className="block text-[length:calc(24px*var(--hs))] font-semibold tabular-nums text-ink">{inrPaise(d.cash_expected_paise)}</span>
           </span>
           {d.closed ? (
             <span className="text-right text-[14px]">
@@ -68,7 +68,7 @@ export function CashDay({ clinicId, say }: { clinicId: string; say: (m: string) 
           <ul>
             {d.recent.map((c) => (
               <li key={c.day} className={row}>
-                <span className="text-[15px] text-ink">
+                <span className="text-[length:calc(15px*var(--ts))] text-ink">
                   {shortDate(c.day)} <span className="text-[13px] text-ink-3">· {c.closed_by_name}</span>
                 </span>
                 <span className="flex items-center gap-2 text-[14px] tabular-nums">
@@ -113,7 +113,7 @@ function CloseSheet({ expected, onClose, onSave }: { expected: number; onClose: 
         }}
       >
         <Field label="Cash counted in the drawer (₹)" hint={`Expected ${inrPaise(expected)}`}>
-          <input className={`${fieldCls} text-[17px] tabular-nums`} inputMode="decimal" autoFocus value={counted} onChange={(e) => setCounted(e.target.value)} />
+          <input className={`${fieldCls} text-[length:calc(17px*var(--ts))] tabular-nums`} inputMode="decimal" autoFocus value={counted} onChange={(e) => setCounted(e.target.value)} />
         </Field>
         {diff !== null && (
           <p className={`text-[14.5px] ${diff ? "text-[var(--tone-warn)]" : "text-[var(--tone-ok)]"}`}>{diff ? `${diff > 0 ? "Over" : "Short"} by ${inrPaise(Math.abs(diff))}` : "Matches what's expected"}</p>
@@ -174,7 +174,7 @@ export function FollowUps({ clinicId, base, say }: { clinicId: string; base: str
           {list.data.map((f) => (
             <li key={`${f.kind}-${f.patient_id}`} className={row}>
               <span className="min-w-0">
-                <span className="flex flex-wrap items-center gap-2 text-[15px] text-ink">
+                <span className="flex flex-wrap items-center gap-2 text-[length:calc(15px*var(--ts))] text-ink">
                   <Link href={`${base}/patients/${f.patient_id}`} className="hover:underline">
                     {f.patient_name}
                   </Link>

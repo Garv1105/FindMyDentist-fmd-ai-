@@ -50,14 +50,14 @@ export function JobCard({ j, active, onPick }: { j: Job; active?: boolean; onPic
       <span className="flex items-center gap-3">
         <EmployerLogo e={j.employer} size={48} dark />
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink">{j.title}</span>
+          <span className="block text-[length:calc(17px*var(--ts))] font-semibold leading-snug tracking-[-0.01em] text-ink">{j.title}</span>
           <span className="flex items-center gap-1.5 text-[14px] text-ink-3">
             <span className="truncate">{j.employer.name}</span>
             {j.employer.verified && <Verified size={14} />}
           </span>
         </span>
       </span>
-      <span className="text-[21px] font-bold leading-tight tracking-[-0.015em] text-ink">
+      <span className="text-[length:calc(21px*var(--hs))] font-bold leading-tight tracking-[-0.015em] text-ink">
         {amount} {per && <span className="whitespace-nowrap text-[14px] font-normal tracking-normal text-ink-3">{per}</span>}
       </span>
       <span className="flex flex-wrap gap-x-4 gap-y-1.5 text-[14px] text-ink-2">

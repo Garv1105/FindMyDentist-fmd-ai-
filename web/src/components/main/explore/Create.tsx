@@ -98,7 +98,7 @@ export function NewPostPage() {
       <div className="mx-auto grid w-full max-w-[720px] gap-5">
         <Back />
         <Panel className="grid justify-items-start gap-3 p-6">
-          <h1 className="text-[19px] font-medium text-ink">{viewer ? "Posting is for dentists, clinics and students" : "Log in to post"}</h1>
+          <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">{viewer ? "Posting is for dentists, clinics and students" : "Log in to post"}</h1>
           <p className="text-[14.5px] text-ink-2">
             {viewer
               ? "Explore is where verified dentists, clinics and dental students share what they know. You can still appreciate, keep and talk about any post."
@@ -167,7 +167,7 @@ export function NewPostPage() {
     <div className="mx-auto grid w-full max-w-[760px] gap-5">
       <Back />
       <div>
-        <h1 className="text-[24px] font-medium text-ink">Create a post</h1>
+        <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Create a post</h1>
         <p className="mt-1 text-[14.5px] text-ink-3">FMD&apos;s team reviews every post before it&apos;s published. Keep it educational: no guarantees, no prices that pressure people.</p>
       </div>
 
@@ -371,7 +371,7 @@ export function MyPostsPage() {
     <div className="mx-auto grid w-full max-w-[760px] gap-5">
       <Back />
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[24px] font-medium text-ink">Your posts</h1>
+        <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Your posts</h1>
         <ButtonLink href="/explore/new" size="sm">
           Create a post
         </ButtonLink>
@@ -381,7 +381,7 @@ export function MyPostsPage() {
           <li key={d.id}>
             <Panel className="grid gap-1.5 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[15.5px] font-medium text-ink">{d.title || "Untitled draft"}</p>
+                <p className="text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{d.title || "Untitled draft"}</p>
                 <Tag tone={POST_STATUS[d.status].tone}>{POST_STATUS[d.status].label}</Tag>
               </div>
               <p className="text-[13px] text-ink-3">
@@ -438,7 +438,7 @@ export function SavedPage() {
   ];
   return (
     <div className="grid gap-5">
-      <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+      <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
         Saved <Tag tone="muted">Demo</Tag>
       </h1>
       <div role="tablist" aria-label="Saved" className="flex w-fit flex-wrap gap-1 rounded-full border border-line bg-[var(--surface-glass)] p-1">
@@ -509,7 +509,7 @@ export function SavedPage() {
 function Empty({ text, href, cta }: { text: string; href?: string; cta?: string }) {
   return (
     <Panel className="grid justify-items-start gap-3 p-6">
-      <p className="text-[15px] text-ink-2">{text}</p>
+      <p className="text-[length:calc(15px*var(--ts))] text-ink-2">{text}</p>
       {href && cta && (
         <ButtonLink href={href} variant="secondary">
           {cta}

@@ -8,7 +8,7 @@ import { clinics, type Invite, type Member, type Role } from "@/lib/fmd";
 import { authChanged, useMe } from "@/lib/me";
 import { useClinic } from "../Shell";
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 /** the backend's roles, in the words the clinic uses */
 export const ROLE_LABEL: Record<Role, string> = { owner: "Owner", dentist: "Associate dentist", receptionist: "Front desk" };
 const ACCESS: Record<Role, string> = {
@@ -83,7 +83,7 @@ export function LiveTeam() {
             return (
               <li key={m.user.id} className={`flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-0 ${m.status === "deactivated" ? "opacity-60" : ""}`}>
                 <span className="min-w-0">
-                  <span className="block text-[15px] text-ink">
+                  <span className="block text-[length:calc(15px*var(--ts))] text-ink">
                     {m.user.full_name} {you && <span className="text-[13px] text-ink-3">(you)</span>}
                   </span>
                   <span className="block text-[13px] text-ink-3">
@@ -133,7 +133,7 @@ export function LiveTeam() {
             {invites.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-0">
                 <span className="min-w-0">
-                  <span className="block break-all text-[15px] text-ink">{i.email}</span>
+                  <span className="block break-all text-[length:calc(15px*var(--ts))] text-ink">{i.email}</span>
                   <span className="block text-[13px] text-ink-3">
                     {ROLE_LABEL[i.role]} · link works until {day(i.expires_at)}
                   </span>

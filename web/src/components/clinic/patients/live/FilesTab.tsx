@@ -57,7 +57,7 @@ export function FilesTab({ clinicId, patientId, say }: { clinicId: string; patie
                 <a href={patients.docUrl(clinicId, patientId, d.id)} target="_blank" rel="noreferrer" className="flex min-w-0 flex-1 items-center gap-3 hover:text-ink">
                   {d.content_type.startsWith("image/") ? <FileImage className="size-5 shrink-0 text-ink-3" strokeWidth={1.5} /> : <FileText className="size-5 shrink-0 text-ink-3" strokeWidth={1.5} />}
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] text-ink">{d.title}</span>
+                    <span className="block truncate text-[length:calc(15px*var(--ts))] text-ink">{d.title}</span>
                     <span className="block text-[13px] text-ink-3">
                       {shortDate(d.taken_on ?? d.created_at)} · {d.uploaded_by_name} · {kb(d.size_bytes)}
                       {d.teeth?.length ? ` · teeth ${d.teeth.join(", ")}` : ""}

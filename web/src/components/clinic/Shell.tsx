@@ -234,7 +234,7 @@ function TopBar({ ctx, section, onMenu, menuBtn }: { ctx: ClinicCtx; section: st
       <Link href="/" aria-label="FindMyDentist home" className="shrink-0 lg:hidden">
         <Image src="/img/logo-fmd.webp" alt="" width={337} height={180} className="h-8 w-auto" />
       </Link>
-      <h1 className="mr-auto text-[17px] font-medium text-ink">
+      <h1 className="mr-auto text-[length:calc(17px*var(--ts))] font-medium text-ink">
         {SECTION_TITLES[section] ?? "FMD Clinic"}
         <span className="ml-2 hidden text-[14.5px] font-normal text-ink-3 sm:inline">{longDate(date)}</span>
       </h1>
@@ -275,8 +275,8 @@ function Centered({ title, text, action }: { title: string; text: string; action
   return (
     <div className="grid min-h-dvh place-items-center px-4">
       <Panel className="w-full max-w-[460px] p-7 text-center">
-        <h1 className="text-[20px] font-medium text-ink">{title}</h1>
-        <p className="mt-2 text-[15px] text-ink-3">{text}</p>
+        <h1 className="text-[length:calc(20px*var(--hs))] font-medium text-ink">{title}</h1>
+        <p className="mt-2 text-[length:calc(15px*var(--ts))] text-ink-3">{text}</p>
         <div className="mt-5">{action}</div>
       </Panel>
     </div>

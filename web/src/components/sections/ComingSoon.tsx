@@ -233,7 +233,7 @@ export default function ComingSoon() {
           <span aria-hidden className="mx-auto mt-5 block w-16 border-t border-dashed border-white/35" />
           <h2
             id={`${id}-h`}
-            className="mt-5 bg-[linear-gradient(180deg,#ffffff_8%,#e3eaff_40%,#9fb2e0_78%,#c6d3f7_100%)] bg-clip-text pb-[0.14em] text-[clamp(52px,9.5vw,128px)] font-normal leading-[1.02] tracking-[-0.03em] text-transparent [filter:drop-shadow(0_0_28px_rgb(110_150_255/0.35))]"
+            className="mt-5 bg-[linear-gradient(180deg,#ffffff_8%,#e3eaff_40%,#9fb2e0_78%,#c6d3f7_100%)] bg-clip-text pb-[0.14em] text-[length:calc(clamp(52px,9.5vw,128px)*var(--hs))] font-normal leading-[1.02] tracking-[-0.03em] text-transparent [filter:drop-shadow(0_0_28px_rgb(110_150_255/0.35))]"
           >
             Coming Soon
           </h2>
@@ -264,13 +264,13 @@ export default function ComingSoon() {
                   placeholder="Enter your email address"
                   aria-invalid={hasError("email")}
                   aria-describedby={`${id}-msg`}
-                  className="h-12 w-full min-w-0 bg-transparent text-[15px] text-[#eef2ff] outline-none placeholder:text-[#7c88ab]"
+                  className="h-12 w-full min-w-0 bg-transparent text-[length:calc(15px*var(--ts))] text-[#eef2ff] outline-none placeholder:text-[#7c88ab]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={status === "pending"}
-                className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-[15px] font-medium text-[#0b1230] shadow-[0_8px_24px_-10px_rgb(180_200_255/0.7)] transition-[translate,box-shadow,opacity] hover:-translate-y-px hover:shadow-[0_10px_30px_-8px_rgb(180_200_255/0.9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7f9cff] disabled:opacity-60"
+                className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-[length:calc(15px*var(--ts))] font-medium text-[#0b1230] shadow-[0_8px_24px_-10px_rgb(180_200_255/0.7)] transition-[translate,box-shadow,opacity] hover:-translate-y-px hover:shadow-[0_10px_30px_-8px_rgb(180_200_255/0.9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7f9cff] disabled:opacity-60"
               >
                 {status === "pending" ? "Joining…" : "Join the waitlist"}
                 <ArrowRight className="arrow-nudge size-4" strokeWidth={1.75} />

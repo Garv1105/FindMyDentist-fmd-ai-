@@ -44,8 +44,8 @@ export function HybridLayout({ v }: { v: AccountView }) {
         cover={v.cover}
         who={me.id}
         coverEdit={<CoverEdit has={!!v.cover} onPick={v.pickCover} onRemove={v.dropCover} />}
-        photo={<span className="grid size-[112px] place-items-center rounded-full bg-[linear-gradient(145deg,#0a1b50,#1647bd_60%,#6f9bff)] text-[36px] font-semibold text-white sm:size-[144px] sm:text-[44px]">{initials(me.full_name)}</span>}
-        title={<h2 className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[30px]">{me.full_name}</h2>}
+        photo={<span className="grid size-[112px] place-items-center rounded-full bg-[linear-gradient(145deg,#0a1b50,#1647bd_60%,#6f9bff)] text-[length:calc(36px*var(--hs))] font-semibold text-white sm:size-[144px] sm:text-[length:calc(44px*var(--hs))]">{initials(me.full_name)}</span>}
+        title={<h2 className="text-[length:calc(28px*var(--hs))] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[length:calc(30px*var(--hs))]">{me.full_name}</h2>}
         role={<RoleTags me={me} accountType={accountType} />}
         headline={[me.dentist_profile?.specialties[0], clinic?.clinic_name, me.city].filter(Boolean).join(", ") || headline} // the role is in its pill above
         actions={

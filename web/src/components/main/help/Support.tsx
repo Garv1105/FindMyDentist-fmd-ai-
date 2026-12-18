@@ -31,7 +31,7 @@ export function HelpPage() {
   return (
     <div className="mx-auto grid w-full max-w-[860px] gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[24px] font-medium text-ink">Help</h1>
+        <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Help</h1>
         {me && (
           <ButtonLink href="/help/tickets" variant="secondary" size="sm">
             Your questions to support
@@ -54,7 +54,7 @@ export function HelpPage() {
           {results.map((a) => (
             <li key={a.slug}>
               <Link href={`/help/${a.slug}`} className="app-panel grid gap-0.5 p-4 hover:border-line-strong">
-                <span className="text-[15px] font-medium text-ink">{a.title}</span>
+                <span className="text-[length:calc(15px*var(--ts))] font-medium text-ink">{a.title}</span>
                 <span className="text-[13px] text-ink-3">{TOPICS[a.topic]}</span>
               </Link>
             </li>
@@ -78,7 +78,7 @@ export function ArticlePage() {
   if (!a)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">That article doesn&apos;t exist</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">That article doesn&apos;t exist</h1>
         <ButtonLink href="/help" variant="secondary">
           Help
         </ButtonLink>
@@ -89,10 +89,10 @@ export function ArticlePage() {
       <Link href={`/help?topic=${a.topic}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> {TOPICS[a.topic]}
       </Link>
-      <h1 className="text-[22px] font-medium text-ink">{a.title}</h1>
+      <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">{a.title}</h1>
       <Panel className="grid gap-3 p-5 sm:p-6">
         {a.body.map((p) => (
-          <p key={p} className="text-[15px] leading-relaxed text-ink-2">
+          <p key={p} className="text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">
             {p}
           </p>
         ))}
@@ -132,7 +132,7 @@ export function ContactPage() {
       <Link href="/help" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Help
       </Link>
-      <h1 className="text-[24px] font-medium text-ink">Contact support</h1>
+      <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Contact support</h1>
       <Notice kind="info">Please don&apos;t include health details or other people&apos;s information. Support doesn&apos;t need them to help you.</Notice>
       <Panel className="p-5 sm:p-6">
         <form onSubmit={send} className="grid gap-4">
@@ -187,10 +187,10 @@ export function TicketsPage() {
       <Link href="/help" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Help
       </Link>
-      <h1 className="text-[24px] font-medium text-ink">Your questions to support</h1>
+      <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Your questions to support</h1>
       {list.length === 0 ? (
         <Panel className="grid justify-items-start gap-3 p-6">
-          <p className="text-[15px] text-ink-2">You haven&apos;t contacted support yet.</p>
+          <p className="text-[length:calc(15px*var(--ts))] text-ink-2">You haven&apos;t contacted support yet.</p>
           <ButtonLink href="/help/contact">Contact support</ButtonLink>
         </Panel>
       ) : (
@@ -199,7 +199,7 @@ export function TicketsPage() {
             <li key={t.id}>
               <Link href={`/help/tickets/${t.id}`} className="app-panel flex flex-wrap items-center gap-3 p-5 hover:border-line-strong">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-medium text-ink">{t.subject}</span>
+                  <span className="block text-[length:calc(15px*var(--ts))] font-medium text-ink">{t.subject}</span>
                   <span className="block text-[13px] text-ink-3">
                     {t.id} · {TOPICS[t.topic]} · {when(Date.parse(t.created_at))}
                   </span>
@@ -233,7 +233,7 @@ export function TicketPage() {
   if (t === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that question</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that question</h1>
         <ButtonLink href="/help/tickets" variant="secondary">
           Your questions
         </ButtonLink>
@@ -256,7 +256,7 @@ export function TicketPage() {
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-medium text-ink">{t.subject}</h1>
+          <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">{t.subject}</h1>
           <p className="text-[13px] text-ink-3">
             {t.id} · {TOPICS[t.topic]}
             {t.context && ` · about ${t.context}`}

@@ -72,7 +72,7 @@ export function NoPosts({ name }: { name: string }) {
       <span className="grid size-16 place-items-center rounded-3xl bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]">
         <LayoutGrid className="size-7" strokeWidth={1.5} />
       </span>
-      <p className="text-[20px] font-semibold text-ink">No posts yet</p>
+      <p className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">No posts yet</p>
       <p className="text-[14px] text-ink-3">When {name} shares dental tips on FMD, they&apos;ll show up here.</p>
     </div>
   );
@@ -85,9 +85,9 @@ export function Intro({ v, bio = true }: { v: DentistView; bio?: boolean }) {
   const { p, c } = v;
   return (
     <section className={`grid gap-3 ${fbCard}`}>
-      <h2 className="text-[20px] font-bold text-ink">Intro</h2>
-      {bio && <p className="text-center text-[15px] text-ink">{p.bio}</p>}
-      <ul className="grid gap-3 text-[15px] text-ink-2">
+      <h2 className="text-[length:calc(20px*var(--hs))] font-bold text-ink">Intro</h2>
+      {bio && <p className="text-center text-[length:calc(15px*var(--ts))] text-ink">{p.bio}</p>}
+      <ul className="grid gap-3 text-[length:calc(15px*var(--ts))] text-ink-2">
         {c && (
           <li className="flex items-center gap-3">
             <Building2 className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
@@ -129,8 +129,8 @@ export function Treatments({ v }: { v: DentistView }) {
   return (
     <section className={`grid gap-3 ${fbCard}`}>
       <div className="flex items-center justify-between">
-        <h2 className="text-[20px] font-bold text-ink">Treatments</h2>
-        <button type="button" onClick={() => pickTab("book")} className="rounded-md px-2 py-1 text-[15px] text-[#4599ff] hover:bg-ink/[0.06]">
+        <h2 className="text-[length:calc(20px*var(--hs))] font-bold text-ink">Treatments</h2>
+        <button type="button" onClick={() => pickTab("book")} className="rounded-md px-2 py-1 text-[length:calc(15px*var(--ts))] text-[#4599ff] hover:bg-ink/[0.06]">
           Book
         </button>
       </div>
@@ -138,7 +138,7 @@ export function Treatments({ v }: { v: DentistView }) {
         {p.serviceFees.map((f) => (
           <li key={f.service}>
             <button type="button" onClick={() => pickTab("book")} className="grid w-full gap-1 text-left text-[13px] font-semibold leading-tight text-ink hover:underline">
-              <span className={`grid aspect-square place-items-center rounded-lg bg-gradient-to-br ${coverOf(f.service)} to-[var(--surface-elevated)] text-[20px]`}>{short(f.service)}</span>
+              <span className={`grid aspect-square place-items-center rounded-lg bg-gradient-to-br ${coverOf(f.service)} to-[var(--surface-elevated)] text-[length:calc(20px*var(--hs))]`}>{short(f.service)}</span>
               <span className="line-clamp-2">{f.service}</span>
             </button>
           </li>

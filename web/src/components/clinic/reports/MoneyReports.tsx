@@ -11,7 +11,7 @@ export type RevenueData = Awaited<ReturnType<typeof revenueSummary>>;
 export type GstData = Awaited<ReturnType<typeof gstRegister>>;
 type Open = (id: string, label: string, extra?: Partial<Filters>) => void;
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const th = "py-2 pr-3 text-right font-medium first:text-left";
 const td = "py-2.5 pr-3 text-right tabular-nums";

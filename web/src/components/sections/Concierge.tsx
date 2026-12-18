@@ -284,16 +284,16 @@ export default function Concierge() {
             {/* columns: copy · the stage (left open for him) · the request. pointer-events pass through the gap to the concierge */}
             <div className={`pointer-events-none relative grid gap-10 p-6 sm:p-10 lg:col-start-1 lg:row-start-1 ${SHOW_REQUEST_FORM ? "lg:grid-cols-[34fr_25fr_37fr]" : "lg:grid-cols-[48fr_52fr]"} lg:items-center lg:gap-0 lg:px-[3%] lg:py-12`}>
               <div className={`pointer-events-auto ${SHOW_REQUEST_FORM ? "" : "lg:order-2 lg:pl-[6%]"}`}>
-                <p className="eyebrow mb-5 flex items-center gap-2.5 !text-[13.5px] !font-semibold sm:!text-[15px]">
+                <p className="eyebrow mb-5 flex items-center gap-2.5 !text-[13.5px] !font-semibold sm:!text-[length:calc(15px*var(--ts))]">
                   <Sparkles aria-hidden className="size-[18px] shrink-0 text-[var(--edge-gold)] drop-shadow-[0_0_8px_rgb(var(--edge-gold-rgb)/0.55)] sm:size-5" strokeWidth={1.75} />
                   <span className="edge-shimmer">FMD Edge</span>
                 </p>
-                <h2 className="type-h2-lg !font-normal !leading-[1.08] !text-[#FFF8E7] lg:!text-[clamp(32px,3vw,42px)]">
+                <h2 className="type-h2-lg !font-normal !leading-[1.08] !text-[#FFF8E7] lg:!text-[length:calc(clamp(32px,3vw,42px)*var(--hs))]">
                   Your Private Dental
                   <br />
                   Concierge Service.
                 </h2>
-                <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-3">
+                <p className="mt-5 max-w-md text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-3">
                   From finding the right specialist to navigating your next steps, our team helps make your dental-care journey simpler.
                 </p>
 
@@ -311,7 +311,7 @@ export default function Concierge() {
                       {i < FLOW.length - 1 && <span aria-hidden className="absolute left-[15.5px] top-9 h-[calc(100%-40px)] w-px bg-gradient-to-b from-[#D4AF37]/35 to-transparent" />}
                       <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/45 bg-[#120F09]/80 text-[13px] font-medium tabular-nums text-[#D4AF37]">{i + 1}</span>
                       <div className="pt-[5px]">
-                        <h3 className="text-[16px] font-medium leading-snug tracking-[-0.01em] text-[#F5EEDF]">{s.title}</h3>
+                        <h3 className="text-[length:calc(16px*var(--ts))] font-medium leading-snug tracking-[-0.01em] text-[#F5EEDF]">{s.title}</h3>
                         <p className="mt-1 text-[14px] leading-normal text-[rgb(var(--edge-champagne-rgb)/0.62)]">{s.body}</p>
                       </div>
                     </li>
@@ -339,7 +339,7 @@ export default function Concierge() {
                       <span className="icon-tile size-14 !rounded-full">
                         <Check className="size-6" strokeWidth={1.5} />
                       </span>
-                      <h3 className="mt-6 text-[22px] font-light tracking-[-0.02em] text-ink">Request received</h3>
+                      <h3 className="mt-6 text-[length:calc(22px*var(--hs))] font-light tracking-[-0.02em] text-ink">Request received</h3>
                       <p className="mt-2 text-[13px] text-ink-3">
                         Reference <span className="font-mono text-ink">{done.reference}</span>
                       </p>
@@ -359,7 +359,7 @@ export default function Concierge() {
                     </motion.div>
                   ) : (
                     <motion.form key="form" onSubmit={submit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -8 }} className="space-y-3.5">
-                      <h3 className="text-[18px] text-[#FFF8E7]">Request FMD Edge assistance</h3>
+                      <h3 className="text-[length:calc(18px*var(--hs))] text-[#FFF8E7]">Request FMD Edge assistance</h3>
                       <label className="block">
                         <span className="mb-1.5 block text-[12px] text-ink-3">What do you need help with?</span>
                         <select required value={f.need} onChange={(e) => set("need", e.target.value)} className={field}>

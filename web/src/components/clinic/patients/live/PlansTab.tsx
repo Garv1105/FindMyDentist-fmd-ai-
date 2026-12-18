@@ -304,7 +304,7 @@ function NewPlanSheet({ clinicId, onClose, onSave }: { clinicId: string; onClose
           <Field label="Discount (₹, optional)">
             <input className={fieldCls} type="number" min={0} value={discount} onChange={(e) => setDiscount(e.target.value)} />
           </Field>
-          <div className="flex items-end justify-end text-[17px] font-semibold text-ink">Total {inr(Math.max(0, total))}</div>
+          <div className="flex items-end justify-end text-[length:calc(17px*var(--ts))] font-semibold text-ink">Total {inr(Math.max(0, total))}</div>
         </div>
         <ErrorLine>{err}</ErrorLine>
         <div className="flex flex-wrap gap-2">

@@ -107,7 +107,7 @@ export function MobileMenu({
       href={href}
       onClick={close}
       aria-current={on(href) ? "page" : undefined}
-      className={`flex items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] transition-colors ${on(href) ? "bg-[var(--accent-soft)] font-semibold text-[var(--headline-accent)]" : "text-ink-2 hover:bg-ink/[0.06] hover:text-ink"}`}
+      className={`flex items-center gap-3.5 rounded-xl px-3 py-3 text-[length:calc(15px*var(--ts))] transition-colors ${on(href) ? "bg-[var(--accent-soft)] font-semibold text-[var(--headline-accent)]" : "text-ink-2 hover:bg-ink/[0.06] hover:text-ink"}`}
     >
       <Icon className="size-5" strokeWidth={1.75} /> {label}
     </Link>
@@ -145,14 +145,14 @@ export function MobileMenu({
           <div className="flex items-center gap-3 border-b border-line p-4">
             {me && account ? (
               <Link href="/account" onClick={close} className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[15px] font-semibold text-ink ring-2 ring-[rgb(var(--accent-rgb)/0.6)]">{initials(me.full_name)}</span>
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[length:calc(15px*var(--ts))] font-semibold text-ink ring-2 ring-[rgb(var(--accent-rgb)/0.6)]">{initials(me.full_name)}</span>
                 <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-[16px] font-semibold text-ink">{me.full_name}</span>
+                  <span className="block truncate text-[length:calc(16px*var(--ts))] font-semibold text-ink">{me.full_name}</span>
                   <span className="block text-[13px] text-ink-3">{fmtPhone(me.phone)}</span>
                 </span>
               </Link>
             ) : (
-              <span className="flex-1 text-[17px] font-semibold text-ink">Menu</span>
+              <span className="flex-1 text-[length:calc(17px*var(--ts))] font-semibold text-ink">Menu</span>
             )}
             <button type="button" onClick={close} aria-label="Close menu" className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
               <X className="size-5" strokeWidth={1.75} />
@@ -165,7 +165,7 @@ export function MobileMenu({
                 <p className="px-3 pb-1.5 pt-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">On this page</p>
                 <div className="mb-4 grid gap-0.5">
                   {sections.map((x) => (
-                    <a key={x.href} href={x.href} onClick={close} className="flex items-center rounded-xl px-3 py-3 text-[15px] text-ink-2 transition-colors hover:bg-ink/[0.06] hover:text-ink">
+                    <a key={x.href} href={x.href} onClick={close} className="flex items-center rounded-xl px-3 py-3 text-[length:calc(15px*var(--ts))] text-ink-2 transition-colors hover:bg-ink/[0.06] hover:text-ink">
                       {x.label}
                     </a>
                   ))}
@@ -179,7 +179,7 @@ export function MobileMenu({
                 <p className="px-3 pb-1.5 pt-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">Your workspaces</p>
                 <div className="mb-4 grid gap-0.5">
                   {workspacesOf(me, demo).map((w) => (
-                    <Link key={w.href} href={w.href} onClick={close} className="flex items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] text-ink transition-colors hover:bg-ink/[0.06]">
+                    <Link key={w.href} href={w.href} onClick={close} className="flex items-center gap-3.5 rounded-xl px-3 py-3 text-[length:calc(15px*var(--ts))] text-ink transition-colors hover:bg-ink/[0.06]">
                       {w.kind === "clinic" ? <Building2 className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /> : <GraduationCap className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.75} />}
                       <span className="min-w-0">
                         <span className="block font-medium">{w.title}</span>
@@ -206,14 +206,14 @@ export function MobileMenu({
           <div data-staging className="border-t border-line p-3">
             {err && <p role="alert" className="px-3 pb-2 text-[12.5px] text-ink-2">{err}</p>}
             {me ? (
-              <button type="button" onClick={signOut} className="flex w-full items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] font-medium text-[var(--tone-bad)] hover:bg-ink/[0.06]">
+              <button type="button" onClick={signOut} className="flex w-full items-center gap-3.5 rounded-xl px-3 py-3 text-[length:calc(15px*var(--ts))] font-medium text-[var(--tone-bad)] hover:bg-ink/[0.06]">
                 <LogOut className="size-5" strokeWidth={1.75} /> Log out
               </button>
             ) : (
               <Link
                 href={path === "/" ? "/login" : `/login?next=${encodeURIComponent(path)}`}
                 onClick={close}
-                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[15px] font-semibold text-white hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)]"
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[length:calc(15px*var(--ts))] font-semibold text-white hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)]"
               >
                 <LogIn className="size-5" strokeWidth={1.75} /> Log in
               </Link>

@@ -52,7 +52,7 @@ export function RxTab({ clinicId, patientId, say }: { clinicId: string; patientI
             {list.data.map((rx) => (
               <li key={rx.id} className={row}>
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-[15px] text-ink">
+                  <span className="flex flex-wrap items-center gap-2 text-[length:calc(15px*var(--ts))] text-ink">
                     Rx #{rx.number}
                     {rx.diagnosis && <span className="text-ink-2">· {rx.diagnosis}</span>}
                     {rx.signature?.status === "signed" && <Tag tone="ok">e-signed</Tag>}
@@ -278,7 +278,7 @@ function PrintRx({ rx, onClose }: { rx: Rx; onClose: () => void }) {
       <div id="rx-print" className="rounded-2xl bg-white p-6 text-[13.5px] leading-relaxed text-slate-900">
         <header className="grid grid-cols-2 gap-4 border-b-2 border-slate-800 pb-3">
           <div>
-            <p className="text-[17px] font-bold">{p.name}</p>
+            <p className="text-[length:calc(17px*var(--ts))] font-bold">{p.name}</p>
             <p>{p.qualifications.join(", ")}</p>
             {p.registration_no && (
               <p>
@@ -288,7 +288,7 @@ function PrintRx({ rx, onClose }: { rx: Rx; onClose: () => void }) {
             )}
           </div>
           <div className="text-right">
-            <p className="text-[15px] font-semibold">{p.clinic_name}</p>
+            <p className="text-[length:calc(15px*var(--ts))] font-semibold">{p.clinic_name}</p>
             <p>{p.address}</p>
             <p>Phone {p.phone}</p>
             <p>Emergency {p.emergency_phone}</p>
@@ -307,7 +307,7 @@ function PrintRx({ rx, onClose }: { rx: Rx; onClose: () => void }) {
             <b>Diagnosis:</b> {rx.diagnosis}
           </p>
         )}
-        <p className="pt-3 text-[22px] font-bold italic">℞</p>
+        <p className="pt-3 text-[length:calc(22px*var(--hs))] font-bold italic">℞</p>
         <ol className="list-decimal pl-5">
           {rx.items.map((i) => (
             <li key={i.id} className="py-1">

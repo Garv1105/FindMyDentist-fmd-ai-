@@ -9,7 +9,7 @@ import { clinics, type Clinic, type ClinicWrite } from "@/lib/fmd";
 import { useMe } from "@/lib/me";
 import { useClinic } from "../Shell";
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const FIELDS: [keyof ClinicWrite, string, string?][] = [
   ["name", "Clinic name"],
@@ -109,7 +109,7 @@ export function LiveSettings() {
         <Link href="/account/settings#security" className="flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-[var(--surface-glass)]">
           <Mail className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] text-ink">Work email</span>
+            <span className="block text-[length:calc(15px*var(--ts))] text-ink">Work email</span>
             <span className="block truncate text-[13px] text-ink-3">{me?.email ?? "Not added"}</span>
           </span>
           {me?.email_verified ? <Tag tone="ok">Verified</Tag> : <Tag tone="warn">Not verified</Tag>}
@@ -119,7 +119,7 @@ export function LiveSettings() {
           <Link href="/account/dentist" className="flex items-center gap-3 rounded-xl border-t border-line px-1 py-3 hover:bg-[var(--surface-glass)]">
             <Stethoscope className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] text-ink">Your dentist profile</span>
+              <span className="block text-[length:calc(15px*var(--ts))] text-ink">Your dentist profile</span>
               <span className="block text-[13px] text-ink-3">What patients see on FMD, and your verification</span>
             </span>
             <ChevronRight className="size-4 text-ink-3" strokeWidth={1.75} />

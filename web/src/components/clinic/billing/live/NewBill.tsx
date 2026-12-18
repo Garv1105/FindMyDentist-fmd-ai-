@@ -149,7 +149,7 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
         {lines.length > 0 && (
           <div className="flex items-baseline justify-between rounded-2xl border border-line bg-[var(--surface-glass)] px-4 py-3">
             <span className="text-[14px] text-ink-3">Before GST{discount ? `, after ${inr(discount)} off` : ""}</span>
-            <span className="text-[20px] font-semibold tabular-nums text-ink">{inr(gross - discount)}</span>
+            <span className="text-[length:calc(20px*var(--hs))] font-semibold tabular-nums text-ink">{inr(gross - discount)}</span>
           </div>
         )}
 
@@ -223,7 +223,7 @@ export function PatientPick({ clinicId, value, onChange }: { clinicId: string; v
   }, [clinicId, dq]);
   if (value)
     return (
-      <div className="flex items-center justify-between rounded-2xl border border-line px-4 py-3 text-[15px]">
+      <div className="flex items-center justify-between rounded-2xl border border-line px-4 py-3 text-[length:calc(15px*var(--ts))]">
         <span className="text-ink">{value.full_name}</span>
         <button type="button" className="text-[13.5px] text-ink-3 hover:text-ink" onClick={() => onChange(null)}>
           Change

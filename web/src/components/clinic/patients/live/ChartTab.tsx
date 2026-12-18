@@ -187,7 +187,7 @@ function ToothHistory({ chart, tooth }: { chart: Chart; tooth: string }) {
   const st = chart.teeth[tooth];
   return (
     <div className="mt-4 border-t border-line pt-3">
-      <p className="text-[15px] font-medium text-ink">Tooth {tooth} · history</p>
+      <p className="text-[length:calc(15px*var(--ts))] font-medium text-ink">Tooth {tooth} · history</p>
       {entries.length === 0 && !st?.planned.length ? (
         <p className="mt-1 text-[14px] text-ink-3">Nothing recorded for this tooth.</p>
       ) : (

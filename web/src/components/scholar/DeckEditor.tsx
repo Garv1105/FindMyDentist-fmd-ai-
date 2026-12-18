@@ -35,7 +35,7 @@ export function DeckPage() {
     if (userId) getItem<DeckData>(userId, id).then(setItem);
   }, [userId, id]);
   if (!s) return null;
-  if (item === undefined) return <p className="text-[15px] text-ink-3">Loading…</p>;
+  if (item === undefined) return <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading…</p>;
   if (item === null) return <Notice kind="error">That presentation no longer exists.</Notice>;
 
   const d = item.data;
@@ -44,7 +44,7 @@ export function DeckPage() {
       <p className="text-[13.5px] font-medium text-ink-2">
         {FORMATS.find((f) => f.id === d.config.format)?.label} · {d.config.minutes} min{d.slides.length ? ` · ${d.slides.length} slides` : ""}
       </p>
-      <h1 className="sch-serif text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">{item.title}</h1>
+      <h1 className="sch-serif text-[length:calc(24px*var(--hs))] font-semibold leading-tight text-ink sm:text-[length:calc(28px*var(--hs))]">{item.title}</h1>
     </header>
   );
   if (!d.slides.length)
@@ -121,7 +121,7 @@ export function DeckPage() {
 
         <div className="grid content-start gap-3">
           <div key={`${slide.id}-${slide.variant}-${item.updated_at}`} className={`aspect-video overflow-hidden rounded-xl border border-line p-5 shadow-[0_2px_10px_rgba(0,0,0,0.05)] sm:p-8 ${LOOK[d.config.style]}`}>
-            <input aria-label="Slide title" defaultValue={slide.title} onBlur={(e) => e.target.value !== slide.title && edit({ title: e.target.value })} className="sch-serif mb-3 w-full bg-transparent text-[20px] font-semibold outline-none focus:underline sm:text-[26px]" />
+            <input aria-label="Slide title" defaultValue={slide.title} onBlur={(e) => e.target.value !== slide.title && edit({ title: e.target.value })} className="sch-serif mb-3 w-full bg-transparent text-[length:calc(20px*var(--hs))] font-semibold outline-none focus:underline sm:text-[length:calc(26px*var(--hs))]" />
             <label className="sr-only" htmlFor="bullets">
               Slide points, one per line
             </label>
@@ -129,7 +129,7 @@ export function DeckPage() {
               id="bullets"
               defaultValue={slide.bullets.join("\n")}
               onBlur={(e) => e.target.value !== slide.bullets.join("\n") && edit({ bullets: e.target.value.split("\n").filter((l) => l.trim()) })}
-              className="h-[calc(100%-3.5rem)] w-full resize-none bg-transparent text-[13.5px] leading-relaxed outline-none sm:text-[15px]"
+              className="h-[calc(100%-3.5rem)] w-full resize-none bg-transparent text-[13.5px] leading-relaxed outline-none sm:text-[length:calc(15px*var(--ts))]"
             />
           </div>
           <p className="text-[12.5px] text-ink-4">

@@ -46,7 +46,7 @@ function Suggestions({ viewer, follows, onChange }: { viewer: Viewer | null; fol
   if (!list.length) return null;
   return (
     <section aria-label="Suggested for you" className="card grid gap-4 p-5">
-      <h2 className="text-[15px] font-bold text-ink">Suggested for you</h2>
+      <h2 className="text-[length:calc(15px*var(--ts))] font-bold text-ink">Suggested for you</h2>
       <ul className="grid gap-3.5">
         {list.map((c) => (
           <li key={c.id} className="flex items-center gap-3">
@@ -116,7 +116,7 @@ export function ExplorePage({ first, rings }: { first: FeedItem[]; rings: StoryR
           <Skeleton />
         ) : items.length === 0 ? (
           <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-            <p className="text-[17px] font-semibold text-ink">{tab === "following" ? "Follow dentists to see their posts here" : "Nothing here yet"}</p>
+            <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">{tab === "following" ? "Follow dentists to see their posts here" : "Nothing here yet"}</p>
             <p className="max-w-[340px] text-[14px] text-ink-3">Pick a few from Suggested for you, or look around in Discover.</p>
             <ButtonLink href="/explore/search" variant="secondary">
               Discover
@@ -167,7 +167,7 @@ export function PostPage() {
   if (p === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">This post isn&apos;t available</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">This post isn&apos;t available</h1>
         <ButtonLink href="/explore" variant="secondary">
           Explore
         </ButtonLink>
@@ -181,7 +181,7 @@ export function PostPage() {
       </Link>
       <PostCard p={p} viewer={viewer} onChange={load} full />
       <section className="card grid gap-4 p-5 sm:p-6" aria-labelledby="talk">
-        <h2 id="talk" className="scroll-mt-28 text-[16px] font-bold text-ink">
+        <h2 id="talk" className="scroll-mt-28 text-[length:calc(16px*var(--ts))] font-bold text-ink">
           Talk ({p.comments})
         </h2>
         <CommentsPanel postId={p.id} viewer={viewer} onCount={load} />
@@ -203,7 +203,7 @@ export function PostPage() {
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-      <h2 className="text-[16px] font-medium text-ink">{title}</h2>
+      <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">{title}</h2>
       {children}
     </Panel>
   );

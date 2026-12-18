@@ -138,7 +138,7 @@ export function MedicalTab({ clinicId, patientId, medical, onChange, say }: { cl
                 ).map(([k, val, unit]) => (
                   <div key={k} className="rounded-2xl border border-line bg-[var(--surface-glass)] p-3">
                     <dt className="text-[12.5px] text-ink-3">{k}</dt>
-                    <dd className="text-[20px] font-semibold tabular-nums text-ink">{val}</dd>
+                    <dd className="text-[length:calc(20px*var(--hs))] font-semibold tabular-nums text-ink">{val}</dd>
                     <dd className="text-[11.5px] text-ink-3">{unit}</dd>
                   </div>
                 ))}

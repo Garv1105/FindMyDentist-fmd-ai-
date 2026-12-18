@@ -84,7 +84,7 @@ function Clip({ p, active, viewer, muted, setMuted, onChange }: { p: FeedItem; a
       <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.35),transparent_20%,transparent_55%,rgb(0_0_0/0.75))]" />
 
       {!playing && !reduced && (
-        <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[26px] bg-white/85 text-[30px] text-[#1d1d1f]">
+        <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[26px] bg-white/85 text-[length:calc(30px*var(--hs))] text-[#1d1d1f]">
           ▶
         </span>
       )}

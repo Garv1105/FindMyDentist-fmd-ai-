@@ -46,7 +46,7 @@ function SlideFace({ s, cover, first }: { s: Slide; cover?: string; first: boole
         </>
       )}
       {s.kicker && <span className="relative text-[12px] font-bold uppercase tracking-[0.22em] opacity-75">{s.kicker}</span>}
-      <span className="relative text-[clamp(26px,4.4vw,36px)] font-extrabold leading-[1.1] tracking-[-0.03em]">{s.text}</span>
+      <span className="relative text-[length:calc(clamp(26px,4.4vw,36px)*var(--hs))] font-extrabold leading-[1.1] tracking-[-0.03em]">{s.text}</span>
     </div>
   );
 }
@@ -116,12 +116,12 @@ function Media({ p, onDouble, first }: { p: FeedItem; onDouble: () => void; firs
             {i + 1} / {pages}
           </span>
           {i > 0 && (
-            <button type="button" onClick={() => go(i - 1)} aria-label="Previous" className="absolute left-3 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[18px] text-[#1d1d1f] shadow sm:grid">
+            <button type="button" onClick={() => go(i - 1)} aria-label="Previous" className="absolute left-3 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[length:calc(18px*var(--hs))] text-[#1d1d1f] shadow sm:grid">
               ‹
             </button>
           )}
           {i < pages - 1 && (
-            <button type="button" onClick={() => go(i + 1)} aria-label="Next" className="absolute right-3 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[18px] text-[#1d1d1f] shadow sm:grid">
+            <button type="button" onClick={() => go(i + 1)} aria-label="Next" className="absolute right-3 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[length:calc(18px*var(--hs))] text-[#1d1d1f] shadow sm:grid">
               ›
             </button>
           )}

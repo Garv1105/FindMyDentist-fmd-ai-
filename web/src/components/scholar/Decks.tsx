@@ -11,7 +11,7 @@ import { listItems, type Item } from "@/sample/scholar/workspace";
 import { useScholar } from "./Shell";
 import { ItemRows, PageHead, ReadOnly, reportFailure, reportUse, SectionLabel } from "./ui";
 
-const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[15px] text-ink";
+const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(15px*var(--ts))] text-ink";
 
 /** /scholar/decks: your presentations. */
 export function DeckList() {
@@ -160,7 +160,7 @@ export function OutlineReview({ item, onChange }: { item: Item<DeckData>; onChan
         {secs.map((sec, i) => (
           <li key={sec.id} className="flex items-center gap-2 border-t border-line py-2.5">
             <span className="w-6 text-[13px] text-ink-4">{i + 1}</span>
-            <input aria-label={`Section ${i + 1} title`} defaultValue={sec.title} onBlur={(e) => e.target.value.trim() && e.target.value !== sec.title && save(secs.map((x) => (x.id === sec.id ? { ...x, title: e.target.value.trim() } : x)))} className="sch-serif min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none focus:underline" />
+            <input aria-label={`Section ${i + 1} title`} defaultValue={sec.title} onBlur={(e) => e.target.value.trim() && e.target.value !== sec.title && save(secs.map((x) => (x.id === sec.id ? { ...x, title: e.target.value.trim() } : x)))} className="sch-serif min-w-0 flex-1 bg-transparent text-[length:calc(17px*var(--ts))] text-ink outline-none focus:underline" />
             <label className="flex items-center gap-1 text-[12.5px] text-ink-4">
               <input type="number" min={1} max={10} value={sec.slides} onChange={(e) => save(secs.map((x) => (x.id === sec.id ? { ...x, slides: Math.max(1, Number(e.target.value) || 1) } : x)))} className="w-12 rounded-lg border border-line bg-transparent px-1.5 py-1 text-[13px] text-ink" aria-label={`Slides in ${sec.title}`} />
               slides

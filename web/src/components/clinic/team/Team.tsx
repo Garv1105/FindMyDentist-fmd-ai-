@@ -9,7 +9,7 @@ import { DEMO_MODE } from "@/toggle";
 import { useClinic } from "../Shell";
 import { LiveTeam } from "./LiveTeam";
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const ROLES: TeamRole[] = ["Associate dentist", "Hygienist", "Front desk"];
 const BRANCH: Record<string, string> = { main: "Main", kora: "Koramangala" };
 
@@ -57,7 +57,7 @@ function DemoTeam() {
           {team.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-0">
               <span className="min-w-0">
-                <span className="block text-[15px] text-ink">
+                <span className="block text-[length:calc(15px*var(--ts))] text-ink">
                   {m.name} {m.demoUserId === user.id && <span className="text-[13px] text-ink-3">(you)</span>}
                 </span>
                 <span className="block text-[13px] text-ink-3">

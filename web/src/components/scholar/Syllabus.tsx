@@ -46,7 +46,7 @@ function AddTopic({ subject, onAdd }: { subject: SubjectCoverage; onAdd: (title:
           maxLength={120}
           aria-invalid={!!err}
           aria-describedby={err ? `${id}-err` : undefined}
-          className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-[var(--surface)] px-3 text-[16px] text-ink caret-[var(--accent)] outline-none placeholder:text-ink-4 focus:border-[color-mix(in_srgb,var(--accent)_55%,transparent)] sm:text-[14.5px]"
+          className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(16px*var(--ts))] text-ink caret-[var(--accent)] outline-none placeholder:text-ink-4 focus:border-[color-mix(in_srgb,var(--accent)_55%,transparent)] sm:text-[14.5px]"
         />
         <button type="submit" disabled={!v.trim()} className="h-10 shrink-0 rounded-full border border-line-strong px-4 text-[14px] font-semibold text-ink hover:bg-[var(--surface-glass)] disabled:opacity-50">
           Add
@@ -108,7 +108,7 @@ export function SyllabusPage() {
         ))}
       </nav>
 
-      <p className="text-[15px] text-ink-2" role="status">
+      <p className="text-[length:calc(15px*var(--ts))] text-ink-2" role="status">
         {total ? (
           <>
             <b className="font-semibold tabular-nums text-ink">
@@ -128,7 +128,7 @@ export function SyllabusPage() {
             <details key={sub.id} open={sub.total > 0} className="group border-t border-line last:border-b">
               <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0 flex-1">
-                  <span className="sch-serif block text-[17px] font-semibold leading-snug text-ink">{sub.name}</span>
+                  <span className="sch-serif block text-[length:calc(17px*var(--ts))] font-semibold leading-snug text-ink">{sub.name}</span>
                   <span className="mt-0.5 block text-[12.5px] tabular-nums text-ink-4">{sub.total ? `${sub.covered} of ${sub.total} covered` : "No topics yet"}</span>
                 </span>
                 {sub.total > 0 && (

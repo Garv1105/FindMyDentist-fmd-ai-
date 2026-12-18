@@ -45,7 +45,7 @@ export function Queue() {
     <div className="grid gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">Verifications</h1>
+          <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Verifications</h1>
           <p className="text-[14.5px] text-ink-3">Oldest first. Flags are things to weigh, never blocks; any one admin decides a case.</p>
         </div>
         {counts && counts.overdue > 0 && (
@@ -89,7 +89,7 @@ export function Queue() {
         <Panel className="h-[240px] motion-safe:animate-pulse" aria-busy />
       ) : rows.list.length === 0 ? (
         <Panel className="grid place-items-center p-10 text-center">
-          <p className="text-[16px] font-medium text-ink">{q ? `Nothing matches “${q}” here` : tab === "submitted" ? "Nothing to review" : "Nothing here yet"}</p>
+          <p className="text-[length:calc(16px*var(--ts))] font-medium text-ink">{q ? `Nothing matches “${q}” here` : tab === "submitted" ? "Nothing to review" : "Nothing here yet"}</p>
           <p className="text-[14px] text-ink-3">{tab === "submitted" ? "New submissions show up here, oldest first." : "Cases move here as they're decided."}</p>
         </Panel>
       ) : (
@@ -98,7 +98,7 @@ export function Queue() {
             <Link key={c.id} href={`/admin/cases/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-[var(--surface-glass)] sm:px-5">
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="text-[15.5px] font-medium text-ink">{c.dentist_name}</span>
+                  <span className="text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{c.dentist_name}</span>
                   {c.resubmitted && <Tag tone="accent">Sent again</Tag>}
                   {c.overdue && (
                     <Tag tone="bad">

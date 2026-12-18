@@ -37,7 +37,7 @@ export function VisitRequestsPage() {
         <Link href="/account/settings" aria-label="Back to settings" title="Settings" className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-[var(--surface-glass)]">
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Link>
-        <h1 className="text-[22px] font-semibold text-ink">Visit requests</h1>
+        <h1 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink">Visit requests</h1>
       </div>
       <p className="-mt-2 text-[14px] text-ink-3">Patients who asked to see you on FMD. Accept with a time that works, or decline. They hear back either way; nothing is booked until you reply.</p>
       {DEMO_MODE ? (
@@ -78,7 +78,7 @@ export function VisitRequestsPage() {
 function List({ title, items, onAnswer }: { title: string; items: VisitRequest[]; onAnswer?: (r: VisitRequest, accept: boolean) => void }) {
   return (
     <Panel as="section" className="p-4 sm:p-5">
-      <h2 className="mb-1 text-[15.5px] font-medium text-ink">{title}</h2>
+      <h2 className="mb-1 text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{title}</h2>
       <ul>
         {items.map((r) => {
           const [tone, label] = STATE[r.status];
@@ -86,7 +86,7 @@ function List({ title, items, onAnswer }: { title: string; items: VisitRequest[]
             <li key={r.id} className="grid gap-2.5 border-t border-line py-3.5 first:border-0">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <span className="min-w-0">
-                  <span className="block text-[15.5px] font-medium text-ink">{r.patient_name}</span>
+                  <span className="block text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{r.patient_name}</span>
                   <span className="block text-[13.5px] text-ink-3">
                     Wants to come {r.when_label.toLowerCase()} · asked {when(r.created_at)}
                     {r.status === "requested" ? ` · reply by ${when(r.expires_at)}` : ""}

@@ -13,8 +13,8 @@ import { Cover } from "./CoverPhoto";
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]";
 export const hy = {
-  primary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] ${focus}`,
-  secondary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink/[0.08] px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
+  primary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] px-4 text-[length:calc(15px*var(--ts))] font-semibold text-white transition-colors hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] ${focus}`,
+  secondary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink/[0.08] px-4 text-[length:calc(15px*var(--ts))] font-semibold text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
   icon: `grid size-11 shrink-0 place-items-center rounded-xl bg-ink/[0.08] text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
   card: "rounded-2xl border border-line bg-[var(--surface)] p-5",
   focus,
@@ -96,12 +96,12 @@ export function HybridHeader({
                 {badges}
               </div>
               {role && <div className="flex flex-wrap items-center gap-2">{role}</div>}
-              <p className="text-[15px] text-ink-2">{headline}</p>
+              <p className="text-[length:calc(15px*var(--ts))] text-ink-2">{headline}</p>
             </div>
             <div className="flex flex-wrap gap-2 sm:pb-1">{actions}</div>
           </div>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">{stats}</div>
-          {bio && <div className="mt-3 grid max-w-[68ch] gap-1 text-[15px] leading-relaxed text-ink-2">{bio}</div>}
+          {bio && <div className="mt-3 grid max-w-[68ch] gap-1 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">{bio}</div>}
           {highlights && <div className="-mx-4 mt-5 px-4 sm:mx-0 sm:px-0">{highlights}</div>}
         </div>
       </header>
@@ -117,7 +117,7 @@ export function Stat({ n, label, onClick, href }: { n: ReactNode; label: string;
       <b className="font-semibold tabular-nums text-ink">{n}</b> {label}
     </>
   );
-  const cls = `inline-flex min-h-11 items-center gap-1 rounded-lg text-[15px] text-ink-3 transition-colors hover:text-ink sm:min-h-0 ${focus}`;
+  const cls = `inline-flex min-h-11 items-center gap-1 rounded-lg text-[length:calc(15px*var(--ts))] text-ink-3 transition-colors hover:text-ink sm:min-h-0 ${focus}`;
   if (href)
     return (
       <Link href={href} className={cls}>
@@ -130,7 +130,7 @@ export function Stat({ n, label, onClick, href }: { n: ReactNode; label: string;
         {body}
       </button>
     );
-  return <span className="inline-flex min-h-11 items-center gap-1 text-[15px] text-ink-3 sm:min-h-0">{body}</span>;
+  return <span className="inline-flex min-h-11 items-center gap-1 text-[length:calc(15px*var(--ts))] text-ink-3 sm:min-h-0">{body}</span>;
 }
 
 /** A row of round highlights; each opens something (a story, a tab). */
@@ -142,7 +142,7 @@ export function Highlights({ label, items }: { label: string; items: { key: stri
           <button type="button" onClick={h.onClick} className={`grid w-[76px] justify-items-center gap-1.5 rounded-xl text-center ${focus}`} aria-label={h.name}>
             <span className={`block rounded-full p-[2px] ${h.seen ? "bg-transparent" : "bg-[var(--accent)]"}`}>
               <span className="block rounded-full bg-[var(--surface)] p-[2px]">
-                <span className="relative grid size-16 place-items-center overflow-hidden rounded-full bg-[var(--surface-elevated)] text-[15px] font-semibold text-ink">{h.face}</span>
+                <span className="relative grid size-16 place-items-center overflow-hidden rounded-full bg-[var(--surface-elevated)] text-[length:calc(15px*var(--ts))] font-semibold text-ink">{h.face}</span>
               </span>
             </span>
             <span className="w-full truncate text-[13px] text-ink-2">{h.name}</span>

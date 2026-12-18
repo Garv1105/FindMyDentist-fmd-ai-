@@ -223,7 +223,7 @@ export function AssistantPage() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-2 px-2 pb-2 pt-1">
         <Image src="/img/hero/mascot-512.webp" alt="" width={28} height={28} className="size-7" />
-        <span className="mr-auto text-[15px] font-semibold text-ink">FMD AI</span>
+        <span className="mr-auto text-[length:calc(15px*var(--ts))] font-semibold text-ink">FMD AI</span>
         <button type="button" onClick={() => setCollapsed(true)} aria-label="Close sidebar" title="Close sidebar" className="hidden size-9 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink lg:grid">
           <PanelLeftClose className="size-5" strokeWidth={1.75} />
         </button>
@@ -414,7 +414,7 @@ export function AssistantPage() {
           maxLength={2000}
           placeholder={conv ? "Ask anything about your teeth…" : "Describe what you're noticing…"}
           aria-label="Your question"
-          className="block max-h-52 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-[14.5px] leading-relaxed sm:text-[16px] text-ink outline-none [field-sizing:content] placeholder:text-ink-3"
+          className="block max-h-52 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-[14.5px] leading-relaxed sm:text-[length:calc(16px*var(--ts))] text-ink outline-none [field-sizing:content] placeholder:text-ink-3"
         />
         <div className="flex items-center gap-1.5">
           <label title="Attach a photo or document" className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line text-ink-2 hover:bg-ink/[0.06] hover:text-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
@@ -470,7 +470,7 @@ export function AssistantPage() {
           </button>
           {/* the model-picker spot: FMD AI and the reply language */}
           <h1 className="sr-only">FMD AI</h1>
-          <label className="relative inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-[17px] font-semibold text-ink hover:bg-ink/[0.06]">
+          <label className="relative inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-[length:calc(17px*var(--ts))] font-semibold text-ink hover:bg-ink/[0.06]">
             FMD AI <span className="font-normal text-ink-3">{LANGUAGES.find((l) => l.code === lang)?.label}</span>
             <ChevronDown className="size-4 text-ink-3" strokeWidth={2} />
             <span className="sr-only">Language</span>
@@ -494,8 +494,8 @@ export function AssistantPage() {
             <div className="flex w-full max-w-[780px] flex-1 flex-col items-center gap-4">
               <div className="my-auto grid justify-items-center gap-3 text-center">
                 {phone && <span className="relative block h-[92px] w-[68px]">{mascot}</span>}
-                <p className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[38px]">Ask about your teeth, in your own words</p>
-                <p className="hidden max-w-[52ch] text-[15px] leading-relaxed text-ink-3 sm:block">FMD AI explains and points you to the right care. It doesn&apos;t diagnose, prescribe, or book anything for you.</p>
+                <p className="text-balance text-[length:calc(26px*var(--hs))] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[length:calc(38px*var(--hs))]">Ask about your teeth, in your own words</p>
+                <p className="hidden max-w-[52ch] text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-3 sm:block">FMD AI explains and points you to the right care. It doesn&apos;t diagnose, prescribe, or book anything for you.</p>
               </div>
               {composer}
               {/* not on phones: the 💡 button in the box types a suggestion in instead */}
@@ -575,7 +575,7 @@ function UserBubble({ m }: { m: Message }) {
           <Paperclip className="size-3.5" strokeWidth={1.75} /> {a.name}
         </p>
       ))}
-      {m.text && <p className="whitespace-pre-line rounded-3xl bg-ink/[0.09] px-4 py-2.5 text-[14px] leading-relaxed text-ink sm:text-[15.5px]">{m.text}</p>}
+      {m.text && <p className="whitespace-pre-line rounded-3xl bg-ink/[0.09] px-4 py-2.5 text-[14px] leading-relaxed text-ink sm:text-[length:calc(15.5px*var(--ts))]">{m.text}</p>}
     </div>
   );
 }
@@ -595,7 +595,7 @@ function Typed({ text, live }: { text: string; live: boolean }) {
     return () => cancelAnimationFrame(id);
   }, [live, text]);
   return (
-    <motion.p variants={piece} className="whitespace-pre-line text-[14.5px] leading-[1.7] text-ink sm:text-[16px] sm:leading-[1.75]">
+    <motion.p variants={piece} className="whitespace-pre-line text-[14.5px] leading-[1.7] text-ink sm:text-[length:calc(16px*var(--ts))] sm:leading-[1.75]">
       {live ? text.slice(0, n) : text}
       {live && <span aria-hidden className="type-caret" />}
     </motion.p>
@@ -621,7 +621,7 @@ function Reply({ m, live, onRate }: { m: Message; live: boolean; onRate: (helpfu
       </motion.p>
       {m.urgent ? (
         <motion.div variants={piece} role="alert" className="grid gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--tone-bad)_55%,transparent)] bg-[color-mix(in_srgb,var(--tone-bad)_8%,transparent)] p-4">
-          <p className="flex items-center gap-2 text-[15.5px] font-medium text-ink">
+          <p className="flex items-center gap-2 text-[length:calc(15.5px*var(--ts))] font-medium text-ink">
             <AlertTriangle className="size-5 text-[var(--tone-bad)]" strokeWidth={1.75} /> This may need urgent care
           </p>
           <p className="text-[14.5px] text-ink">{m.text}</p>

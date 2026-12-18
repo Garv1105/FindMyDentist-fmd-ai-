@@ -30,7 +30,7 @@ export function Dentists() {
   return (
     <div className="grid gap-5">
       <header>
-        <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">Dentists</h1>
+        <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Dentists</h1>
         <p className="text-[14.5px] text-ink-3">Hide what breaks FMD&apos;s rules, suspend a profile, or deactivate an account. Every action is recorded and the dentist is told.</p>
       </header>
       <form
@@ -48,7 +48,7 @@ export function Dentists() {
       {!rows || rows.q !== q ? (
         <div className="h-[240px] animate-pulse rounded-3xl border border-line bg-[var(--surface)]" aria-busy />
       ) : rows.list.length === 0 ? (
-        <Panel className="p-8 text-center text-[15px] text-ink-2">{q ? `No dentist matches “${q}”.` : "No dentists yet."}</Panel>
+        <Panel className="p-8 text-center text-[length:calc(15px*var(--ts))] text-ink-2">{q ? `No dentist matches “${q}”.` : "No dentists yet."}</Panel>
       ) : (
         <Panel as="section" className="divide-y divide-[var(--border)] p-0">
           {rows.list.map((d) => {
@@ -56,7 +56,7 @@ export function Dentists() {
             return (
               <Link key={d.user_id} href={`/admin/dentists/${d.user_id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3.5 hover:bg-[var(--surface-glass)] sm:px-5">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15.5px] font-medium text-ink">{d.name}</span>
+                  <span className="block text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{d.name}</span>
                   <span className="block text-[13.5px] text-ink-3">{[d.public_id, d.council_name, d.registration_no, d.phone].filter(Boolean).join(" · ")}</span>
                 </span>
                 <Tag tone={tone}>{label}</Tag>
@@ -109,7 +109,7 @@ export function DentistAdmin() {
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex flex-wrap items-center gap-2.5 text-[26px] font-semibold tracking-[-0.015em] text-ink">
+          <h1 className="flex flex-wrap items-center gap-2.5 text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">
             {d.name} <Tag tone={tone}>{label}</Tag>
           </h1>
           <p className="text-[14.5px] text-ink-3">{[d.public_id, d.phone, d.email && `${d.email}${d.email_verified ? "" : " (not confirmed)"}`, d.city, `joined ${when(d.joined_at)}`].filter(Boolean).join(" · ")}</p>
@@ -143,7 +143,7 @@ export function DentistAdmin() {
         <div className="grid gap-5">
           <Panel as="section" className="grid gap-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[16px] font-medium text-ink">About</h2>
+              <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">About</h2>
               {p.about &&
                 (p.about_hidden_reason ? (
                   <Button size="sm" variant="secondary" onClick={() => quick(() => admin.unhidePart(d.user_id, "about"))}>
@@ -177,7 +177,7 @@ export function DentistAdmin() {
           {sections.map(([title, items]) =>
             items.length ? (
               <Panel key={title} as="section" className="grid gap-2 p-5">
-                <h2 className="text-[16px] font-medium text-ink">{title}</h2>
+                <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">{title}</h2>
                 <ul className="grid">
                   {items.map((x) => (
                     <li key={x.id} className="flex flex-wrap items-center gap-3 border-t border-line py-2.5 first:border-0">
@@ -205,7 +205,7 @@ export function DentistAdmin() {
 
         <div className="grid gap-5">
           <Panel as="section" className="grid gap-2 p-5 text-[14px]">
-            <h2 className="text-[16px] font-medium text-ink">Registration and degrees</h2>
+            <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Registration and degrees</h2>
             <p className="text-ink-2">
               {d.council_name ?? "No council"} · {d.registration_no ?? "no number"}
               {p.registration_year ? ` · ${p.registration_year}` : ""}
@@ -221,7 +221,7 @@ export function DentistAdmin() {
             {p.experience_years !== null && <p className="text-ink-3">{p.experience_years} years of experience counted from verified dates</p>}
           </Panel>
           <Panel as="section" className="grid gap-2 p-5 text-[14px]">
-            <h2 className="text-[16px] font-medium text-ink">Verification cases</h2>
+            <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Verification cases</h2>
             {d.cases.length ? (
               d.cases.map((c) => (
                 <Link key={c.id} href={`/admin/cases/${c.id}`} className="flex items-center justify-between gap-2 rounded-lg py-1 text-ink-2 hover:text-ink">
@@ -235,7 +235,7 @@ export function DentistAdmin() {
           </Panel>
           {d.moderation.length > 0 && (
             <Panel as="section" className="grid gap-2 p-5 text-[13.5px]">
-              <h2 className="text-[16px] font-medium text-ink">Moderation history</h2>
+              <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Moderation history</h2>
               {d.moderation.map((m, i) => (
                 <p key={i} className="text-ink-2">
                   <span className="text-ink-3">{when(m.at)}</span> · {eventLabel(m.event)}

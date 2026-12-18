@@ -22,7 +22,7 @@ export function BillPanel({ clinicId, bill, canVoid, canCollectOnline, onChange,
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span>
           <span className="block text-[13px] text-ink-3">{bill.invoice_number || `Bill #${bill.number}`}</span>
-          <span className="block text-[19px] font-medium text-ink">{bill.patient_name}</span>
+          <span className="block text-[length:calc(19px*var(--hs))] font-medium text-ink">{bill.patient_name}</span>
           <span className="block text-[13px] text-ink-3">
             #{bill.patient_number} · {shortDate(bill.created_at)} · {bill.created_by_name}
           </span>
@@ -184,7 +184,7 @@ function PaySheet({ bill, onClose, onSave }: { bill: Bill; onClose: () => void; 
         }}
       >
         <Field label="Amount (₹)" hint={`Balance ${inrPaise(bill.balance_paise)}`}>
-          <input className={`${fieldCls} text-[17px] tabular-nums`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
+          <input className={`${fieldCls} text-[length:calc(17px*var(--ts))] tabular-nums`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
         </Field>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Paid by">
           {PAY_MODES.map((m) => (
@@ -339,13 +339,13 @@ function ReceiptSheet({ clinicId, billId, onClose }: { clinicId: string; billId:
           <div id="rx-print" className="rounded-2xl bg-white p-6 text-[13.5px] leading-relaxed text-slate-900">
             <header className="flex flex-wrap justify-between gap-3 border-b-2 border-slate-800 pb-3">
               <div>
-                <p className="text-[17px] font-bold">{r.data.clinic.name}</p>
+                <p className="text-[length:calc(17px*var(--ts))] font-bold">{r.data.clinic.name}</p>
                 <p>{r.data.clinic.address}</p>
                 {r.data.clinic.phone && <p>Phone {r.data.clinic.phone}</p>}
                 {r.data.clinic.gstin && <p>GSTIN {r.data.clinic.gstin}</p>}
               </div>
               <div className="text-right">
-                <p className="flex items-center justify-end gap-1.5 text-[15px] font-semibold">
+                <p className="flex items-center justify-end gap-1.5 text-[length:calc(15px*var(--ts))] font-semibold">
                   <ReceiptText className="size-4" /> {r.data.bill.invoice_number || `Bill #${r.data.bill.number}`}
                 </p>
                 <p>{shortDate(r.data.bill.created_at)}</p>

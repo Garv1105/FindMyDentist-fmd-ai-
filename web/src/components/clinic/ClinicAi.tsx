@@ -94,7 +94,7 @@ export function ClinicAi() {
           <header className="flex items-center gap-3 border-b border-line px-4 py-3">
             <AiMascot mood={mood} feeling={feeling} className="size-14 shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="text-[15.5px] font-medium text-ink">FMD AI</p>
+              <p className="text-[length:calc(15.5px*var(--ts))] font-medium text-ink">FMD AI</p>
               <p className="truncate text-[12.5px] text-ink-3">For {clinic.name} · drafts wait for your approval</p>
             </div>
             <button

@@ -25,7 +25,7 @@ export function EmployerProfile() {
   if (!e)
     return (
       <div className="card grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-semibold text-ink">This employer isn&apos;t on FMD</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-semibold text-ink">This employer isn&apos;t on FMD</h1>
         <ButtonLink href="/jobs" variant="secondary">
           FMD Jobs
         </ButtonLink>
@@ -45,10 +45,10 @@ export function EmployerProfile() {
         <div className="flex flex-wrap items-center gap-5 p-6 sm:p-8">
           <EmployerLogo e={e} size={76} />
           <div className="min-w-0 flex-1 basis-[240px]">
-            <h1 className="flex flex-wrap items-center gap-2 text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">
+            <h1 className="flex flex-wrap items-center gap-2 text-[length:calc(26px*var(--hs))] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[length:calc(32px*var(--hs))]">
               {e.name} {e.verified && <Verified size={22} />}
             </h1>
-            <p className="mt-1 text-[15px] text-ink-3">{[KIND[e.kind], e.city, e.size].filter(Boolean).join(" · ")}</p>
+            <p className="mt-1 text-[length:calc(15px*var(--ts))] text-ink-3">{[KIND[e.kind], e.city, e.size].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {creator && (
@@ -61,10 +61,10 @@ export function EmployerProfile() {
         </div>
       </header>
       <section aria-labelledby="about" className="card grid gap-4 p-6 sm:p-8">
-        <h2 id="about" className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+        <h2 id="about" className="text-[length:calc(20px*var(--hs))] font-bold tracking-[-0.02em] text-ink">
           About
         </h2>
-        <p className="max-w-[68ch] text-[16px] leading-relaxed text-ink-2">{e.about}</p>
+        <p className="max-w-[68ch] text-[length:calc(16px*var(--ts))] leading-relaxed text-ink-2">{e.about}</p>
         {photos.length > 1 && (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {photos.slice(1).map((m) => (
@@ -76,7 +76,7 @@ export function EmployerProfile() {
         )}
       </section>
       <section aria-labelledby="roles" className="grid gap-5">
-        <h2 id="roles" className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+        <h2 id="roles" className="text-[length:calc(20px*var(--hs))] font-bold tracking-[-0.02em] text-ink">
           Open roles
         </h2>
         {jobs === null ? (
@@ -90,7 +90,7 @@ export function EmployerProfile() {
             ))}
           </ul>
         ) : (
-          <p className="card p-6 text-[15px] text-ink-2">No open roles right now.</p>
+          <p className="card p-6 text-[length:calc(15px*var(--ts))] text-ink-2">No open roles right now.</p>
         )}
       </section>
     </div>

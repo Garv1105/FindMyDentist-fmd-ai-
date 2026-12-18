@@ -204,7 +204,7 @@ function CinematicHero() {
           <p className="eyebrow mx-auto max-w-[640px] text-balance leading-relaxed">The World&apos;s First Dental Ecosystem Where AI Doesn&apos;t Just Answer. It Acts.</p>
           <RotatingHeadline
             glow
-            className="mx-auto mt-5 max-w-[1000px] text-[clamp(36px,min(5.6vw,8.5svh),88px)] font-light leading-[1.02] tracking-[-0.045em]"
+            className="mx-auto mt-5 max-w-[1000px] text-[length:calc(clamp(36px,min(5.6vw,8.5svh),88px)*var(--hs))] font-light leading-[1.02] tracking-[-0.045em]"
           />
           <p aria-hidden className="mt-7 type-label tracking-[0.3em] text-ink-4">
             Scroll
@@ -297,7 +297,7 @@ function SpeechBubble({ show, text }: { show: boolean; text: string }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
           transition={{ type: "spring", stiffness: 380, damping: 26 }}
-          className="absolute left-[28%] top-[-14%] origin-bottom-left sm:left-[74%] sm:top-[-6%] whitespace-nowrap rounded-2xl rounded-bl-md border border-white/70 bg-white px-5 py-3 text-[17px] font-semibold tracking-[-0.01em] text-[#0b1630] shadow-[0_10px_30px_-8px_rgb(59_130_246/0.55)] sm:text-[19px]"
+          className="absolute left-[28%] top-[-14%] origin-bottom-left sm:left-[74%] sm:top-[-6%] whitespace-nowrap rounded-2xl rounded-bl-md border border-white/70 bg-white px-5 py-3 text-[length:calc(17px*var(--ts))] font-semibold tracking-[-0.01em] text-[#0b1630] shadow-[0_10px_30px_-8px_rgb(59_130_246/0.55)] sm:text-[length:calc(19px*var(--hs))]"
         >
           {[...text].map((ch, i) => (
             <motion.span
@@ -614,7 +614,7 @@ function HeroAssistantStage({ active }: { active: boolean }) {
             <div ref={greetSpot} aria-hidden style={{ width: GREET.w, height: GREET.h }} />
             <p className="eyebrow mt-5" style={{ textShadow: "0 1px 12px rgba(0,0,0,0.9), 0 0 40px rgba(0,0,0,0.6)" }}>FMD AI</p>
             <h2
-              className="mt-4 text-[clamp(32px,4.8vw,58px)] font-light leading-[1.08] tracking-[-0.035em] text-ink"
+              className="mt-4 text-[length:calc(clamp(32px,4.8vw,58px)*var(--hs))] font-light leading-[1.08] tracking-[-0.035em] text-ink"
               style={{ textShadow: "0 2px 20px rgba(0,0,0,0.95), 0 0 60px rgba(0,0,0,0.7)" }}
             >
               Hi, I&apos;m FMD AI.
@@ -661,7 +661,7 @@ function HeroAssistantStage({ active }: { active: boolean }) {
           onBlur={() => setFocused(false)}
           placeholder={chatting ? "Ask me something" : "Hi! I’m almost ready. FMD AI is coming soon…"}
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 bg-transparent px-2 text-[15px] text-ink outline-none placeholder:text-ink-4"
+          className="h-11 min-w-0 flex-1 bg-transparent px-2 text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-4"
         />
         {voice && (
           <button
@@ -749,7 +749,7 @@ function StaticHero() {
           <p className="eyebrow mx-auto max-w-[640px] text-balance leading-relaxed">The World&apos;s First Dental Ecosystem Where AI Doesn&apos;t Just Answer. It Acts.</p>
           <RotatingHeadline
             still
-            className="mx-auto mt-4 max-w-[1000px] text-[clamp(30px,min(5vw,7.5svh),72px)] font-light leading-[1.02] tracking-[-0.045em]"
+            className="mx-auto mt-4 max-w-[1000px] text-[length:calc(clamp(30px,min(5vw,7.5svh),72px)*var(--hs))] font-light leading-[1.02] tracking-[-0.045em]"
           />
         </div>
       </div>

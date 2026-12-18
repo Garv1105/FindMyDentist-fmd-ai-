@@ -65,7 +65,7 @@ export function LearningPage() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {STATS.map(([n, label]) => (
           <div key={label} className="rounded-2xl border border-line bg-[var(--surface)] p-4">
-            <p className="text-[26px] font-bold tabular-nums text-ink">{n}</p>
+            <p className="text-[length:calc(26px*var(--hs))] font-bold tabular-nums text-ink">{n}</p>
             <p className="text-[13px] text-ink-3">{label}</p>
           </div>
         ))}
@@ -149,7 +149,7 @@ export function LearningPage() {
                     <QuestionImage image={m.q.image} compact />
                   </div>
                 )}
-                <p className="sch-serif text-[16.5px] leading-snug text-ink">{m.q.q}</p>
+                <p className="sch-serif text-[length:calc(16.5px*var(--ts))] leading-snug text-ink">{m.q.q}</p>
                 <p className="max-w-[70ch] text-[14px] leading-relaxed text-ink-2">
                   Answer: <b className="font-semibold">{m.q.options[m.q.answer]}</b>. {m.q.why}
                 </p>

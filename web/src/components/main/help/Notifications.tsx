@@ -53,7 +53,7 @@ function Item({ n, onOpen, frosted = false }: { n: Notification; onOpen: () => v
       <span className="min-w-0 flex-1">
         <span className="flex items-start gap-2">
           {!n.read && <span aria-hidden className="mt-[7px] size-2 shrink-0 rounded-full bg-[var(--accent)]" />}
-          <span className="min-w-0 flex-1 text-[15px] font-semibold leading-[1.3] tracking-[-0.012em] text-ink">
+          <span className="min-w-0 flex-1 text-[length:calc(15px*var(--ts))] font-semibold leading-[1.3] tracking-[-0.012em] text-ink">
             {n.title}
             {!n.read && <span className="sr-only"> (unread)</span>}
           </span>
@@ -86,7 +86,7 @@ export function NotificationsBell() {
       {open && (
         <div ref={box} className="glossy fixed right-3 top-[84px] z-50 flex max-h-[calc(100dvh-100px)] w-[420px] max-w-[calc(100vw-24px)] flex-col p-2 sm:right-5 lg:absolute lg:right-0 lg:top-[calc(100%+10px)]">
           <div className="flex shrink-0 items-center justify-between px-3 pb-2 pt-2">
-            <p className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Notifications</p>
+            <p className="text-[length:calc(17px*var(--ts))] font-semibold tracking-[-0.015em] text-ink">Notifications</p>
             {unread > 0 && (
               <button type="button" onClick={() => read(list.map((n) => n.id))} className="text-[12.5px] text-ink-3 hover:text-ink">
                 Mark all read
@@ -120,7 +120,7 @@ export function NotificationsPage() {
   return (
     <div className="type-read mx-auto grid w-full max-w-[640px] gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="flex flex-wrap items-center gap-3 text-[30px] font-semibold leading-tight tracking-[-0.028em] text-ink">
+        <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(30px*var(--hs))] font-semibold leading-tight tracking-[-0.028em] text-ink">
           Notifications <Tag tone="muted">Demo</Tag>
         </h1>
         {groups[0][1].length > 0 && (
@@ -130,7 +130,7 @@ export function NotificationsPage() {
         )}
       </div>
       <div className="frost-stage grid gap-7">
-        {list.length === 0 && <p className="frost rounded-[22px] p-6 text-center text-[15px] text-ink-2">You&apos;re all caught up.</p>}
+        {list.length === 0 && <p className="frost rounded-[22px] p-6 text-center text-[length:calc(15px*var(--ts))] text-ink-2">You&apos;re all caught up.</p>}
         {groups.map(
           ([title, items]) =>
             items.length > 0 && (

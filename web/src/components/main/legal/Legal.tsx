@@ -10,9 +10,9 @@ import { NOTICE_VERSION } from "@/sample/privacy";
 function Doc({ title, children }: { title: string; children: ReactNode }) {
   return (
     <article className="mx-auto grid w-full max-w-[760px] gap-5 pb-8">
-      <h1 className="text-[26px] font-medium text-ink">{title}</h1>
+      <h1 className="text-[length:calc(26px*var(--hs))] font-medium text-ink">{title}</h1>
       <Notice kind="info">Draft for legal review: not yet the binding text. Version {NOTICE_VERSION}.</Notice>
-      <div className="grid gap-5 text-[15px] leading-relaxed text-ink-2 [&_h2]:text-[17px] [&_h2]:font-medium [&_h2]:text-ink [&_ul]:list-disc [&_ul]:pl-5">{children}</div>
+      <div className="grid gap-5 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2 [&_h2]:text-[length:calc(17px*var(--ts))] [&_h2]:font-medium [&_h2]:text-ink [&_ul]:list-disc [&_ul]:pl-5">{children}</div>
     </article>
   );
 }

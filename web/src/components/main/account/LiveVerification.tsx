@@ -104,7 +104,7 @@ function Header({ stage, status }: { stage: ReturnType<typeof caseStage>; status
         <BadgeCheck className="size-6" strokeWidth={1.75} />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="text-[18px] font-semibold text-ink">Get verified</h2>
+        <h2 className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">Get verified</h2>
         <p className="text-[13.5px] text-ink-3">{look.text}</p>
       </div>
       {look.tag}
@@ -121,7 +121,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
           <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-sky-500 text-white"}`}>
             {done ? <Check className="size-4" strokeWidth={3} aria-label="Done" /> : n}
           </span>
-          <span className="text-[16px] font-semibold text-ink">{title}</span>
+          <span className="text-[length:calc(16px*var(--ts))] font-semibold text-ink">{title}</span>
         </span>
       </legend>
       {children}
@@ -287,7 +287,7 @@ function Degree({ q, docs, editable, s, run, busy, apply }: StepProps & { q: Qua
     <li className="grid gap-2 rounded-xl border border-line bg-[var(--surface-elevated)] p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-ink">
+          <span className="block text-[length:calc(15px*var(--ts))] font-semibold text-ink">
             {q.degree}
             {q.specialty_name ? ` in ${q.specialty_name}` : ""}
           </span>
@@ -485,7 +485,7 @@ function Submit({ s, run, busy, apply }: StepProps) {
             authChanged();
           })
         }
-        className="h-12 rounded-xl bg-sky-600 text-[15px] font-semibold text-white hover:bg-sky-500 disabled:opacity-45"
+        className="h-12 rounded-xl bg-sky-600 text-[length:calc(15px*var(--ts))] font-semibold text-white hover:bg-sky-500 disabled:opacity-45"
       >
         {busy ? "Sending…" : "Send for verification"}
       </button>

@@ -36,12 +36,12 @@ function BillDetail({ bill, today, isOwner, onVoid, onSay }: { bill: Bill; today
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-[17px] font-medium text-ink">{bill.id}</p>
+        <p className="text-[length:calc(17px*var(--ts))] font-medium text-ink">{bill.id}</p>
         <p className="text-[13.5px] text-ink-3">
           {when(bill, today)} · by {bill.by}
         </p>
       </div>
-      <dl className="grid grid-cols-[100px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[15px]">
+      <dl className="grid grid-cols-[100px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[length:calc(15px*var(--ts))]">
         <dt className="text-ink-3">Patient</dt>
         <dd className="text-ink">{bill.patientName}</dd>
         <dt className="text-ink-3">Patient ID</dt>
@@ -56,7 +56,7 @@ function BillDetail({ bill, today, isOwner, onVoid, onSay }: { bill: Bill; today
       </dl>
       <ul className="mt-3">
         {bill.items.map((i) => (
-          <li key={i.what} className="border-t border-line py-2.5 text-[15px]">
+          <li key={i.what} className="border-t border-line py-2.5 text-[length:calc(15px*var(--ts))]">
             <span className="flex justify-between gap-3 text-ink-2">
               {i.what}
               <span className="text-ink">{inr(i.listFeeInr)}</span>
@@ -74,7 +74,7 @@ function BillDetail({ bill, today, isOwner, onVoid, onSay }: { bill: Bill; today
             )}
           </li>
         ))}
-        <li className="flex items-center justify-between gap-3 border-t border-line py-2.5 text-[15px] font-semibold text-ink">
+        <li className="flex items-center justify-between gap-3 border-t border-line py-2.5 text-[length:calc(15px*var(--ts))] font-semibold text-ink">
           <span className="inline-flex items-center gap-2">
             {bill.status === "paid" ? "Paid in full" : "Total"} <Tag tone={tone}>{label}</Tag>
           </span>
@@ -120,7 +120,7 @@ function ReasonSheet({ bill, onClose, onDone }: { bill: Bill; onClose: () => voi
   return (
     <Sheet title={`Void ${bill.id}`} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-3.5">
-        <p className="text-[15px] text-ink-2">
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-2">
           {bill.patientName} · {inr(bill.amountInr)} · {bill.mode}
         </p>
         <Field label="Reason (kept on record)">
@@ -257,7 +257,7 @@ function RecordPayment({ clinicId, onClose, onSave }: { clinicId: string; onClos
           </div>
         )}
         {Number(amount) > 0 && (
-          <p className="text-[15px] text-ink">
+          <p className="text-[length:calc(15px*var(--ts))] text-ink">
             To pay: <b className="font-semibold">₹{Math.max(0, Number(amount) - (Number(discount) || 0)).toLocaleString("en-IN")}</b>
           </p>
         )}
@@ -366,7 +366,7 @@ export function Billing() {
           ).map(([label, v, sub]) => (
             <Panel key={label} className="p-4 sm:p-5">
               <span className="block text-[13.5px] text-ink-3">{label}</span>
-              <span className="mt-1 block text-[26px] font-light tracking-[-0.03em] text-ink sm:text-[30px]">{v}</span>
+              <span className="mt-1 block text-[length:calc(26px*var(--hs))] font-light tracking-[-0.03em] text-ink sm:text-[length:calc(30px*var(--hs))]">{v}</span>
               <span className="block text-[13.5px] text-ink-2">{sub}</span>
             </Panel>
           ))}
@@ -435,7 +435,7 @@ export function Billing() {
                         className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-3 text-left sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto_auto] sm:px-5 ${on ? "lg:bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-glass)]"}`}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-[15px] font-medium text-ink">{b.patientName}</span>
+                          <span className="block truncate text-[length:calc(15px*var(--ts))] font-medium text-ink">{b.patientName}</span>
                           <span className="block truncate text-[13px] text-ink-3">
                             {b.patientId} · {b.phone}
                           </span>
@@ -446,7 +446,7 @@ export function Billing() {
                             {when(b, today)} · {b.mode}
                           </span>
                         </span>
-                        <span className={`text-right text-[15px] text-ink ${b.status === "void" ? "text-ink-3 line-through" : ""}`}>{inr(b.amountInr)}</span>
+                        <span className={`text-right text-[length:calc(15px*var(--ts))] text-ink ${b.status === "void" ? "text-ink-3 line-through" : ""}`}>{inr(b.amountInr)}</span>
                         <span className="col-start-2 row-start-2 text-right sm:col-start-auto sm:row-start-auto">
                           <Tag tone={tone}>{label}</Tag>
                         </span>
@@ -471,7 +471,7 @@ export function Billing() {
       ) : (
         summary && (
           <Panel as="section" className="p-4 sm:p-5">
-            <h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[16px] font-medium text-ink">
+            <h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
               Today&apos;s collection
               <span className="text-[13.5px] font-normal text-ink-3">
                 {new Date(`${today}T12:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}
@@ -480,7 +480,7 @@ export function Billing() {
             <div className="mb-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {MODES.map((m) => (
                 <div key={m} className="rounded-2xl border border-line p-3">
-                  <span className="block text-[22px] font-light text-ink">{inr(summary.today.byMode[m].totalInr)}</span>
+                  <span className="block text-[length:calc(22px*var(--hs))] font-light text-ink">{inr(summary.today.byMode[m].totalInr)}</span>
                   <span className="text-[13.5px] text-ink-3">
                     {m} · {summary.today.byMode[m].count}
                   </span>
@@ -492,7 +492,7 @@ export function Billing() {
             ) : (
               <ul>
                 {summary.today.bills.map((b) => (
-                  <li key={b.id} className="flex items-center justify-between gap-3 border-t border-line py-3 text-[15px]">
+                  <li key={b.id} className="flex items-center justify-between gap-3 border-t border-line py-3 text-[length:calc(15px*var(--ts))]">
                     <span className="min-w-0">
                       <span className="block truncate text-ink">{b.patientName}</span>
                       <span className="block text-[13px] text-ink-3">
@@ -502,7 +502,7 @@ export function Billing() {
                     <span className="text-ink">{inr(b.amountInr)}</span>
                   </li>
                 ))}
-                <li className="flex justify-between border-t border-line py-3 text-[15px] font-semibold text-ink">
+                <li className="flex justify-between border-t border-line py-3 text-[length:calc(15px*var(--ts))] font-semibold text-ink">
                   Total · {summary.today.count} bills <span>{inr(summary.today.totalInr)}</span>
                 </li>
               </ul>

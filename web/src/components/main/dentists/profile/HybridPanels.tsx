@@ -29,7 +29,7 @@ export function HybridPanel({ v }: { v: DentistView }) {
   );
 }
 
-const h2 = "text-[18px] font-semibold text-ink";
+const h2 = "text-[length:calc(18px*var(--hs))] font-semibold text-ink";
 
 /** a labelled row: icon, what it is, then the value */
 /** `even`: the same padding on every row (rows side by side in a grid, where first/last mean nothing) */
@@ -38,7 +38,7 @@ function Row({ icon: Icon, label, children, even = false }: { icon: typeof Info;
     <div className={`grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 gap-y-0.5 ${even ? "py-2.5" : "py-3 first:pt-0 last:pb-0"}`}>
       <Icon aria-hidden className="row-span-2 mt-0.5 size-5 text-ink-3" strokeWidth={1.75} />
       <dt className="text-[13.5px] text-ink-3">{label}</dt>
-      <dd className="text-[15px] text-ink">{children}</dd>
+      <dd className="text-[length:calc(15px*var(--ts))] text-ink">{children}</dd>
     </div>
   );
 }
@@ -61,7 +61,7 @@ function Chips({ items }: { items: string[] }) {
 function LiSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className={`grid gap-4 ${hy.card}`}>
-      <h2 id={id} className="text-[20px] font-semibold text-ink">
+      <h2 id={id} className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">
         {title}
       </h2>
       {children}
@@ -75,7 +75,7 @@ function Entry({ tile, title, lines, extra }: { tile: ReactNode; title: ReactNod
     <li className="flex gap-3.5 border-t border-line pt-4 first:border-t-0 first:pt-0">
       <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-ink/[0.07] text-ink-2">{tile}</span>
       <div className="min-w-0 flex-1">
-        <p className="text-[15.5px] font-semibold text-ink">{title}</p>
+        <p className="text-[length:calc(15.5px*var(--ts))] font-semibold text-ink">{title}</p>
         {lines.map((l, i) => (
           <p key={i} className={i === 0 ? "text-[14.5px] text-ink-2" : "text-[14px] text-ink-3"}>
             {l}
@@ -97,7 +97,7 @@ function About({ v }: { v: DentistView }) {
       <div className="grid gap-4">
         <LiSection id="li-about" title="About">
           <div>
-            <p className={`max-w-[70ch] text-[15.5px] leading-relaxed text-ink-2 ${more ? "" : "line-clamp-3"}`}>{p.bio}</p>
+            <p className={`max-w-[70ch] text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink-2 ${more ? "" : "line-clamp-3"}`}>{p.bio}</p>
             {!more && p.bio.length > 180 && (
               <button type="button" onClick={() => setMore(true)} className={`mt-1 min-h-9 rounded text-[14.5px] font-semibold text-ink-2 hover:text-ink ${hy.focus}`}>
                 …see more
@@ -153,7 +153,7 @@ function About({ v }: { v: DentistView }) {
             <ul className="grid gap-0">
               {p.serviceFees.map((f) => (
                 <li key={f.service} className="flex items-center justify-between gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0">
-                  <span className="text-[15.5px] font-semibold text-ink">{f.service}</span>
+                  <span className="text-[length:calc(15.5px*var(--ts))] font-semibold text-ink">{f.service}</span>
                   <button type="button" onClick={() => v.pickTab("book")} className={`inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-[13.5px] font-semibold text-ink-2 hover:border-[var(--accent)] hover:text-ink ${hy.focus}`}>
                     Book
                   </button>
@@ -167,7 +167,7 @@ function About({ v }: { v: DentistView }) {
           <ul className="grid gap-0">
             {p.languages.map((l) => (
               <li key={l} className="border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0">
-                <p className="text-[15.5px] font-semibold text-ink">{l}</p>
+                <p className="text-[length:calc(15.5px*var(--ts))] font-semibold text-ink">{l}</p>
                 <p className="text-[14px] text-ink-3">Consults in {l}</p>
               </li>
             ))}
@@ -184,7 +184,7 @@ function About({ v }: { v: DentistView }) {
               <MascotLoop still="/models/stills/assistant-explaining.webp" video="/models/videos/assistant-explaining.webm?v=1" sizes="66px" />
             </span>
             <div className="min-w-0">
-              <h2 id="li-glance" className="text-[16px] font-semibold text-ink">
+              <h2 id="li-glance" className="text-[length:calc(16px*var(--ts))] font-semibold text-ink">
                 At a glance
               </h2>
               <p className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent)]">
@@ -256,11 +256,11 @@ function Reviews({ dentistId }: { dentistId: string }) {
           Patient ratings
         </h2>
         {data.count === 0 ? (
-          <p className="text-[15px] text-ink-2">No ratings yet. Only patients who visited through FMD can rate.</p>
+          <p className="text-[length:calc(15px*var(--ts))] text-ink-2">No ratings yet. Only patients who visited through FMD can rate.</p>
         ) : (
           <>
             <div className="flex items-center gap-4">
-              <span className="text-[44px] font-semibold leading-none tabular-nums text-ink">{data.averages.overall?.toFixed(1)}</span>
+              <span className="text-[length:calc(44px*var(--hs))] font-semibold leading-none tabular-nums text-ink">{data.averages.overall?.toFixed(1)}</span>
               <span className="grid gap-1">
                 <Stars n={data.averages.overall ?? 0} size="size-5" />
                 <span className="text-[14px] text-ink-3">
@@ -323,11 +323,11 @@ function Book({ v }: { v: DentistView }) {
             )}
           </div>
           {!live ? (
-            <p className="max-w-[60ch] text-[15px] leading-relaxed text-ink-2">
+            <p className="max-w-[60ch] text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">
               This clinic hasn&apos;t connected its calendar. Ask for a day and a part of the day; the clinic confirms an exact time, usually within a day.
             </p>
           ) : !days.length ? (
-            <p className="text-[15px] text-ink-2">No open times this week. Check back soon, or ask FMD Edge to help.</p>
+            <p className="text-[length:calc(15px*var(--ts))] text-ink-2">No open times this week. Check back soon, or ask FMD Edge to help.</p>
           ) : (
             <>
               {/* the date strip: each day with how many times are open, like fares under dates */}
@@ -362,7 +362,7 @@ function Book({ v }: { v: DentistView }) {
                         type="button"
                         aria-pressed={on}
                         onClick={() => setSlot(on ? null : t)}
-                        className={`flex min-h-11 w-full items-center justify-center rounded-xl border text-[15px] font-medium tabular-nums transition-colors ${hy.focus} ${
+                        className={`flex min-h-11 w-full items-center justify-center rounded-xl border text-[length:calc(15px*var(--ts))] font-medium tabular-nums transition-colors ${hy.focus} ${
                           on ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white" : "border-line text-ink hover:border-[var(--accent)] hover:bg-[rgb(var(--accent-rgb)/0.15)]"
                         }`}
                       >
@@ -388,7 +388,7 @@ function Book({ v }: { v: DentistView }) {
                 <li key={o.service} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3 rounded-xl border p-4 transition-colors ${on ? "border-[var(--accent)] bg-[rgb(var(--accent-rgb)/0.15)]" : "border-line"}`}>
                   {/* left: what it is */}
                   <div className="row-span-2 min-w-0 self-center">
-                    <p className="text-[15.5px] font-semibold text-ink">{o.service}</p>
+                    <p className="text-[length:calc(15.5px*var(--ts))] font-semibold text-ink">{o.service}</p>
                     <p className="mt-0.5 text-[13.5px] leading-snug text-ink-3">{o.note}</p>
                   </div>
                   {/* top right: the choice */}
@@ -411,7 +411,7 @@ function Book({ v }: { v: DentistView }) {
                   </button>
                   {/* bottom right: the price */}
                   <p className="self-end text-right">
-                    {o.range && <span className="block whitespace-nowrap text-[16px] font-bold tabular-nums text-ink">{o.range}</span>}
+                    {o.range && <span className="block whitespace-nowrap text-[length:calc(16px*var(--ts))] font-bold tabular-nums text-ink">{o.range}</span>}
                     <span className="block text-[12.5px] text-ink-3">{o.range ? "per visit" : "Told at your visit"}</span>
                   </p>
                 </li>
@@ -443,8 +443,8 @@ function Book({ v }: { v: DentistView }) {
           )}
         </dl>
         <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-[var(--border)] pt-3">
-          <span className="text-[15px] font-semibold text-ink">Pay today</span>
-          <span className="text-[22px] font-bold tabular-nums text-ink">₹0</span>
+          <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">Pay today</span>
+          <span className="text-[length:calc(22px*var(--hs))] font-bold tabular-nums text-ink">₹0</span>
         </div>
         <p className="-mt-2 text-[13px] text-ink-3">You pay at the clinic, after the dentist confirms the cost.</p>
         <Link href={href} className={`${hy.primary} w-full`}>

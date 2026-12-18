@@ -29,7 +29,7 @@ export function JourneysPage() {
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+        <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
           Treatment journeys <Tag tone="muted">Demo</Tag>
         </h1>
         <p className="mt-1 max-w-[680px] text-[14.5px] text-ink-3">Each treatment from first visit to follow-up, as your clinic shares it with you. The clinic&apos;s record is the official one.</p>
@@ -42,7 +42,7 @@ export function JourneysPage() {
             <li key={j.id}>
               <Link href={`/journey/${j.id}`} className="app-panel grid h-full gap-2 p-5 transition-colors hover:border-line-strong">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="text-[16px] font-medium text-ink">{j.title}</p>
+                  <p className="text-[length:calc(16px*var(--ts))] font-medium text-ink">{j.title}</p>
                   <Tag tone={j.status === "completed" ? "muted" : "accent"}>{j.status === "completed" ? "Treatment done" : "In progress"}</Tag>
                 </div>
                 <p className="text-[13.5px] text-ink-3">
@@ -78,7 +78,7 @@ export function JourneyPage() {
   if (j === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that treatment</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that treatment</h1>
         <ButtonLink href="/journey" variant="secondary">
           Treatment journeys
         </ButtonLink>
@@ -102,7 +102,7 @@ export function JourneyPage() {
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Treatment journeys
       </Link>
       <div>
-        <h1 className="text-[22px] font-medium text-ink">{j.title}</h1>
+        <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">{j.title}</h1>
         <p className="mt-1 text-[14px] text-ink-3">
           {j.dentist.name} · {j.clinic.name}, {j.clinic.area}
         </p>
@@ -121,7 +121,7 @@ export function JourneyPage() {
                   <Icon className="size-4 text-ink-2" strokeWidth={1.75} />
                 </span>
                 <div className="grid gap-1.5 pt-1">
-                  <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-ink">
+                  <p className="flex flex-wrap items-center gap-2 text-[length:calc(15px*var(--ts))] font-medium text-ink">
                     {s.title} <Tag tone={TONE[s.status]}>{STAGE_STATUS[s.status]}</Tag>
                     {s.date && <span className="text-[13px] font-normal text-ink-3">{dateLabel(s.date)}</span>}
                   </p>

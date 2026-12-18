@@ -57,7 +57,7 @@ function RowBody({ icon: Icon, label, sub, tag, tone = "" }: { icon: LucideIcon;
         <Icon className="size-5" strokeWidth={1.75} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block text-[15px] font-medium ${tone || "text-ink"}`}>{label}</span>
+        <span className={`block text-[length:calc(15px*var(--ts))] font-medium ${tone || "text-ink"}`}>{label}</span>
         {sub && <span className="block truncate text-[13px] text-ink-3">{sub}</span>}
       </span>
       {tag}
@@ -120,7 +120,7 @@ export function AccountSettings() {
         <Link href="/account" aria-label="Back to your profile" title="Your profile" className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-[var(--surface-glass)]">
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Link>
-        <h1 className="text-[22px] font-semibold text-ink">Settings</h1>
+        <h1 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink">Settings</h1>
       </div>
 
       {/* who's signed in */}
@@ -129,7 +129,7 @@ export function AccountSettings() {
           <Avatar me={me} size={56} />
         </Ring>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-semibold text-ink">{me.full_name}</span>
+          <span className="block truncate text-[length:calc(17px*var(--ts))] font-semibold text-ink">{me.full_name}</span>
           <span className="block text-[14px] text-ink-3">{fmtPhone(me.phone)}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
@@ -256,7 +256,7 @@ function Card({ title, tag, text, children, flat = false }: { title: string; tag
   return (
     <Panel as="section" className="flex flex-col gap-3 p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[17px] font-medium text-ink">{title}</h2>
+        <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">{title}</h2>
         {tag}
       </div>
       <div className="text-[14.5px] text-ink-2">{text}</div>
@@ -599,7 +599,7 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
         ) : (
           <>
             <fieldset className="grid gap-3 border-t border-line pt-4">
-              <legend className="mb-1 text-[15px] font-semibold text-ink">
+              <legend className="mb-1 text-[length:calc(15px*var(--ts))] font-semibold text-ink">
                 Address <span className="text-[13px] font-normal text-ink-3">optional · for clinics and records</span>
               </legend>
               <div className="flex flex-wrap items-end gap-3">

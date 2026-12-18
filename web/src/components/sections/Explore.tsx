@@ -46,7 +46,7 @@ export default function Explore() {
                 </div>
                 <span aria-hidden className="pointer-events-none absolute bottom-[22px] left-0 hidden h-px w-[300px] bg-[linear-gradient(90deg,transparent,var(--fmd-border-strong),transparent)] lg:block" />
                 <Meta item={lead} />
-                <h3 className="relative mt-auto max-w-lg pt-8 text-[26px] font-normal leading-[1.15] tracking-[-0.024em] text-ink [text-wrap:balance] sm:text-[32px]">{lead.title}</h3>
+                <h3 className="relative mt-auto max-w-lg pt-8 text-[length:calc(26px*var(--hs))] font-normal leading-[1.15] tracking-[-0.024em] text-ink [text-wrap:balance] sm:text-[length:calc(32px*var(--hs))]">{lead.title}</h3>
                 <p className="relative mt-4 line-clamp-4 max-w-lg text-[14.5px] leading-relaxed text-ink-3">{lead.body}</p>
                 <Byline item={lead} />
               </article>

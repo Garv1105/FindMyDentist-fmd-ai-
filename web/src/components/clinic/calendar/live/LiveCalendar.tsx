@@ -228,11 +228,11 @@ function Agenda({ now, tz, appts, free, nameOf, chairOf, onOpen, onBook }: { now
                     } ${a.status === "completed" || a.status === "no_show" || a.status === "cancelled" ? "opacity-60" : ""}`}
                   >
                     <span>
-                      <span className="block text-[16px] font-semibold text-ink">{clock(a.starts_at, tz)}</span>
+                      <span className="block text-[length:calc(16px*var(--ts))] font-semibold text-ink">{clock(a.starts_at, tz)}</span>
                       <span className="block text-[12.5px] text-ink-3">{minutesOf(a)} min</span>
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-[15.5px] font-medium text-ink">{a.patient.full_name}</span>
+                      <span className="block truncate text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{a.patient.full_name}</span>
                       <span className="line-clamp-2 block text-[13.5px] text-ink-3 sm:line-clamp-1">
                         {a.treatment} · {nameOf(a.dentist_id)}
                         {chairOf(a.chair_id) ? ` · ${chairOf(a.chair_id)}` : ""}
@@ -278,7 +278,7 @@ function Agenda({ now, tz, appts, free, nameOf, chairOf, onOpen, onBook }: { now
 function Requests({ tz, items, nameOf, onOpen }: { tz: string; items: Appt[]; nameOf: (id: string) => string; onOpen: (a: Appt) => void }) {
   return (
     <Panel as="section" className="p-4 sm:p-5">
-      <h3 className="mb-1 flex justify-between text-[15.5px] font-medium text-ink">
+      <h3 className="mb-1 flex justify-between text-[length:calc(15.5px*var(--ts))] font-medium text-ink">
         Requests from FMD <span className="text-[13.5px] font-normal text-ink-3">{items.length ? `${items.length} to confirm` : ""}</span>
       </h3>
       {items.length === 0 ? (

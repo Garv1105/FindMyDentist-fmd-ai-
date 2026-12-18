@@ -11,7 +11,7 @@ import { useScholar } from "./Shell";
 import { track } from "@/lib/analytics";
 import { AiNote, download, fileName, ItemRows, PageHead, ReadOnly, reportFailure, reportUse, SectionLabel } from "./ui";
 
-const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[15px] text-ink";
+const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(15px*var(--ts))] text-ink";
 const INTEGRITY = "Your institution may require you to disclose AI help. Scholar drafts; the research and its results are yours.";
 
 /** /scholar/research: research projects, and a new one. */
@@ -77,7 +77,7 @@ export function ResearchPage() {
     if (userId) getItem<ResearchData>(userId, id).then(setItem);
   }, [userId, id]);
   if (!s) return null;
-  if (item === undefined) return <p className="text-[15px] text-ink-3">Loading…</p>;
+  if (item === undefined) return <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading…</p>;
   if (item === null) return <Notice kind="error">That research project no longer exists.</Notice>;
 
   const d = item.data;
@@ -137,7 +137,7 @@ export function ResearchPage() {
         </nav>
 
         <div className="grid content-start gap-6">
-          <h2 className="sch-serif text-[22px] font-semibold text-ink">{label}</h2>
+          <h2 className="sch-serif text-[length:calc(22px*var(--hs))] font-semibold text-ink">{label}</h2>
           {step === "question" && (
             <fieldset className="grid max-w-[640px] gap-3 sm:grid-cols-2">
               <legend className="mb-1 text-[14px] text-ink-2">PICO: fill in what you know, and the draft uses it</legend>
@@ -164,7 +164,7 @@ export function ResearchPage() {
                 defaultValue={draft}
                 rows={Math.min(22, draft.split("\n").length + 3)}
                 onBlur={(e) => e.target.value !== draft && saveResearch(s.me.id, item.id, (x) => ({ ...x, drafts: { ...x.drafts, [step]: e.target.value } })).then(setItem)}
-                className="sch-serif w-full max-w-[70ch] rounded-2xl border border-line bg-[var(--surface)] p-5 text-[16px] leading-relaxed text-ink-2 outline-none focus:border-line-strong"
+                className="sch-serif w-full max-w-[70ch] rounded-2xl border border-line bg-[var(--surface)] p-5 text-[length:calc(16px*var(--ts))] leading-relaxed text-ink-2 outline-none focus:border-line-strong"
               />
             </label>
           ) : (

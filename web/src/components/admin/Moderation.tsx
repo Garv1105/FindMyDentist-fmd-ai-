@@ -23,7 +23,7 @@ export function Moderation() {
     <div className="grid gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">Content</h1>
+          <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Content</h1>
           <p className="text-[14.5px] text-ink-3">Posts held for review, and reports on what&apos;s already up. Flags are the checker&apos;s reasons to look closer.</p>
         </div>
         <span className="flex gap-2">
@@ -58,7 +58,7 @@ function PostCard({ p, children }: { p: Post; children?: React.ReactNode }) {
     <Panel as="section" className="grid gap-3 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="min-w-0">
-          <span className="block text-[15px] font-medium text-ink">
+          <span className="block text-[length:calc(15px*var(--ts))] font-medium text-ink">
             {p.author.name} <span className="font-normal text-ink-3">@{p.author.handle}</span>
           </span>
           <span className="block text-[13px] text-ink-3">
@@ -136,7 +136,7 @@ function ReviewQueue({ onChange }: { onChange: () => void }) {
   if (list.length === 0)
     return (
       <Panel className="grid place-items-center p-10 text-center">
-        <p className="text-[16px] font-medium text-ink">Nothing to review</p>
+        <p className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Nothing to review</p>
         <p className="text-[14px] text-ink-3">Posts the checker holds back show up here before anyone sees them.</p>
       </Panel>
     );
@@ -202,14 +202,14 @@ function Reports({ onChange }: { onChange: () => void }) {
         <Panel className="h-[240px] motion-safe:animate-pulse" aria-busy />
       ) : list.items.length === 0 ? (
         <Panel className="grid place-items-center p-10 text-center">
-          <p className="text-[16px] font-medium text-ink">{status === "open" ? "No open reports" : "Nothing resolved yet"}</p>
+          <p className="text-[length:calc(16px*var(--ts))] font-medium text-ink">{status === "open" ? "No open reports" : "Nothing resolved yet"}</p>
         </Panel>
       ) : (
         <Panel as="section" className="divide-y divide-[var(--border)] p-0">
           {list.items.map((r) => (
             <div key={r.id} className="grid gap-2 px-4 py-3.5 sm:px-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[15px] font-medium text-ink">{r.reason_label}</span>
+                <span className="text-[length:calc(15px*var(--ts))] font-medium text-ink">{r.reason_label}</span>
                 <Tag tone={r.source === "legal_order" ? "bad" : "muted"}>{SOURCE[r.source]}</Tag>
                 {r.overdue && (
                   <Tag tone="bad">

@@ -60,7 +60,7 @@ export function EdgePage() {
     <div className="mx-auto grid w-full max-w-[900px] gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+          <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
             FMD Edge <Tag tone="muted">Demo</Tag>
           </h1>
           <p className="mt-1 max-w-[640px] text-[14.5px] text-ink-3">A person from FMD helps you find the right dentist and arranges it with you. FMD coordinates; your dentist treats.</p>
@@ -76,7 +76,7 @@ export function EdgePage() {
         {STEPS.map(([t, d], i) => (
           <li key={t} className="app-panel grid content-start gap-1 p-4">
             <span className="text-[12.5px] text-ink-3">Step {i + 1}</span>
-            <span className="text-[15px] font-medium text-ink">{t}</span>
+            <span className="text-[length:calc(15px*var(--ts))] font-medium text-ink">{t}</span>
             <span className="text-[13.5px] text-ink-2">{d}</span>
           </li>
         ))}
@@ -97,7 +97,7 @@ export function EdgePage() {
       {done ? (
         <Panel className="grid justify-items-start gap-3 p-6">
           <CircleCheck className="size-8 text-[var(--tone-ok)]" strokeWidth={1.5} />
-          <h2 className="text-[20px] font-medium text-ink">We&apos;ve received your request</h2>
+          <h2 className="text-[length:calc(20px*var(--hs))] font-medium text-ink">We&apos;ve received your request</h2>
           <p className="text-[14.5px] text-ink-2">
             Reference <span className="font-medium text-ink">{done.ref}</span>. This isn&apos;t a confirmed appointment yet: a coordinator will contact you by{" "}
             {BY[done.contact.method]} first.
@@ -106,7 +106,7 @@ export function EdgePage() {
         </Panel>
       ) : me === null ? (
         <Panel className="grid justify-items-start gap-3 p-6">
-          <h2 className="text-[17px] font-medium text-ink">Ask FMD Edge</h2>
+          <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">Ask FMD Edge</h2>
           <p className="text-[14.5px] text-ink-2">Log in so you can follow your request and answer your coordinator.</p>
           <ButtonLink href="/login?next=%2Fconcierge">Log in to ask</ButtonLink>
         </Panel>
@@ -137,7 +137,7 @@ function RequestForm({ userId, phone, email, onDone }: { userId: string; phone: 
   };
   return (
     <Panel as="section" className="grid gap-4 p-5 sm:p-6">
-      <h2 className="text-[17px] font-medium text-ink">Ask FMD Edge</h2>
+      <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">Ask FMD Edge</h2>
       <form onSubmit={submit} className="grid gap-4">
         {err && <Notice kind="error">{err}</Notice>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -220,10 +220,10 @@ export function EnquiriesPage() {
       <Link href="/concierge" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> FMD Edge
       </Link>
-      <h1 className="text-[24px] font-medium text-ink">Your FMD Edge requests</h1>
+      <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Your FMD Edge requests</h1>
       {list.length === 0 ? (
         <Panel className="grid justify-items-start gap-3 p-6">
-          <p className="text-[15px] text-ink-2">No requests yet.</p>
+          <p className="text-[length:calc(15px*var(--ts))] text-ink-2">No requests yet.</p>
           <ButtonLink href="/concierge">Ask FMD Edge</ButtonLink>
         </Panel>
       ) : (
@@ -232,7 +232,7 @@ export function EnquiriesPage() {
             <li key={e.ref}>
               <Link href={`/concierge/enquiries/${e.ref}`} className="app-panel flex flex-wrap items-center gap-3 p-5 hover:border-line-strong">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-medium text-ink">{e.need}</span>
+                  <span className="block text-[length:calc(15px*var(--ts))] font-medium text-ink">{e.need}</span>
                   <span className="block text-[13.5px] text-ink-3">
                     {e.ref} · {e.area} · sent {when(Date.parse(e.created_at))}
                   </span>
@@ -269,7 +269,7 @@ export function EnquiryPage() {
   if (e === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that request</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that request</h1>
         <ButtonLink href="/concierge/enquiries" variant="secondary">
           Your requests
         </ButtonLink>
@@ -292,7 +292,7 @@ export function EnquiryPage() {
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-medium text-ink">{e.need}</h1>
+          <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">{e.need}</h1>
           <p className="text-[13.5px] text-ink-3">
             {e.ref} · {e.area} · {e.timing}
           </p>
@@ -303,12 +303,12 @@ export function EnquiryPage() {
 
       {e.proposals.length > 0 && (
         <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-          <h2 className="text-[16px] font-medium text-ink">Options for you to approve</h2>
+          <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Options for you to approve</h2>
           <p className="text-[13.5px] text-ink-3">Nothing is booked or paid until you accept every part.</p>
           <ul className="grid gap-2.5">
             {e.proposals.map((p) => (
               <li key={p.id} className="grid gap-1.5 rounded-2xl border border-line p-4">
-                <p className="flex flex-wrap items-center justify-between gap-2 text-[15px] font-medium text-ink">
+                <p className="flex flex-wrap items-center justify-between gap-2 text-[length:calc(15px*var(--ts))] font-medium text-ink">
                   {p.title}
                   {p.status !== "pending" && <Tag tone={p.status === "accepted" ? "ok" : "muted"}>{p.status === "accepted" ? "You accepted" : "You declined"}</Tag>}
                 </p>
@@ -330,7 +330,7 @@ export function EnquiryPage() {
       )}
 
       <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">Messages</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Messages</h2>
         {e.messages.length === 0 && <p className="text-[14px] text-ink-3">Your coordinator will write here once they&apos;ve reached you.</p>}
         <ol className="grid gap-3">
           {e.messages.map((m, i) => (
@@ -351,7 +351,7 @@ export function EnquiryPage() {
       </Panel>
 
       <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">What&apos;s happened</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">What&apos;s happened</h2>
         <ol className="grid gap-3 border-l border-line pl-4">
           {[...e.events].reverse().map((v, i) => (
             <li key={i} className="relative">

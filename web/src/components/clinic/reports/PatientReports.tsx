@@ -11,7 +11,7 @@ export type BaseData = Awaited<ReturnType<typeof patientBase>>;
 export type SourceData = Awaited<ReturnType<typeof newBySource>>;
 type Open = (id: string, label: string, extra?: Partial<Filters>, keep?: (a: Appointment) => boolean) => void;
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const short = (d: string) => new Date(`${d}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const share = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
@@ -51,7 +51,7 @@ export function PatientBase({ data, onOpen, onSay }: { data: BaseData; onOpen: O
           <div className="mt-4 border-t border-line pt-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="min-w-0">
-                <span className="block text-[15px] font-medium text-ink">
+                <span className="block text-[length:calc(15px*var(--ts))] font-medium text-ink">
                   {data.lapsed.length} patient{data.lapsed.length === 1 ? "" : "s"} lapsed in this period
                 </span>
                 <span className="block text-[13px] text-ink-3">last visit 18 months ago, nothing booked</span>

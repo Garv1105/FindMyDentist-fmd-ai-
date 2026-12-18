@@ -195,7 +195,7 @@ export default function Journey() {
             <div aria-hidden className="absolute -translate-x-1/2" style={{ left: pct(C.x, W), top: pct(262, H), width: pct(230, W), aspectRatio: "1" }}>
               <MascotArt src={STEPS[active].img} sizes="(min-width:1000px) 230px, 23vw" />
             </div>
-            <p className="absolute inset-x-0 bottom-[2%] text-center text-[13px] font-semibold tracking-[-0.01em] text-ink sm:text-[18px] md:text-[24px]">
+            <p className="absolute inset-x-0 bottom-[2%] text-center text-[13px] font-semibold tracking-[-0.01em] text-ink sm:text-[length:calc(18px*var(--hs))] md:text-[length:calc(24px*var(--hs))]">
               6 safeguards, one standard
             </p>
 
@@ -298,7 +298,7 @@ export default function Journey() {
                   <p className="mb-2 text-[12px] uppercase tracking-widest text-slate-400">
                     Step {active + 1} • {step.eyebrow}
                   </p>
-                  <h3 id="ts-panel-title" className="mb-2 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-white sm:text-[28px]">
+                  <h3 id="ts-panel-title" className="mb-2 text-[length:calc(24px*var(--hs))] font-semibold leading-tight tracking-[-0.02em] text-white sm:text-[length:calc(28px*var(--hs))]">
                     {step.heading}
                   </h3>
                   <p className="max-w-lg text-[14px] leading-relaxed text-slate-400">{step.body}</p>

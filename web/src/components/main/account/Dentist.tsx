@@ -75,7 +75,7 @@ export function DentistProfilePage() {
         <Link href="/account/settings" aria-label="Back to settings" title="Settings" className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-[var(--surface-glass)]">
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Link>
-        <h1 className="text-[22px] font-semibold text-ink">Edit profile</h1>
+        <h1 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink">Edit profile</h1>
       </div>
       <p className="-mt-2 text-[14px] text-ink-3">Patients see your public profile when they search FMD. FMD checks your registration before your profile shows as verified.</p>
       {!profile || doc === undefined ? (
@@ -95,7 +95,7 @@ export function Section({ title, tag, text, children }: { title: string; tag?: R
   return (
     <Panel as="section" className="grid gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[17px] font-medium text-ink">{title}</h2>
+        <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">{title}</h2>
         {tag}
       </div>
       {text && <div className="-mt-1 text-[14.5px] text-ink-2">{text}</div>}
@@ -111,7 +111,7 @@ function Row({ label, note, children }: { label: string; note?: ReactNode; child
   return (
     <div className="grid gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[15px] font-semibold text-ink">{label}</span>
+        <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">{label}</span>
         {note && <span className="text-[12px] text-ink-3">{note}</span>}
       </div>
       {children}
@@ -130,7 +130,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
           <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-sky-500 text-white"}`}>
             {done ? <Check className="size-4" strokeWidth={3} /> : n}
           </span>
-          <span className="text-[16px] font-semibold text-ink">{title}</span>
+          <span className="text-[length:calc(16px*var(--ts))] font-semibold text-ink">{title}</span>
         </span>
       </legend>
       {children}
@@ -204,7 +204,7 @@ function VerificationForm({ me, doc, onDoc, api }: { me: Me; doc: VerificationDo
           <BadgeCheck className="size-6" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[18px] font-semibold text-ink">Get verified</h2>
+          <h2 className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">Get verified</h2>
           <p className="text-[13.5px] text-ink-3">Fill in this form and send it. FMD checks it with your dental council; your profile then shows as verified.</p>
         </div>
         <VerifyStatus status={status} className="text-[14.5px]" />
@@ -264,7 +264,7 @@ function VerificationForm({ me, doc, onDoc, api }: { me: Me; doc: VerificationDo
         <span className="w-fit">{demoTag}</span>
       </Step>
 
-      <button type="button" onClick={submitForm} disabled={busy} className={`h-12 rounded-xl text-[15px] font-semibold disabled:opacity-50 ${BLUE}`}>
+      <button type="button" onClick={submitForm} disabled={busy} className={`h-12 rounded-xl text-[length:calc(15px*var(--ts))] font-semibold disabled:opacity-50 ${BLUE}`}>
         {busy ? "Sending…" : status === "verified" ? "Save registration changes" : status === "pending" ? "Update my details" : "Submit for verification"}
       </button>
 
@@ -449,7 +449,7 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
           <Avatar name={me.full_name} photo={p.photo} size={64} />
         </Ring>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] font-semibold text-ink">{drName(me.full_name)}</p>
+          <p className="truncate text-[length:calc(16px*var(--ts))] font-semibold text-ink">{drName(me.full_name)}</p>
           <p className="truncate text-[13.5px] text-ink-3">{me.dentist_profile?.specialties[0] || "Dentist"}</p>
           {p.photo && (
             <button type="button" onClick={() => edit({ photo: null })} className="mt-0.5 text-[13px] font-medium text-[var(--tone-bad)] hover:underline">
@@ -466,13 +466,13 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
       {verification({ p, edit, persist, reload })}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[18px] font-semibold text-ink">Public profile</h2>
+        <h2 className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">Public profile</h2>
         {DEMO_MODE && demoTag}
       </div>
       <p className="-mt-4 text-[13.5px] text-ink-3">What patients see when they find you on FMD. Keep it factual; no guarantees or claims you can&apos;t back up.</p>
 
       <label className="grid gap-2">
-        <span className="text-[15px] font-semibold text-ink">About you</span>
+        <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">About you</span>
         <span className="relative block">
           <textarea
             className={`${fieldCls} h-32 resize-none pb-7 pt-2.5`}
@@ -611,7 +611,7 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
 
       <label className="grid gap-2">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="text-[15px] font-semibold text-ink">Memberships and awards</span>
+          <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">Memberships and awards</span>
           <span className="text-[12px] text-ink-3">Optional</span>
         </span>
         <textarea
@@ -689,7 +689,7 @@ function PatientView({ me, p }: { me: Me; p: PublicProfile }) {
       <div className="flex items-center gap-4">
         <Avatar name={me.full_name} photo={p.photo} size={72} />
         <div className="min-w-0">
-          <p className="text-[19px] font-medium text-ink">{drName(me.full_name)}</p>
+          <p className="text-[length:calc(19px*var(--hs))] font-medium text-ink">{drName(me.full_name)}</p>
           {sub && <p className="text-[14px] text-ink-3">{sub}</p>}
           <p className={`mt-1 flex items-center gap-1.5 text-[13.5px] ${verified ? "text-[var(--tone-ok)]" : "text-ink-3"}`}>
             {verified ? <BadgeCheck className="size-4 shrink-0" strokeWidth={1.75} /> : <CircleAlert className="size-4 shrink-0" strokeWidth={1.75} />}
@@ -710,7 +710,7 @@ function PatientView({ me, p }: { me: Me; p: PublicProfile }) {
       </dl>
       {p.education.length > 0 && (
         <section className="grid gap-2">
-          <h3 className="text-[15px] font-semibold text-ink">Education</h3>
+          <h3 className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">Education</h3>
           <ul className="grid gap-2.5">
             {p.education.map((e, i) => (
               <li key={i} className="flex gap-3">
@@ -733,7 +733,7 @@ function PatientView({ me, p }: { me: Me; p: PublicProfile }) {
       )}
       {p.experience.length > 0 && (
         <section className="grid gap-2">
-          <h3 className="text-[15px] font-semibold text-ink">Experience</h3>
+          <h3 className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">Experience</h3>
           <ul className="grid gap-2.5">
             {p.experience.map((x, i) => (
               <li key={i} className="flex gap-3">

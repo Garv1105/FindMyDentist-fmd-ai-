@@ -62,7 +62,7 @@ export default function ModelPreloader() {
       <div className="mascot-float relative size-[170px]">
         <Image src="/img/mascots/mascot-guide-1024.webp" alt="" fill priority sizes="170px" className="object-contain" />
       </div>
-      <p className="relative mt-6 text-[15px] font-semibold tracking-[-0.01em] text-white">
+      <p className="relative mt-6 text-[length:calc(15px*var(--ts))] font-semibold tracking-[-0.01em] text-white">
         FMD <span className="font-normal text-white/60">· FindMyDentist</span>
       </p>
       <div className="relative mt-5 h-[3px] w-[200px] overflow-hidden rounded-full bg-white/10">

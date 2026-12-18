@@ -39,8 +39,8 @@ export function LiveHome() {
     <div className="grid gap-4">
       <Panel as="section" className="grid gap-2 p-5 sm:p-6">
         <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-3">Your clinic</p>
-        <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">{data.clinic.name}</h1>
-        <p className="text-[15px] text-ink-2">
+        <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">{data.clinic.name}</h1>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-2">
           {data.clinic.city}
           {details.length > 0 && <span className="text-ink-3"> · {details.join(" · ")}</span>}
         </p>
@@ -51,14 +51,14 @@ export function LiveHome() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel as="section" className="grid content-start gap-3 p-5">
-          <h2 className="flex items-center justify-between gap-3 text-[16px] font-medium text-ink">
+          <h2 className="flex items-center justify-between gap-3 text-[length:calc(16px*var(--ts))] font-medium text-ink">
             Team
             <Link href={`${base}/team`} className="inline-flex items-center gap-1 text-[14px] font-medium text-[var(--accent)] hover:underline">
               {isOwner ? "Manage" : "See everyone"} <ArrowRight className="size-4" strokeWidth={1.9} aria-hidden />
             </Link>
           </h2>
-          <p className="text-[32px] font-semibold leading-none text-ink [font-variant-numeric:tabular-nums]">
-            {active.length} <span className="text-[15px] font-normal text-ink-3">{active.length === 1 ? "person" : "people"}</span>
+          <p className="text-[length:calc(32px*var(--hs))] font-semibold leading-none text-ink [font-variant-numeric:tabular-nums]">
+            {active.length} <span className="text-[length:calc(15px*var(--ts))] font-normal text-ink-3">{active.length === 1 ? "person" : "people"}</span>
           </p>
           <div className="flex flex-wrap gap-2">
             {byRole.map(([r, n]) => (
@@ -76,7 +76,7 @@ export function LiveHome() {
         </Panel>
 
         <Panel as="section" className="grid content-start gap-3 p-5">
-          <h2 className="text-[16px] font-medium text-ink">Coming to FMD Clinic</h2>
+          <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Coming to FMD Clinic</h2>
           <p className="text-[14px] text-ink-2">Your clinic&apos;s workspace and team are live. The schedule, patients and billing open here next; until then they show as Soon in the menu.</p>
           <ul className="grid gap-2 text-[14px] text-ink-3">
             {(

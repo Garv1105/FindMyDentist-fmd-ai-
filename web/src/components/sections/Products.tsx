@@ -55,7 +55,7 @@ export function Phone() {
     <div className="w-[248px] rounded-[38px] border border-[var(--fmd-border-strong)] bg-[#03060c] p-2 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9),0_0_0_6px_rgba(142,179,229,0.04)]">
       <div className="relative overflow-hidden rounded-[31px] bg-[linear-gradient(180deg,var(--fmd-deep),var(--fmd-midnight)_55%)] px-4 pb-6 pt-3">
         <div className="mx-auto h-[18px] w-20 rounded-full bg-black" />
-        <p className="mt-4 text-[15px] font-medium tracking-[-0.01em] text-ink">FMD</p>
+        <p className="mt-4 text-[length:calc(15px*var(--ts))] font-medium tracking-[-0.01em] text-ink">FMD</p>
         <div className="mt-3 flex items-center gap-2 rounded-full border border-[var(--fmd-border)] bg-white/[0.03] px-3 py-2 text-[10.5px] text-ink-4">
           <Search className="size-3 shrink-0" strokeWidth={1.6} />
           <span className="truncate">Search dentists, treatments or clinics…</span>
@@ -179,7 +179,7 @@ function Copy({ p: { icon: Icon, tag, name, body, points, cta } }: { p: Product 
         <Icon className="size-[18px]" strokeWidth={1.3} />
       </span>
       <p className="relative mt-6 type-label text-ink-4">{tag}</p>
-      <h3 className="relative mt-2 text-[24px] font-normal tracking-[-0.02em] text-ink">{name}</h3>
+      <h3 className="relative mt-2 text-[length:calc(24px*var(--hs))] font-normal tracking-[-0.02em] text-ink">{name}</h3>
       <p className="relative mt-2 max-w-md text-[14px] leading-relaxed text-ink-3">{body}</p>
       <ul className="relative mt-5 max-w-md space-y-2 border-t border-[var(--fmd-border)] pt-5">
         {points.map((pt) => (
@@ -307,7 +307,7 @@ function Nexus() {
           </Container>
         </div>
         {/* the word behind the stage */}
-        <p aria-hidden className="pointer-events-none absolute inset-x-0 top-[34%] select-none whitespace-nowrap bg-gradient-to-b from-white/[0.22] to-white/[0.07] bg-clip-text [--solid:rgb(255_255_255/0.12)] text-center text-[clamp(72px,11vw,190px)] font-bold leading-none tracking-[-0.015em] text-transparent">
+        <p aria-hidden className="pointer-events-none absolute inset-x-0 top-[34%] select-none whitespace-nowrap bg-gradient-to-b from-white/[0.22] to-white/[0.07] bg-clip-text [--solid:rgb(255_255_255/0.12)] text-center text-[length:calc(clamp(72px,11vw,190px)*var(--hs))] font-bold leading-none tracking-[-0.015em] text-transparent">
           ONE ECOSYSTEM
         </p>
 

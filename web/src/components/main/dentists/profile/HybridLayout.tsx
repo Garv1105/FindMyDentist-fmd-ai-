@@ -40,7 +40,7 @@ export function HybridLayout({ v }: { v: DentistView }) {
         trust={trust}
         cover={p.cover}
         photo={<Avatar p={p} className="size-[112px] !rounded-full !border-0 sm:size-[144px]" />}
-        title={<h1 className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[30px]">{p.name}</h1>}
+        title={<h1 className="text-[length:calc(28px*var(--hs))] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[length:calc(30px*var(--hs))]">{p.name}</h1>}
         badges={p.demo ? <Tag tone="muted">Demo</Tag> : undefined}
         role={<RolePill icon={Stethoscope} label="Dentist" detail={p.specialty} />}
         headline={c ? `${c.name}, ${c.city}` : p.verification.checks} // the specialty is beside the role pill above
@@ -107,7 +107,7 @@ export function HybridLayout({ v }: { v: DentistView }) {
           <div className="hidden gap-4 lg:sticky lg:top-[152px] lg:grid">
             {bookable && (
               <section aria-label="Next open times" className={`grid gap-3 ${hy.card}`}>
-                <h2 className="text-[17px] font-semibold text-ink">{avail.mode === "live" ? "Next open times" : "Appointments"}</h2>
+                <h2 className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">{avail.mode === "live" ? "Next open times" : "Appointments"}</h2>
                 {/* just the next day with times here; "See all times" has the rest */}
                 <Times p={p} avail={nextDay} />
               </section>
@@ -149,7 +149,7 @@ export function HybridLayout({ v }: { v: DentistView }) {
                       <span className="grid size-16 place-items-center rounded-full border-2 border-ink text-ink">
                         <Film aria-hidden className="size-7" strokeWidth={1.5} />
                       </span>
-                      <p className="text-[20px] font-semibold text-ink">No reels yet</p>
+                      <p className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">No reels yet</p>
                       <p className="text-[14.5px] text-ink-3">When {p.name} shares a short video, it shows here.</p>
                     </div>
                   ) : (

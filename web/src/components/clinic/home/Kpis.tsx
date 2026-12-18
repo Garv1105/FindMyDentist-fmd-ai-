@@ -17,7 +17,7 @@ function Kpi({ href, label, value, sub, children }: { href: string | null; label
         {label}
         {href && <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />}
       </span>
-      <span className="mt-1 block text-[28px] font-light tracking-[-0.03em] text-ink sm:text-[32px]">{value}</span>
+      <span className="mt-1 block text-[length:calc(28px*var(--hs))] font-light tracking-[-0.03em] text-ink sm:text-[length:calc(32px*var(--hs))]">{value}</span>
       <span className="mt-0.5 block text-[13.5px] text-ink-2">{sub}</span>
       {children}
     </>

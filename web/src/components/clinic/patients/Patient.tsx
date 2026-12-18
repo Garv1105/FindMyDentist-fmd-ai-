@@ -57,7 +57,7 @@ function Chart({ p }: { p: PatientDetail }) {
   const history = tooth ? (p.toothHistory[tooth] ?? []) : [];
   return (
     <Panel as="section" className="p-4 sm:p-5">
-      <h3 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[16px] font-medium text-ink">
+      <h3 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
         Chart <span className="text-[13px] font-normal text-ink-3">Tap a tooth for its history · FDI numbering</span>
       </h3>
       <p className="mb-1.5 text-[12.5px] uppercase tracking-[0.12em] text-ink-3">Upper</p>
@@ -74,7 +74,7 @@ function Chart({ p }: { p: PatientDetail }) {
       </div>
       {tooth && (
         <div className="mt-4 border-t border-line pt-3">
-          <p className="text-[15px] font-medium text-ink">Tooth {tooth} · history</p>
+          <p className="text-[length:calc(15px*var(--ts))] font-medium text-ink">Tooth {tooth} · history</p>
           {history.length === 0 ? (
             <p className="mt-1 text-[14px] text-ink-3">Nothing recorded for this tooth.</p>
           ) : (
@@ -148,7 +148,7 @@ function NoteSheet({ title, amend, onClose, onSave }: { title: string; amend?: N
 function Notes({ p, onAmend }: { p: PatientDetail; onAmend: (n: Note) => void }) {
   return (
     <Panel as="section" className="p-4 sm:p-5">
-      <h3 className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-[16px] font-medium text-ink">
+      <h3 className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
         Clinical notes <span className="text-[13px] font-normal text-ink-3">Signed notes can&apos;t be edited, only amended</span>
       </h3>
       {p.notes.length === 0 ? (
@@ -217,8 +217,8 @@ export function PatientPage() {
   if (p === null)
     return (
       <Panel className="mx-auto max-w-[460px] p-7 text-center">
-        <h2 className="text-[20px] font-medium text-ink">Patient not found</h2>
-        <p className="mt-2 text-[15px] text-ink-3">This link doesn&apos;t match a patient at {clinic.name}.</p>
+        <h2 className="text-[length:calc(20px*var(--hs))] font-medium text-ink">Patient not found</h2>
+        <p className="mt-2 text-[length:calc(15px*var(--ts))] text-ink-3">This link doesn&apos;t match a patient at {clinic.name}.</p>
         <ButtonLink href={`${base}/patients`} variant="secondary" className="mt-5">
           Back to patients
         </ButtonLink>
@@ -258,9 +258,9 @@ export function PatientPage() {
       <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         <Panel as="section" className="self-start p-5">
           <div className="mb-4 flex items-center gap-3.5">
-            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[17px] font-semibold text-ink ring-[1.5px] ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]">{p.initials}</span>
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[length:calc(17px*var(--ts))] font-semibold text-ink ring-[1.5px] ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]">{p.initials}</span>
             <span className="min-w-0">
-              <span className="block text-[19px] font-medium text-ink">{p.name}</span>
+              <span className="block text-[length:calc(19px*var(--hs))] font-medium text-ink">{p.name}</span>
               <span className="block text-[13.5px] text-ink-3">
                 {p.pid} · since {p.since}
               </span>
@@ -295,7 +295,7 @@ export function PatientPage() {
               ))}
             </div>
           )}
-          <p className="mb-2 mt-5 text-[15px] font-medium text-ink">Consent</p>
+          <p className="mb-2 mt-5 text-[length:calc(15px*var(--ts))] font-medium text-ink">Consent</p>
           <div className="flex flex-wrap gap-1.5">
             {p.consents.map((c) => (
               <Tag key={c.label} tone={c.ok ? "ok" : "muted"}>
@@ -335,7 +335,7 @@ export function PatientPage() {
                     <li key={i} className="relative pb-5 last:pb-0">
                       <span className="absolute -left-[27px] top-1 size-3 rounded-full bg-[var(--surface-elevated)] ring-2 ring-[var(--accent)]" aria-hidden />
                       <p className="text-[13px] text-ink-3">{e.date}</p>
-                      <p className="text-[15.5px] font-medium text-ink">{e.title}</p>
+                      <p className="text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{e.title}</p>
                       <p className="text-[14.5px] text-ink-2">{e.detail}</p>
                     </li>
                   ))}
@@ -357,7 +357,7 @@ export function PatientPage() {
                 <Empty title="No treatment plans" />
               ) : (
                 <>
-                  <h3 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[16px] font-medium text-ink">
+                  <h3 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
                     Treatment plan · {plan.status} {plan.date}
                     <span className="text-[13px] font-normal text-ink-3">Version {plan.version}</span>
                   </h3>
@@ -414,7 +414,7 @@ export function PatientPage() {
                   {p.files.map((f) => (
                     <li key={f.name} className="flex items-center gap-3 border-t border-line py-3 first:border-0">
                       <FileText className="size-5 shrink-0 text-ink-3" strokeWidth={1.5} />
-                      <span className="min-w-0 flex-1 text-[15px] text-ink">{f.name}</span>
+                      <span className="min-w-0 flex-1 text-[length:calc(15px*var(--ts))] text-ink">{f.name}</span>
                       <Tag tone="muted">{f.kind}</Tag>
                       <span className="w-16 text-right text-[13px] text-ink-3">{f.date}</span>
                     </li>
@@ -426,7 +426,7 @@ export function PatientPage() {
 
           {tab === "billing" && (
             <Panel as="section" className="p-5">
-              <p className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[16px] font-medium text-ink">
+              <p className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
                 Bills <span className="text-[13.5px] font-normal text-ink-3">Every bill is paid in full · {inr(paid)} in total</span>
               </p>
               {p.payments.length === 0 ? (
@@ -434,7 +434,7 @@ export function PatientPage() {
               ) : (
                 <ul>
                   {p.payments.map((x) => (
-                    <li key={x.ref} className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3 text-[15px] first:border-0">
+                    <li key={x.ref} className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3 text-[length:calc(15px*var(--ts))] first:border-0">
                       <span className="text-ink">
                         {inr(x.amountInr)} · {x.mode} <Tag tone="ok">Paid</Tag>
                       </span>

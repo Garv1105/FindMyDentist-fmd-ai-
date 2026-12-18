@@ -233,7 +233,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
           <img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="jewel-mascot absolute -right-[92px] bottom-0 h-[230px] w-auto max-w-none" />
         </div>
         <div className="relative">
-          <h1 className="text-[clamp(28px,4vw,48px)] font-medium leading-[1.06] tracking-[-0.035em] text-ink">Find a dentist</h1>
+          <h1 className="text-[length:calc(clamp(28px,4vw,48px)*var(--hs))] font-medium leading-[1.06] tracking-[-0.035em] text-ink">Find a dentist</h1>
           <p className="mt-1 text-[14.5px] text-ink-3">Search by problem, treatment, dentist or clinic. Suggestions are based on what you search for; they are not a diagnosis.</p>
         </div>
 
@@ -252,7 +252,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
             <label className="min-w-0 flex-1">
               <span className="sr-only">City or area</span>
               <input
-                className="h-12 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
+                className="h-12 w-full bg-transparent text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-3"
                 value={loc}
                 onChange={(e) => (setLoc(e.target.value), setLocOpen(true))}
                 onFocus={() => setLocOpen(true)}
@@ -293,10 +293,10 @@ export function DentistSearch({ first }: { first: Results | null }) {
             <span className="sr-only">Problem, treatment, dentist or clinic</span>
             <SearchIcon className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
             {DEMO_MODE ? (
-              <input className="h-12 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. bleeding gums, braces, Dr. Iyer" maxLength={80} />
+              <input className="h-12 w-full bg-transparent text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-3" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. bleeding gums, braces, Dr. Iyer" maxLength={80} />
             ) : (
               <SuggestInput
-                className="h-12 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
+                className="h-12 w-full bg-transparent text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-3"
                 value={q}
                 onChange={setQ}
                 placeholder="e.g. bleeding gums, braces, Dr. Iyer"
@@ -339,7 +339,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
               <span className={`grid size-12 place-items-center rounded-full transition-colors sm:size-14 ${on ? "bg-[rgb(var(--accent-rgb)/0.2)] text-[var(--accent)]" : "bg-[var(--surface-glass)] text-ink-3"}`}>
                 <Icon className="size-6" strokeWidth={1.5} />
               </span>
-              <span className={`text-[16px] sm:text-[18px] ${on ? "font-semibold text-[var(--accent)]" : "text-ink-3"}`}>{label}</span>
+              <span className={`text-[length:calc(16px*var(--ts))] sm:text-[length:calc(18px*var(--hs))] ${on ? "font-semibold text-[var(--accent)]" : "text-ink-3"}`}>{label}</span>
             </button>
           );
         })}
@@ -349,7 +349,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
         {/* treatments: a row of big circles on smaller screens, a sidebar on desktop, and on very wide screens a sidebar in the empty left margin */}
         <aside aria-label="Find by treatment" className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-110px)] lg:gap-3 lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:none] min-[115rem]:fixed min-[115rem]:left-5 min-[115rem]:w-[250px]">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[22px] font-semibold text-ink sm:text-[26px] lg:text-[18px]">Find by treatment</h2>
+            <h2 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink sm:text-[length:calc(26px*var(--hs))] lg:text-[length:calc(18px*var(--hs))]">Find by treatment</h2>
             <div className="hidden gap-2 sm:flex lg:hidden">
               {([-1, 1] as const).map((d) => (
                 <button key={d} type="button" aria-label={d < 0 ? "Scroll left" : "Scroll right"} onClick={() => circles.current?.scrollBy({ left: d * 480, behavior: "smooth" })} className="grid size-9 place-items-center rounded-full border border-line bg-[var(--surface-elevated)] text-ink hover:bg-[var(--surface-glass)]">
@@ -380,7 +380,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
                         <Icon className="size-8 text-ink transition-transform duration-500 group-hover:scale-110 sm:size-12 lg:size-5" strokeWidth={1.5} />
                       )}
                     </span>
-                    <span className={`text-[12.5px] leading-tight sm:text-[16px] sm:leading-normal lg:text-[14.5px] ${on ? "font-semibold text-[var(--accent)]" : "font-medium text-ink-2 group-hover:text-ink"}`}>{t ?? "All treatments"}</span>
+                    <span className={`text-[12.5px] leading-tight sm:text-[length:calc(16px*var(--ts))] sm:leading-normal lg:text-[14.5px] ${on ? "font-semibold text-[var(--accent)]" : "font-medium text-ink-2 group-hover:text-ink"}`}>{t ?? "All treatments"}</span>
                   </button>
                 </li>
               );
@@ -449,7 +449,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[22px] font-semibold text-ink sm:text-[26px]">
+            <h2 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink sm:text-[length:calc(26px*var(--hs))]">
               {tabLabel === "All dentists" ? "Dentists" : `Dentists ${tabLabel.toLowerCase()}`}
               {where}
             </h2>
@@ -464,7 +464,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
             <DentistCardsSkeleton />
           ) : res && res.r.total === 0 ? (
             <Panel className="grid justify-items-start gap-3 p-6">
-              <h2 className="text-[17px] font-medium text-ink">No dentists match{where} yet</h2>
+              <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">No dentists match{where} yet</h2>
               <ul className="list-disc space-y-1 pl-5 text-[14px] text-ink-2">
                 {res.r.suggestions.map((s) => (
                   <li key={s}>{s}</li>
@@ -556,8 +556,8 @@ function NextVisit({ userId }: { userId?: string }) {
   return (
     <aside aria-label="Your next visit" className="next-visit light-only card flex shrink-0 flex-col gap-1 !rounded-[28px] p-6 lg:w-[248px]">
       <p className="text-[14.5px] text-ink-3">Your next visit</p>
-      <p className="text-[30px] font-medium leading-tight tracking-[-0.03em] text-ink">{at({ weekday: "short", day: "numeric", month: "short" })}</p>
-      <p className="text-[18px] font-semibold text-ink">{at({ hour: "numeric", minute: "2-digit" })}</p>
+      <p className="text-[length:calc(30px*var(--hs))] font-medium leading-tight tracking-[-0.03em] text-ink">{at({ weekday: "short", day: "numeric", month: "short" })}</p>
+      <p className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">{at({ hour: "numeric", minute: "2-digit" })}</p>
       <p className="text-[14.5px] text-ink-2">{b.dentist.name}</p>
       <ButtonLink href={`/appointments/${b.id}`} className="mt-4 w-full lg:mt-auto">
         View visit
@@ -585,7 +585,7 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
       {d.photo ? (
         <Image key={d.id} src={d.photo} unoptimized={d.photo.startsWith("/api/")} alt={`${d.name}${d.demo ? " (demo profile)" : ""}`} fill sizes="340px" className="object-cover object-[center_22%]" />
       ) : (
-        <span className="grid size-full place-items-center text-[44px] font-light text-ink-3">{d.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+        <span className="grid size-full place-items-center text-[length:calc(44px*var(--hs))] font-light text-ink-3">{d.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
       )}
       <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
       <div className="absolute right-3 top-3 flex gap-2">
@@ -597,7 +597,7 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
         </button>
       </div>
       <div className="absolute inset-x-0 bottom-0 grid gap-0.5 p-4 text-white">
-        <p className="flex items-center gap-1.5 text-[19px] font-semibold">
+        <p className="flex items-center gap-1.5 text-[length:calc(19px*var(--hs))] font-semibold">
           {d.name}
           {d.verification.status === "verified" && <BadgeCheck className="size-5 text-[var(--accent)]" strokeWidth={2} aria-label="Verified" />}
         </p>
@@ -859,7 +859,7 @@ export const DentistCard = memo(function DentistCard({
         {p.photo ? (
           <Image src={p.photo} unoptimized={p.photo.startsWith("/api/")} alt={`${p.name}${p.demo ? " (demo profile)" : ""}`} fill sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" className="object-cover object-[center_22%] transition-transform duration-500 group-hover:scale-105" />
         ) : (
-          <span className={`grid size-full place-items-center bg-gradient-to-br ${coverOf(p.specialty)} to-transparent text-[48px] font-light text-ink-2`}>{p.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+          <span className={`grid size-full place-items-center bg-gradient-to-br ${coverOf(p.specialty)} to-transparent text-[length:calc(48px*var(--hs))] font-light text-ink-2`}>{p.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
         )}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
@@ -893,7 +893,7 @@ export const DentistCard = memo(function DentistCard({
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 px-1">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="min-w-0 truncate text-[17px] font-semibold text-ink">
+          <h2 className="min-w-0 truncate text-[length:calc(17px*var(--ts))] font-semibold text-ink">
             {/* the whole card opens the profile */}
             <Link href={href} onClick={open} onDoubleClick={() => onSelect && router.push(href)} aria-label={`View profile: ${p.name}`} aria-pressed={onSelect ? selected : undefined} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
               {p.name}

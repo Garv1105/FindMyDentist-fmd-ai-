@@ -63,7 +63,7 @@ function Intro({ userId }: { userId: string }) {
   const close = () => (write(k, true), setSeen(true));
   return (
     <section aria-labelledby="sch-intro" className="relative rounded-2xl border border-line bg-[var(--surface)] py-4 pl-5 pr-12">
-      <h2 id="sch-intro" className="sch-serif text-[17px] font-semibold text-ink">
+      <h2 id="sch-intro" className="sch-serif text-[length:calc(17px*var(--ts))] font-semibold text-ink">
         Welcome to FMD Scholar
       </h2>
       <ul className="mt-2 grid list-disc gap-1 pl-5 text-[14px] leading-relaxed text-ink-2 marker:text-ink-4">
@@ -200,7 +200,7 @@ export function ScholarHome() {
     <div className="mx-auto grid max-w-[1000px] gap-7">
       <header className="jewel flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div>
-          <h1 className="sch-serif text-[28px] font-semibold leading-[1.1] tracking-[-0.015em] text-ink [text-wrap:balance] sm:text-[34px]">
+          <h1 className="sch-serif text-[length:calc(28px*var(--hs))] font-semibold leading-[1.1] tracking-[-0.015em] text-ink [text-wrap:balance] sm:text-[length:calc(34px*var(--hs))]">
             {greeting(istHour())}, {s.me.full_name.split(" ")[0]}.
           </h1>
           <p className="mt-1.5 text-[14.5px] text-ink-3">{todayLong()}</p>
@@ -245,7 +245,7 @@ export function ScholarHome() {
           <label htmlFor="home-ask" className="sr-only">
             Ask a doubt
           </label>
-          <input id="home-ask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask a doubt, at your level…" enterKeyHint="send" autoComplete="off" className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink caret-[var(--accent)] outline-none placeholder:text-ink-4" />
+          <input id="home-ask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask a doubt, at your level…" enterKeyHint="send" autoComplete="off" className="h-11 min-w-0 flex-1 bg-transparent text-[length:calc(16px*var(--ts))] text-ink caret-[var(--accent)] outline-none placeholder:text-ink-4" />
           {!q && (
             <kbd aria-hidden className="hidden rounded border border-line-strong px-1.5 font-sans text-[11.5px] text-ink-4 lg:inline">
               /
@@ -265,7 +265,7 @@ export function ScholarHome() {
           <SectionLabel as="h2">Suggested next</SectionLabel>
           {due.length ? (
             <>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-ink">
+              <p className="mt-2.5 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink">
                 <b className="font-semibold tabular-nums">{count(due.length, "flashcard is", "flashcards are")}</b> due today. Reviewing them on the day they&apos;re due is what makes them stick.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -279,7 +279,7 @@ export function ScholarHome() {
             </>
           ) : (
             <>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-ink">{next.text}</p>
+              <p className="mt-2.5 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink">{next.text}</p>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link href={next.action.href} className={primaryBtn}>
                   {next.action.label}
@@ -317,7 +317,7 @@ export function ScholarHome() {
                   return (
                     <li key={t.id} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-1">
                       <input type="checkbox" checked={done} onChange={(e) => tick(t.id, e.target.checked)} className="size-[18px] shrink-0 accent-[var(--accent)]" aria-label={`Done: ${t.label}`} />
-                      <Link href={t.href(planTopic.id)} className={`flex-1 text-[15px] underline-offset-4 transition-colors duration-150 hover:underline ${done ? "text-ink-4 line-through" : "text-ink"}`}>
+                      <Link href={t.href(planTopic.id)} className={`flex-1 text-[length:calc(15px*var(--ts))] underline-offset-4 transition-colors duration-150 hover:underline ${done ? "text-ink-4 line-through" : "text-ink"}`}>
                         {t.label}
                       </Link>
                       <span className="text-[12.5px] tabular-nums text-ink-4">{t.mins} min</span>
@@ -326,10 +326,10 @@ export function ScholarHome() {
                 })}
               </ul>
             ) : plan ? (
-              <p className="max-w-[62ch] text-[15px] leading-relaxed text-ink-2">Today is for {plan.day.topics.join(", ").toLowerCase()}. Go through your saved work, or test yourself with a quiz on anything that feels shaky.</p>
+              <p className="max-w-[62ch] text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">Today is for {plan.day.topics.join(", ").toLowerCase()}. Go through your saved work, or test yourself with a quiz on anything that feels shaky.</p>
             ) : (
               <div className="grid justify-items-start gap-4">
-                <p className="sch-serif max-w-[52ch] text-[18px] leading-snug text-ink">Make a revision plan to your exam date and Scholar lays out each day&apos;s topic and tasks here.</p>
+                <p className="sch-serif max-w-[52ch] text-[length:calc(18px*var(--hs))] leading-snug text-ink">Make a revision plan to your exam date and Scholar lays out each day&apos;s topic and tasks here.</p>
                 <Link href="/scholar/study/plan" className={secondaryBtn}>
                   Make a revision plan
                 </Link>
@@ -351,7 +351,7 @@ export function ScholarHome() {
                 <QuestionImage image={qotd.q.image} />
               </div>
             )}
-            <p className="sch-serif max-w-[60ch] text-[18px] leading-snug text-ink">{qotd.q.q}</p>
+            <p className="sch-serif max-w-[60ch] text-[length:calc(18px*var(--hs))] leading-snug text-ink">{qotd.q.q}</p>
             <div className="mt-4 grid gap-2" role="radiogroup" aria-label="Your answer">
               {qotd.q.options.map((o, i) => {
                 const right = answered && i === qotd.q.answer;
@@ -417,7 +417,7 @@ export function ScholarHome() {
                 <ul className="grid gap-2.5">
                   {open.slice(0, 2).map((m) => (
                     <li key={m.q.q} className="grid gap-0.5">
-                      <span className="sch-serif line-clamp-2 text-[15px] leading-snug text-ink">{m.q.q}</span>
+                      <span className="sch-serif line-clamp-2 text-[length:calc(15px*var(--ts))] leading-snug text-ink">{m.q.q}</span>
                       <span className="text-[12.5px] text-ink-4">
                         {topicById(m.topic_id)?.title ?? "Mixed"}
                         {m.q.image ? " · picture question" : ""}

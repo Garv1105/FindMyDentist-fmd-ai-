@@ -47,8 +47,8 @@ function SignedOut() {
       <span className="grid size-14 place-items-center rounded-[18px] bg-[var(--accent-soft)] text-[var(--accent)]">
         <Chats size={28} />
       </span>
-      <h1 className="text-[22px] font-semibold text-ink">Your chats live here</h1>
-      <p className="max-w-[340px] text-[15px] text-ink-3">Talk to dentists, clinics and students, and follow up on jobs you applied for.</p>
+      <h1 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink">Your chats live here</h1>
+      <p className="max-w-[340px] text-[length:calc(15px*var(--ts))] text-ink-3">Talk to dentists, clinics and students, and follow up on jobs you applied for.</p>
       <div className="flex flex-wrap justify-center gap-2">
         <ButtonLink href="/login?next=/messages">Log in</ButtonLink>
         <ButtonLink href="/demo?next=/messages" variant="secondary">
@@ -83,11 +83,11 @@ function ThreadList({ me, threads, active }: { me: Viewer; threads: Thread[]; ac
   return (
     <section aria-label="Chats" className="flex min-h-0 flex-col">
       <div className="px-5 pb-3 pt-5">
-        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.028em] text-ink">Chats</h1>
+        <h1 className="text-[length:calc(28px*var(--hs))] font-semibold leading-tight tracking-[-0.028em] text-ink">Chats</h1>
         <NewPeopleSwitch me={me} />
         <label className="frost mt-3 flex h-11 items-center gap-2 rounded-[14px] px-3.5 text-ink-3">
           <span className="sr-only">Search chats</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" className="w-full bg-transparent text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-3" />
         </label>
       </div>
       {shown.length === 0 ? (
@@ -106,7 +106,7 @@ function ThreadList({ me, threads, active }: { me: Viewer; threads: Thread[]; ac
                   <Monogram name={t.with.name} size={48} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate text-[15.5px] font-semibold tracking-[-0.012em] text-ink">{t.with.name}</span>
+                      <span className="truncate text-[length:calc(15.5px*var(--ts))] font-semibold tracking-[-0.012em] text-ink">{t.with.name}</span>
                       {t.with.verified && <Verified size={14} />}
                     </span>
                     {t.context === "job" && <span className="block truncate text-[12.5px] font-medium text-[var(--accent)]">About a job</span>}
@@ -177,7 +177,7 @@ function Chat({ me, threadId, onSent }: { me: Viewer; threadId: string; onSent: 
   if (t === undefined) return <div className="flex-1 animate-pulse" aria-busy />;
   if (t === null)
     return (
-      <div className="grid flex-1 place-items-center p-8 text-center text-[15px] text-ink-3">
+      <div className="grid flex-1 place-items-center p-8 text-center text-[length:calc(15px*var(--ts))] text-ink-3">
         This chat doesn&apos;t exist any more.{" "}
         <Link href="/messages" className="font-semibold">
           Back to chats
@@ -194,7 +194,7 @@ function Chat({ me, threadId, onSent }: { me: Viewer; threadId: string; onSent: 
         <Monogram name={t.with.name} size={40} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-[16.5px] font-semibold tracking-[-0.015em] text-ink">{t.with.name}</span>
+            <span className="truncate text-[length:calc(16.5px*var(--ts))] font-semibold tracking-[-0.015em] text-ink">{t.with.name}</span>
             {t.with.verified && <Verified size={14} />}
           </div>
           <Link href={profileHref(t)} className="text-[13px] text-ink-3 hover:text-ink">
@@ -231,7 +231,7 @@ function Chat({ me, threadId, onSent }: { me: Viewer; threadId: string; onSent: 
                   <Attachment m={m} />
                   {m.body && (
                     <p
-                      className={`whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-[15px] leading-[1.42] ${
+                      className={`whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-[length:calc(15px*var(--ts))] leading-[1.42] ${
                         mine ? "rounded-br-[6px] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--accent)_92%,white),var(--accent))] text-white shadow-[0_8px_20px_-12px_rgb(var(--accent-rgb)/0.9)]" : "frost rounded-bl-[6px] text-ink"
                       }`}
                     >
@@ -267,7 +267,7 @@ function Chat({ me, threadId, onSent }: { me: Viewer; threadId: string; onSent: 
               rows={1}
               maxLength={MAX_MESSAGE}
               placeholder="Write a message…"
-              className={`max-h-32 min-h-11 w-full resize-none rounded-[22px] px-4 py-2.5 text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-[var(--accent)] frost`}
+              className={`max-h-32 min-h-11 w-full resize-none rounded-[22px] px-4 py-2.5 text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-[var(--accent)] frost`}
             />
           </label>
           <button type="submit" disabled={!text.trim()} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-white transition-opacity disabled:opacity-40">
@@ -315,7 +315,7 @@ export function MessagesPage() {
               <span className="grid size-16 place-items-center rounded-[20px] bg-[var(--accent-soft)] text-[var(--accent)]">
                 <Chats size={30} />
               </span>
-              <p className="text-[17px] font-semibold text-ink">Pick a chat</p>
+              <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">Pick a chat</p>
               <p className="max-w-[280px] text-[14px] text-ink-3">Or message a dentist from their profile.</p>
             </div>
           </div>

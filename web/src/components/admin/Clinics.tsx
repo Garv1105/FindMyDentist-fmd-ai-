@@ -26,7 +26,7 @@ const STATUS: Record<ClinicCase["status"], [string, Tone]> = {
   revoked: ["Revoked", "bad"],
 };
 const REASON = { first: "First check", changed: "Details changed", resubmitted: "Sent again" } as const;
-const h2 = "text-[16px] font-medium text-ink";
+const h2 = "text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const seg = (on: boolean) => `rounded-xl px-3 py-2 text-[14px] ${on ? "bg-[var(--surface-elevated)] font-medium text-ink shadow-[inset_0_0_0_1px_var(--border-strong)]" : "text-ink-3 hover:text-ink"}`;
 
 /** Clinics asking to be listed on FMD, oldest first. */
@@ -52,7 +52,7 @@ export function ClinicQueue() {
     <div className="grid gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">Clinic verifications</h1>
+          <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Clinic verifications</h1>
           <p className="text-[14.5px] text-ink-3">Clinics asking to be listed on FMD, oldest first. Flags are things to weigh, never blocks.</p>
         </div>
         {!!counts?.overdue && <Tag tone="bad">{counts.overdue} overdue</Tag>}
@@ -90,7 +90,7 @@ export function ClinicQueue() {
         <Panel className="h-[240px] motion-safe:animate-pulse" aria-busy />
       ) : rows.list.length === 0 ? (
         <Panel className="grid place-items-center p-10 text-center">
-          <p className="text-[16px] font-medium text-ink">{q ? `Nothing matches “${q}” here` : tab === "submitted" ? "Nothing to review" : "Nothing here yet"}</p>
+          <p className="text-[length:calc(16px*var(--ts))] font-medium text-ink">{q ? `Nothing matches “${q}” here` : tab === "submitted" ? "Nothing to review" : "Nothing here yet"}</p>
           <p className="text-[14px] text-ink-3">New clinic submissions show up here, oldest first.</p>
         </Panel>
       ) : (
@@ -99,7 +99,7 @@ export function ClinicQueue() {
             <Link key={c.id} href={`/admin/clinics/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-[var(--surface-glass)] sm:px-5">
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="text-[15.5px] font-medium text-ink">{c.clinic_name}</span>
+                  <span className="text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{c.clinic_name}</span>
                   {c.reason !== "first" && <Tag tone="accent">{REASON[c.reason]}</Tag>}
                   {c.overdue && (
                     <Tag tone="bad">
@@ -160,13 +160,13 @@ export function ClinicCase() {
         <ArrowLeft className="size-4" strokeWidth={1.75} /> Clinic verifications
       </Link>
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">{k.name}</h1>
+        <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">{k.name}</h1>
         <Tag tone={tone}>{label}</Tag>
         {c.reason !== "first" && <Tag tone="accent">{REASON[c.reason]}</Tag>}
       </header>
       {((c.flags?.length ?? 0) > 0 || (c.duplicates?.length ?? 0) > 0 || (c.changed_since_submit?.length ?? 0) > 0) && (
         <Panel as="section" className="grid gap-2 border-[color-mix(in_srgb,var(--tone-warn)_45%,transparent)] p-4">
-          <h2 className="flex items-center gap-2 text-[15px] font-medium text-[var(--tone-warn)]">
+          <h2 className="flex items-center gap-2 text-[length:calc(15px*var(--ts))] font-medium text-[var(--tone-warn)]">
             <AlertTriangle className="size-4" strokeWidth={2} /> Things to weigh
           </h2>
           <ul className="grid gap-1 text-[14px] text-ink-2">

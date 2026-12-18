@@ -90,7 +90,7 @@ export function DiscoverPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Search a treatment, a problem or a dentist"
-            className="h-full flex-1 bg-transparent text-[15.5px] text-ink outline-none placeholder:text-ink-3"
+            className="h-full flex-1 bg-transparent text-[length:calc(15.5px*var(--ts))] text-ink outline-none placeholder:text-ink-3"
           />
           {text && (
             <button type="button" onClick={() => setText("")} className="text-[13px] font-semibold text-ink-3 hover:text-ink">
@@ -104,10 +104,10 @@ export function DiscoverPage() {
             {asTopic && (
               <Link href={`/explore/topic/${asTopic.slug}`} className="card flex items-center gap-3 px-5 py-4 hover:shadow-[var(--shadow-card)]">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15.5px] font-bold text-ink">Everything about {asTopic.title.toLowerCase()}</span>
+                  <span className="block text-[length:calc(15.5px*var(--ts))] font-bold text-ink">Everything about {asTopic.title.toLowerCase()}</span>
                   <span className="block text-[13px] text-ink-3">What it is, posts from verified dentists, and dentists who treat it</span>
                 </span>
-                <span className="text-[18px] text-ink-3" aria-hidden>→</span>
+                <span className="text-[length:calc(18px*var(--hs))] text-ink-3" aria-hidden>→</span>
               </Link>
             )}
             <div role="tablist" aria-label="Results" className="flex w-fit gap-1 rounded-full bg-[var(--background-secondary)] p-1">
@@ -166,12 +166,12 @@ export function DiscoverPage() {
           </>
         ) : (
           <section aria-labelledby="topics-h" className="grid gap-3">
-            <h2 id="topics-h" className="px-1 text-[15px] font-bold text-ink">What would you like to know about?</h2>
+            <h2 id="topics-h" className="px-1 text-[length:calc(15px*var(--ts))] font-bold text-ink">What would you like to know about?</h2>
             <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {EXPLORE_TOPICS.map((t) => (
                 <li key={t.slug}>
                   <Link href={`/explore/topic/${t.slug}`} className="card group flex h-full flex-col gap-1 px-5 py-4 transition-shadow hover:shadow-[var(--shadow-card)]">
-                    <span className="text-[15.5px] font-bold text-ink">{t.title}</span>
+                    <span className="text-[length:calc(15.5px*var(--ts))] font-bold text-ink">{t.title}</span>
                     <span className="text-[13px] leading-snug text-ink-3">{t.hint}</span>
                   </Link>
                 </li>

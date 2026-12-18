@@ -57,7 +57,7 @@ export function PostGrid({ items, empty }: { items: FeedItem[]; empty: string })
 function Stat({ n, label }: { n: number; label: string }) {
   return (
     <span className="grid text-center sm:text-left">
-      <span className="text-[17px] font-bold text-ink">{short(n)}</span>
+      <span className="text-[length:calc(17px*var(--ts))] font-bold text-ink">{short(n)}</span>
       <span className="text-[12.5px] text-ink-3">{label}</span>
     </span>
   );
@@ -107,7 +107,7 @@ function CreatorProfile({ c, viewer }: { c: Creator; viewer: Viewer | null }) {
             <Monogram name={c.name} size={92} />
           )}
           <div className="grid min-w-0 flex-1 gap-1">
-            <h1 className="flex items-center gap-2 text-[24px] font-bold tracking-[-0.02em] text-ink">
+            <h1 className="flex items-center gap-2 text-[length:calc(24px*var(--hs))] font-bold tracking-[-0.02em] text-ink">
               {c.name} {c.verified && <Verified size={20} />}
             </h1>
             <p className="text-[14px] text-ink-3">
@@ -120,7 +120,7 @@ function CreatorProfile({ c, viewer }: { c: Creator; viewer: Viewer | null }) {
             <Stat n={c.following} label="following" />
           </div>
         </div>
-        <p className="max-w-[560px] text-[15px] leading-relaxed text-ink-2">{c.bio}</p>
+        <p className="max-w-[560px] text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">{c.bio}</p>
         {c.kind === "clinic" && c.clinicId && c.bookable && (
           <Link href={`/clinics/${c.clinicId}`} className="w-fit text-[14px] font-semibold">
             Clinic details, timings and address →
@@ -201,7 +201,7 @@ function MyPage({ viewer }: { viewer: Viewer }) {
       <section className="card flex flex-wrap items-center gap-5 p-5 sm:p-7">
         <Monogram name={viewer.name} size={84} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] font-bold tracking-[-0.02em] text-ink">{viewer.name}</h1>
+          <h1 className="text-[length:calc(24px*var(--hs))] font-bold tracking-[-0.02em] text-ink">{viewer.name}</h1>
           <p className="text-[14px] capitalize text-ink-3">{viewer.kind.replace("_", " ")}</p>
         </div>
         {canCreate(viewer) && <ButtonLink href="/explore/new">Create a post</ButtonLink>}
@@ -252,7 +252,7 @@ export function ProfilePage() {
     else if (viewer === null)
       body = (
         <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-          <p className="text-[17px] font-semibold text-ink">Log in to see what you kept and who you follow</p>
+          <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">Log in to see what you kept and who you follow</p>
           <ButtonLink href="/login?next=/explore/u/me">Log in</ButtonLink>
         </div>
       );
@@ -260,7 +260,7 @@ export function ProfilePage() {
   } else if (!creator) {
     body = (
       <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-        <p className="text-[17px] font-semibold text-ink">This profile isn&apos;t on FMD</p>
+        <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">This profile isn&apos;t on FMD</p>
         <ButtonLink href="/explore/search" variant="secondary">
           Discover people
         </ButtonLink>

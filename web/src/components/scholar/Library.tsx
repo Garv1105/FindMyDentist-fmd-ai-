@@ -8,7 +8,7 @@ import { deleteItem, KIND_LABEL, listItems, listProjects, updateItem, type Item,
 import { useScholar } from "./Shell";
 import { itemHref, PageHead } from "./ui";
 
-const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[15px] text-ink";
+const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(15px*var(--ts))] text-ink";
 const chip = (on: boolean) => `rounded-full border px-3 py-1 text-[13px] ${on ? "border-ink bg-ink font-semibold text-[var(--background)]" : "border-line-strong text-ink-3 hover:text-ink"}`;
 
 function EditItem({ item, projects, onClose }: { item: Item; projects: Project[]; onClose: (changed: boolean) => void }) {
@@ -128,7 +128,7 @@ export function LibraryPage() {
       </div>
 
       {all === null ? (
-        <p className="text-[15px] text-ink-3">Loading…</p>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading…</p>
       ) : !all.length ? (
         <p className="text-[14.5px] text-ink-3">Nothing saved yet. Everything you make in Scholar lands here.</p>
       ) : !shown.length ? (
@@ -137,7 +137,7 @@ export function LibraryPage() {
         <ul>
           {shown.map((i) => (
             <li key={i.id} className="flex items-baseline gap-3 border-t border-line py-3">
-              <Link href={itemHref(i)} className="min-w-0 flex-1 text-[15px] text-ink-2 hover:text-ink">
+              <Link href={itemHref(i)} className="min-w-0 flex-1 text-[length:calc(15px*var(--ts))] text-ink-2 hover:text-ink">
                 <span className="mr-2 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--accent)]">{KIND_LABEL[i.kind]}</span>
                 {i.title}
                 <span className="block text-[12.5px] text-ink-4">

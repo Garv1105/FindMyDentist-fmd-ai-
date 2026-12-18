@@ -30,7 +30,7 @@ export function ExploreNav({ active, viewer }: { active: ExploreTab; viewer: Vie
               <Link
                 href={href}
                 aria-current={on ? "page" : undefined}
-                className={`flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] transition-colors lg:rounded-[16px] lg:px-3.5 lg:py-3 lg:text-[15px] ${
+                className={`flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] transition-colors lg:rounded-[16px] lg:px-3.5 lg:py-3 lg:text-[length:calc(15px*var(--ts))] ${
                   on ? "bg-[var(--surface)] font-bold text-ink shadow-[var(--shadow-card)]" : "font-medium text-ink-2 hover:bg-[var(--surface)] hover:text-ink"
                 }`}
               >

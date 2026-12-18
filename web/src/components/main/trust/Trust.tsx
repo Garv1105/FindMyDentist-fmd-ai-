@@ -67,7 +67,7 @@ export function FeedbackCard({ me, bookingId, onDone }: { me: Me; bookingId?: st
   return (
     <Panel as="section" className="grid gap-4 p-5 sm:p-6">
       <div>
-        <h2 className="flex items-center gap-2 text-[16px] font-medium text-ink">
+        <h2 className="flex items-center gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
           <Star className="size-4" strokeWidth={1.75} /> How was your visit to {invite.clinic}?
         </h2>
         <p className="text-[13.5px] text-ink-3">
@@ -145,13 +145,13 @@ export function PersonalisationPage() {
       <Link href="/account/settings" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Settings
       </Link>
-      <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+      <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
         Personalisation <Tag tone="muted">Demo</Tag>
       </h1>
       {note && <Notice kind="success">{note}</Notice>}
       <Panel className="flex flex-wrap items-center gap-3 p-5">
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-ink">Personalise what I see {on ? <Tag tone="ok">On</Tag> : <Tag tone="muted">Off</Tag>}</p>
+          <p className="text-[length:calc(15px*var(--ts))] font-medium text-ink">Personalise what I see {on ? <Tag tone="ok">On</Tag> : <Tag tone="muted">Off</Tag>}</p>
           <p className="text-[13.5px] text-ink-3">When off, Explore shows the same general dental education to everyone.</p>
         </div>
         <Button variant={on ? "secondary" : "primary"} size="sm" onClick={() => setConsent(me.id, "personalisation", !on).then(load)}>
@@ -159,12 +159,12 @@ export function PersonalisationPage() {
         </Button>
       </Panel>
       <Panel className="grid gap-4 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">What you tell us</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">What you tell us</h2>
         <Chips label="Topics you'd like to see" options={TOPICS} value={i.topics} onChange={(topics) => save({ ...i, topics })} />
         <Chips label="Things you're dealing with (optional)" options={CONCERNS} value={i.concerns} onChange={(concerns) => save({ ...i, concerns })} />
       </Panel>
       <Panel className="grid gap-2 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">What we use</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">What we use</h2>
         <ul className="grid list-disc gap-1 pl-5 text-[14px] text-ink-2">
           <li>The topics and concerns above, first.</li>
           <li>Your last dentist search{search ? `: “${search}”` : " (none saved)"}.</li>
@@ -191,7 +191,7 @@ export function InvitePage() {
   if (!REFERRALS && !preview)
     return (
       <Panel className="mx-auto grid w-full max-w-[640px] gap-2 p-6">
-        <h1 className="text-[19px] font-medium text-ink">Inviting friends isn&apos;t open yet</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">Inviting friends isn&apos;t open yet</h1>
         <p className="text-[14.5px] text-ink-2">We&apos;re checking it with legal and professional-ethics advisers first.</p>
       </Panel>
     );
@@ -200,7 +200,7 @@ export function InvitePage() {
   return (
     <div className="mx-auto grid w-full max-w-[640px] gap-5">
       {preview && <Notice kind="info">Preview for the team: switched off on the live site (REFERRALS in toggle.ts) until legal review.</Notice>}
-      <h1 className="text-[24px] font-medium text-ink">Invite friends to FMD</h1>
+      <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Invite friends to FMD</h1>
       <Panel className="grid gap-3 p-5 sm:p-6">
         <p className="text-[14.5px] text-ink-2">Share your link. Friends who join can find dentists, keep records and ask FMD AI.</p>
         <p className="break-all rounded-xl border border-line px-3 py-2 font-mono text-[14px] text-ink">{link}</p>
@@ -211,7 +211,7 @@ export function InvitePage() {
         </div>
       </Panel>
       <Panel className="grid gap-2 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">Terms</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Terms</h2>
         <ul className="grid list-disc gap-1 pl-5 text-[14px] text-ink-2">
           <li>This invites people to FMD only. It isn&apos;t a referral to a dentist or a treatment.</li>
           <li>There are no rewards yet. Any future benefit will be explained here first.</li>

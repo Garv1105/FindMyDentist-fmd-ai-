@@ -43,7 +43,7 @@ export function Avatar({
       {p.photo ? (
         <Image src={p.photo} unoptimized={p.photo.startsWith("/api/")} alt={`${p.name}${p.demo ? " (demo profile)" : ""}`} fill sizes="160px" className="object-cover object-[center_20%]" />
       ) : (
-        <div aria-hidden className="grid size-full place-items-center bg-[var(--surface-elevated)] text-[22px] font-light text-ink-3">
+        <div aria-hidden className="grid size-full place-items-center bg-[var(--surface-elevated)] text-[length:calc(22px*var(--hs))] font-light text-ink-3">
           {initials}
         </div>
       )}

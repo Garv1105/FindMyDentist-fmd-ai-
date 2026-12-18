@@ -93,7 +93,7 @@ function savedDraft(id: string, resume: string | null): Draft | null {
 /* ---------------- the booking page's pieces ---------------- */
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400";
-const primary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 text-[15.5px] font-semibold text-white transition-colors hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-ink-3 ${focus}`;
+const primary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 text-[length:calc(15.5px*var(--ts))] font-semibold text-white transition-colors hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-ink-3 ${focus}`;
 const card = "rounded-2xl border border-line bg-[var(--surface)] p-5 sm:p-6";
 /** a day with this few times left is marked "Few left" */
 const FEW = 4;
@@ -132,7 +132,7 @@ function Who({ p }: { p: ProviderProfile }) {
         </span>
       </span>
       <div className="min-w-0">
-        <p className="flex items-center gap-1.5 text-[17px] font-semibold text-ink">
+        <p className="flex items-center gap-1.5 text-[length:calc(17px*var(--ts))] font-semibold text-ink">
           <span className="truncate">{p.name}</span>
           {verified && <BadgeCheck aria-label="Verified by FMD" className="size-[18px] shrink-0 text-sky-400" strokeWidth={2} />}
           {p.demo && <Tag tone="muted">Demo</Tag>}
@@ -176,7 +176,7 @@ function SlotPicker({ avail, start, window: win, onPick }: { avail: Availability
               }`}
             >
               <span className={`text-[12.5px] font-medium ${on ? "" : "text-ink-3"}`}>{wd}</span>
-              <span className="text-[22px] font-bold tabular-nums">{dd}</span>
+              <span className="text-[length:calc(22px*var(--hs))] font-bold tabular-nums">{dd}</span>
               <span className={`text-[12px] ${on ? "" : "text-ink-3"}`}>{mon}</span>
               <span className={`mt-1 h-1.5 w-1.5 rounded-full ${few ? "bg-amber-300" : on ? "bg-white/60" : "bg-sky-500/70"}`} aria-hidden />
             </button>
@@ -217,7 +217,7 @@ function SlotPicker({ avail, start, window: win, onPick }: { avail: Availability
                         aria-pressed={on}
                         aria-label={`${timeLabel(t)}${on ? ", selected" : ""}`}
                         onClick={() => onPick({ start: t, window: null })}
-                        className={`min-h-11 rounded-xl border text-[15px] font-medium tabular-nums transition-colors ${focus} ${
+                        className={`min-h-11 rounded-xl border text-[length:calc(15px*var(--ts))] font-medium tabular-nums transition-colors ${focus} ${
                           on ? "border-sky-500 bg-sky-600 text-white" : few ? "border-amber-300/70 text-ink hover:bg-amber-300/10" : "border-sky-500/50 text-ink hover:bg-sky-500/15"
                         }`}
                       >
@@ -299,7 +299,7 @@ export function BookPage() {
   if (p === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that dentist</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that dentist</h1>
         <ButtonLink href="/dentists" variant="secondary">
           Find a dentist
         </ButtonLink>
@@ -310,7 +310,7 @@ export function BookPage() {
   if (!p.clinicDetails && p.demo)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">{p.name} can&apos;t be booked on FMD yet</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">{p.name} can&apos;t be booked on FMD yet</h1>
         <p className="text-[14.5px] text-ink-2">Their clinic isn&apos;t listed on FMD yet. Their profile has what FMD has checked.</p>
         <ButtonLink href={`/dentists/${p.id}`} variant="secondary">
           See their profile
@@ -390,13 +390,13 @@ export function BookPage() {
           <div className="flex items-center gap-3">
             <CircleCheck aria-hidden className="size-9 shrink-0 text-sky-400" strokeWidth={1.75} />
             <div>
-              <h1 className="text-[22px] font-bold text-ink">Request sent</h1>
+              <h1 className="text-[length:calc(22px*var(--hs))] font-bold text-ink">Request sent</h1>
               <p className="text-[14px] text-ink-3">{done.start ? "The clinic will confirm this time, usually within a day. We'll let you know." : "The clinic will confirm a time, usually within a day. We'll let you know."}</p>
             </div>
           </div>
           <Tear />
           <Who p={p} />
-          <p className="text-[18px] font-semibold text-ink">
+          <p className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">
             {done.start ? `${longDay(done.start)}, ${timeLabel(done.start)}` : windowLabel(done.window!)}
           </p>
           <p className="text-[14.5px] text-ink-2">
@@ -406,7 +406,7 @@ export function BookPage() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="text-[13px] text-ink-3">Booking reference</p>
-              <p className="font-mono text-[22px] font-semibold tracking-wider text-ink">{done.ref}</p>
+              <p className="font-mono text-[length:calc(22px*var(--hs))] font-semibold tracking-wider text-ink">{done.ref}</p>
             </div>
             {done.status === "confirmed" && (
               <button type="button" onClick={() => addToCalendar(done)} className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink/[0.08] px-4 text-[14.5px] font-semibold text-ink hover:bg-ink/[0.13] ${focus}`}>
@@ -437,7 +437,7 @@ export function BookPage() {
           <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} /> Change details
         </button>
         <Steps at={1} />
-        <h1 className="text-[26px] font-bold text-ink">Check and send</h1>
+        <h1 className="text-[length:calc(26px*var(--hs))] font-bold text-ink">Check and send</h1>
         {err && (
           <Notice kind="error">
             {err.msg}{" "}
@@ -456,7 +456,7 @@ export function BookPage() {
           <Who p={p} />
           <div className="rounded-xl bg-sky-500/15 px-4 py-3">
             <p className="text-[13px] text-sky-300">When</p>
-            <p className="text-[18px] font-semibold text-ink">{f.start ? `${longDay(f.start)}, ${timeLabel(f.start)}` : f.window ? windowLabel(f.window) : ""}</p>
+            <p className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">{f.start ? `${longDay(f.start)}, ${timeLabel(f.start)}` : f.window ? windowLabel(f.window) : ""}</p>
             <p className="text-[13px] text-ink-3">{f.start ? "India time. The clinic confirms it." : "The clinic confirms an exact time."}</p>
           </div>
           <Tear />
@@ -470,8 +470,8 @@ export function BookPage() {
           </dl>
           <Tear />
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[15px] text-ink-2">Consultation fee</span>
-            <span className="text-[20px] font-bold tabular-nums text-ink">{fee ?? "Set by the clinic"}</span>
+            <span className="text-[length:calc(15px*var(--ts))] text-ink-2">Consultation fee</span>
+            <span className="text-[length:calc(20px*var(--hs))] font-bold tabular-nums text-ink">{fee ?? "Set by the clinic"}</span>
           </div>
           <p className="-mt-2 text-[13px] text-ink-3">Treatment costs are confirmed by the dentist after examining you.</p>
         </div>
@@ -503,12 +503,12 @@ export function BookPage() {
         <Who p={p} />
         <Steps at={0} />
       </div>
-      <h1 className="text-[26px] font-bold text-ink">Request an appointment</h1>
+      <h1 className="text-[length:calc(26px*var(--hs))] font-bold text-ink">Request an appointment</h1>
       {err && <Notice kind="error">{err.msg}</Notice>}
 
       <section aria-labelledby="when-h" className={`grid gap-4 ${card}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="when-h" className="text-[18px] font-semibold text-ink">
+          <h2 id="when-h" className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">
             {avail.mode === "live" ? "Pick a day and time" : "Pick a day and part of the day"}
           </h2>
           <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
@@ -527,7 +527,7 @@ export function BookPage() {
       </section>
 
       <section aria-labelledby="what-h" className={`grid gap-4 ${card}`}>
-        <h2 id="what-h" className="text-[18px] font-semibold text-ink">
+        <h2 id="what-h" className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">
           What is the visit for?
         </h2>
         <div role="radiogroup" aria-labelledby="what-h" className="grid gap-2 sm:grid-cols-2">
@@ -546,7 +546,7 @@ export function BookPage() {
                   <I aria-hidden className="size-5" strokeWidth={1.9} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold text-ink">{TYPES[t].label}</span>
+                  <span className="block text-[length:calc(15px*var(--ts))] font-semibold text-ink">{TYPES[t].label}</span>
                   <span className="block text-[13px] text-ink-3">
                     {TYPES[t].text}, about {TYPES[t].minutes} min
                   </span>
@@ -559,7 +559,7 @@ export function BookPage() {
       </section>
 
       <section aria-labelledby="who-h" className={`grid gap-4 ${card}`}>
-        <h2 id="who-h" className="text-[18px] font-semibold text-ink">
+        <h2 id="who-h" className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">
           Who is it for?
         </h2>
         <div role="radiogroup" aria-labelledby="who-h" className="grid grid-cols-2 gap-1 rounded-2xl bg-ink/[0.05] p-1 sm:w-fit">
@@ -569,7 +569,7 @@ export function BookPage() {
             return (
               <label
                 key={String(other)}
-                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-sky-400 ${
+                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-[length:calc(15px*var(--ts))] font-semibold transition-colors has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-sky-400 ${
                   on ? "bg-sky-600 text-white" : "text-ink-2 hover:text-ink"
                 }`}
               >
@@ -607,7 +607,7 @@ export function BookPage() {
           <div className="min-w-0 flex-1 leading-tight" aria-live="polite">
             {picked ? (
               <>
-                <p className="truncate text-[15px] font-semibold text-ink">{picked}</p>
+                <p className="truncate text-[length:calc(15px*var(--ts))] font-semibold text-ink">{picked}</p>
                 <p className="truncate text-[13px] text-ink-3">
                   {TYPES[f.type].label}
                   {fee ? `, ${fee}` : ""}
@@ -615,7 +615,7 @@ export function BookPage() {
               </>
             ) : (
               <>
-                <p className="text-[15px] font-semibold text-ink">{avail.mode === "live" ? "Pick a time" : "Pick a part of the day"}</p>
+                <p className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">{avail.mode === "live" ? "Pick a time" : "Pick a part of the day"}</p>
                 <p className="text-[13px] text-ink-3">{fee ? `Consultation ${fee}` : "The clinic confirms the fee"}</p>
               </>
             )}

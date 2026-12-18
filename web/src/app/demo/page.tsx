@@ -36,11 +36,11 @@ function Chooser() {
             onClick={() => choose(u)}
             className="glass glass-interactive group flex w-full items-center gap-4 rounded-[22px] p-4 text-left"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[15px] font-semibold text-ink ring-[1.5px] ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[length:calc(15px*var(--ts))] font-semibold text-ink ring-[1.5px] ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]">
               {u.initials}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[16px] font-medium text-ink">{u.name}</span>
+              <span className="block text-[length:calc(16px*var(--ts))] font-medium text-ink">{u.name}</span>
               <span className="block text-[13.5px] text-ink-3">
                 {u.title} · {OPENS[u.role]}
               </span>

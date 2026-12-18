@@ -22,7 +22,7 @@ function Terms({ title, items, tone }: { title: string; items: string[]; tone: "
   const mark = { ok: "Covered", bad: "Not covered", warn: "You need to" }[tone];
   return (
     <Panel as="section" className="grid content-start gap-2.5 p-5">
-      <h2 className="flex items-center justify-between gap-2 text-[15.5px] font-medium text-ink">
+      <h2 className="flex items-center justify-between gap-2 text-[length:calc(15.5px*var(--ts))] font-medium text-ink">
         {title} <Tag tone={tone}>{mark}</Tag>
       </h2>
       <ul className="grid list-disc gap-1.5 pl-5 text-[14px] text-ink-2">
@@ -48,7 +48,7 @@ export function CertificatePage() {
   if (c === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that certificate</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that certificate</h1>
         <ButtonLink href="/records" variant="secondary">
           Records
         </ButtonLink>
@@ -88,7 +88,7 @@ export function CertificatePage() {
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex flex-wrap items-center gap-3 text-[22px] font-medium text-ink">
+          <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(22px*var(--hs))] font-medium text-ink">
             Warranty certificate {c.number} <Tag tone="muted">Demo</Tag>
           </h1>
           <p className="mt-1 text-[14px] text-ink-3">The clinic issued these terms. FMD shows them exactly as issued.</p>
@@ -111,11 +111,11 @@ export function CertificatePage() {
           </dl>
         </Panel>
         <Panel className="grid gap-3 p-5">
-          <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink">
+          <h2 className="flex items-center gap-2 text-[length:calc(15px*var(--ts))] font-medium text-ink">
             <ShieldCheck className="size-4" strokeWidth={1.75} /> Check it&apos;s genuine
           </h2>
           <p className="text-[13.5px] text-ink-2">Anyone can check this certificate with its code. The check shows the clinic, treatment type and dates, never your name or health details.</p>
-          <p className="rounded-xl border border-line px-3 py-2 text-center font-mono text-[15px] tracking-wider text-ink">{c.code}</p>
+          <p className="rounded-xl border border-line px-3 py-2 text-center font-mono text-[length:calc(15px*var(--ts))] tracking-wider text-ink">{c.code}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" onClick={copy}>
               {copied ? <Check className="size-4" strokeWidth={2} /> : <Copy className="size-4" strokeWidth={1.75} />}
@@ -135,7 +135,7 @@ export function CertificatePage() {
       </div>
 
       <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">Follow-up visits the clinic requires</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Follow-up visits the clinic requires</h2>
         <ul className="grid gap-2 text-[14px]">
           {c.followups.map((f) => (
             <li key={f.label} className="flex flex-wrap items-center gap-2">
@@ -148,7 +148,7 @@ export function CertificatePage() {
       </Panel>
 
       <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">Version history</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Version history</h2>
         <ol className="grid gap-2 text-[14px]">
           {[...c.versions].reverse().map((v) => (
             <li key={v.version}>
@@ -186,10 +186,10 @@ export function VerifyPage() {
   if (c === undefined) return <div className="app-panel h-48 animate-pulse" aria-busy />;
   return (
     <div className="mx-auto grid w-full max-w-[560px] gap-5">
-      <h1 className="text-[22px] font-medium text-ink">Check a warranty certificate</h1>
+      <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">Check a warranty certificate</h1>
       {c ? (
         <Panel className="grid gap-4 p-6">
-          <p className="flex items-center gap-2 text-[17px] font-medium text-[var(--tone-ok)]">
+          <p className="flex items-center gap-2 text-[length:calc(17px*var(--ts))] font-medium text-[var(--tone-ok)]">
             <BadgeCheck className="size-5" strokeWidth={1.75} /> This is a genuine certificate on FMD
           </p>
           <dl className="grid gap-2.5 text-[14.5px]">
@@ -214,7 +214,7 @@ export function VerifyPage() {
         </Panel>
       ) : (
         <Panel className="grid gap-2 p-6">
-          <p className="flex items-center gap-2 text-[17px] font-medium text-ink">
+          <p className="flex items-center gap-2 text-[length:calc(17px*var(--ts))] font-medium text-ink">
             <ShieldAlert className="size-5 text-[var(--tone-warn)]" strokeWidth={1.75} /> No certificate has this code
           </p>
           <p className="text-[14px] text-ink-2">Check the code on the certificate and try again. If it still doesn&apos;t match, ask the clinic that issued it.</p>

@@ -73,7 +73,7 @@ export function AppointmentsPage() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+          <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
             My appointments <Tag tone="muted">Demo</Tag>
           </h1>
           <p className="mt-1 text-[14.5px] text-ink-3">Your visits, their status, and every change you or the clinic made.</p>
@@ -98,7 +98,7 @@ export function AppointmentsPage() {
       </div>
       {shown.length === 0 ? (
         <Panel className="grid justify-items-start gap-3 p-6">
-          <p className="text-[15px] text-ink">{tab === "past" ? "No past appointments yet." : "No upcoming appointments."}</p>
+          <p className="text-[length:calc(15px*var(--ts))] text-ink">{tab === "past" ? "No past appointments yet." : "No upcoming appointments."}</p>
           {tab === "upcoming" && <ButtonLink href="/dentists">Find a dentist</ButtonLink>}
         </Panel>
       ) : (
@@ -122,7 +122,7 @@ function Row({ b, now }: { b: Booking; now: number }) {
       <span className="grid w-14 shrink-0 place-items-center rounded-2xl border border-line py-2 text-center">
         {d ? (
           <>
-            <span className="text-[20px] font-medium leading-none text-ink">{d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</span>
+            <span className="text-[length:calc(20px*var(--hs))] font-medium leading-none text-ink">{d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</span>
             <span className="mt-1 text-[11.5px] uppercase tracking-wide text-ink-3">{d.toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" })}</span>
           </>
         ) : (
@@ -130,7 +130,7 @@ function Row({ b, now }: { b: Booking; now: number }) {
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium text-ink">
+        <span className="block truncate text-[length:calc(15px*var(--ts))] font-medium text-ink">
           {(b.typeLabel ?? TYPES[b.type].label)} with {b.dentist.name}
         </span>
         <span className="block text-[13.5px] text-ink-3">
@@ -175,7 +175,7 @@ export function AppointmentPage() {
   if (b === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that appointment</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that appointment</h1>
         <ButtonLink href="/appointments" variant="secondary">
           My appointments
         </ButtonLink>
@@ -214,7 +214,7 @@ export function AppointmentPage() {
         <ArrowLeft className="size-4" strokeWidth={1.5} /> My appointments
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[22px] font-medium text-ink">
+        <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">
           {(b.typeLabel ?? TYPES[b.type].label)} with {b.dentist.name}
         </h1>
         <Tag tone={STATUS[b.status].tone}>{STATUS[b.status].label}</Tag>
@@ -279,7 +279,7 @@ export function AppointmentPage() {
       {b.status === "completed" && <FeedbackCard me={me} bookingId={b.id} />}
 
       <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-        <h2 className="text-[17px] font-medium text-ink">History</h2>
+        <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">History</h2>
         <ol className="grid gap-3 border-l border-line pl-4">
           {[...b.events].reverse().map((e, i) => (
             <li key={i} className="relative">

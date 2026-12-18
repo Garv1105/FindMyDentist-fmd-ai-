@@ -283,10 +283,10 @@ export default function Walkthrough() {
           <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14 xl:block">
             <Reveal className="relative z-10">
               <p className="mb-4 text-[12px] font-semibold uppercase tracking-widest text-[#64748B]">What is FMD</p>
-              <h2 className="mb-4 text-[34px] font-bold leading-[1.1] tracking-[-0.025em] text-white [text-wrap:balance] sm:text-[48px]">
+              <h2 className="mb-4 text-[length:calc(34px*var(--hs))] font-bold leading-[1.1] tracking-[-0.025em] text-white [text-wrap:balance] sm:text-[length:calc(48px*var(--hs))]">
                 From a question to <span className="bg-gradient-to-r from-[#3B82F6] to-[#60A5FA] bg-clip-text text-transparent [--solid:#60A5FA]">the right care</span>
               </h2>
-              <p className="max-w-2xl text-[16px] leading-relaxed text-slate-400 [text-wrap:pretty] xl:max-w-[560px]">
+              <p className="max-w-2xl text-[length:calc(16px*var(--ts))] leading-relaxed text-slate-400 [text-wrap:pretty] xl:max-w-[560px]">
                 One place to understand a concern, explore treatment and find a dentist. Pick a step to see how it works.
               </p>
             </Reveal>
@@ -519,7 +519,7 @@ export default function Walkthrough() {
                 <p className="mb-2 text-[12px] uppercase tracking-widest text-slate-400">
                   Step {active + 1} • {step.line}
                 </p>
-                <h3 className="mb-2 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-white">{step.title}</h3>
+                <h3 className="mb-2 text-[length:calc(28px*var(--hs))] font-semibold leading-tight tracking-[-0.02em] text-white">{step.title}</h3>
                 <p className="max-w-md text-[14px] leading-relaxed text-slate-400">{step.detail}</p>
               </motion.div>
             </AnimatePresence>

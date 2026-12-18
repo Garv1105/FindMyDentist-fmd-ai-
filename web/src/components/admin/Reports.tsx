@@ -35,7 +35,7 @@ export function ClinicReports() {
     <div className="grid gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">Clinic reports</h1>
+          <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Clinic reports</h1>
           <p className="text-[14.5px] text-ink-3">People telling FMD a listing is wrong: someone else&apos;s clinic, closed, or wrong details. Oldest first.</p>
         </div>
         {!!counts?.overdue && <Tag tone="bad">{counts.overdue} overdue</Tag>}
@@ -58,7 +58,7 @@ export function ClinicReports() {
         <Panel className="h-[240px] motion-safe:animate-pulse" aria-busy />
       ) : rows.list.length === 0 ? (
         <Panel className="grid place-items-center p-10 text-center">
-          <p className="text-[16px] font-medium text-ink">{tab === "open" ? "No open reports" : "Nothing resolved yet"}</p>
+          <p className="text-[length:calc(16px*var(--ts))] font-medium text-ink">{tab === "open" ? "No open reports" : "Nothing resolved yet"}</p>
           <p className="text-[14px] text-ink-3">Reports about clinic listings show up here.</p>
         </Panel>
       ) : (
@@ -67,7 +67,7 @@ export function ClinicReports() {
             <button key={r.id} type="button" onClick={() => setOpened(r.id)} className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 text-left transition-colors hover:bg-[var(--surface-glass)] sm:px-5">
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="text-[15.5px] font-medium text-ink">{r.clinic_name}</span>
+                  <span className="text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{r.clinic_name}</span>
                   <Tag tone="warn">{r.reason_label}</Tag>
                   {r.open_on_clinic > 1 && <Tag tone="accent">{r.open_on_clinic} reports on this clinic</Tag>}
                   {r.overdue && (

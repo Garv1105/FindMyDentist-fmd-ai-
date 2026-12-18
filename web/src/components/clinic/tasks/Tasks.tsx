@@ -10,7 +10,7 @@ import { listTeam, type Member } from "@/sample/team";
 import { useClinic } from "../Shell";
 
 type Data = Awaited<ReturnType<typeof getTasks>>;
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const DUE: Record<string, [Tone, string]> = { overdue: ["bad", "Overdue"], today: ["warn", "Today"], "this week": ["muted", "This week"], upcoming: ["muted", "Upcoming"] };
 const seg = (on: boolean) => `rounded-full border px-3 py-1.5 text-[13.5px] ${on ? "border-[var(--accent)] bg-[var(--accent-soft)] text-ink" : "border-line text-ink-2 hover:text-ink"}`;

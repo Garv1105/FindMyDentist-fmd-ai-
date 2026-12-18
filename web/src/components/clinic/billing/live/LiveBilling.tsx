@@ -98,7 +98,7 @@ export function LiveBilling() {
           ).map(([label, v, sub]) => (
             <Panel key={label} className="p-4 sm:p-5">
               <span className="block text-[13.5px] text-ink-3">{label}</span>
-              <span className="mt-1 block text-[26px] font-light tracking-[-0.03em] text-ink sm:text-[30px]">{v}</span>
+              <span className="mt-1 block text-[length:calc(26px*var(--hs))] font-light tracking-[-0.03em] text-ink sm:text-[length:calc(30px*var(--hs))]">{v}</span>
               <span className="block text-[13.5px] text-ink-2">{sub}</span>
             </Panel>
           ))}
@@ -165,7 +165,7 @@ export function LiveBilling() {
                           className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-3 text-left sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto_auto] sm:px-5 ${on ? "lg:bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-glass)]"}`}
                         >
                           <span className="min-w-0">
-                            <span className="block truncate text-[15px] font-medium text-ink">{b.patient_name}</span>
+                            <span className="block truncate text-[length:calc(15px*var(--ts))] font-medium text-ink">{b.patient_name}</span>
                             <span className="block truncate text-[13px] text-ink-3">
                               #{b.patient_number}
                               {b.patient_phone ? ` · ${b.patient_phone}` : ""}
@@ -175,7 +175,7 @@ export function LiveBilling() {
                             <span className="block truncate text-[14.5px] text-ink">{b.invoice_number || `Bill #${b.number}`}</span>
                             <span className="block text-[13px] text-ink-3">{shortDate(b.created_at)}</span>
                           </span>
-                          <span className={`text-right text-[15px] tabular-nums ${b.status === "void" ? "text-ink-3 line-through" : "text-ink"}`}>{inrPaise(b.total_paise)}</span>
+                          <span className={`text-right text-[length:calc(15px*var(--ts))] tabular-nums ${b.status === "void" ? "text-ink-3 line-through" : "text-ink"}`}>{inrPaise(b.total_paise)}</span>
                           <span className="col-start-2 row-start-2 text-right sm:col-start-auto sm:row-start-auto">
                             <Tag tone={tone}>{label}</Tag>
                           </span>

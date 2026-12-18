@@ -106,16 +106,16 @@ export default function Trust() {
               <Pillar {...PILLARS[2]} />
             </Card>
             <Card n={4} icon={BarChart3} side="right" className="lg:col-start-3 lg:row-start-2">
-              <h3 className="text-center text-[18px] font-medium tracking-[-0.01em] text-ink">Platform integrity</h3>
+              <h3 className="text-center text-[length:calc(18px*var(--hs))] font-medium tracking-[-0.01em] text-ink">Platform integrity</h3>
               <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5">
                 {STATS.map((s) => (
                   <div key={s.label} className="text-center">
                     <dt className="sr-only">{s.label}</dt>
                     <dd>
                       {s.value ? (
-                        <span className="headline-silver block text-[34px] font-light leading-none tracking-[-0.03em] tabular-nums">{s.value}</span>
+                        <span className="headline-silver block text-[length:calc(34px*var(--hs))] font-light leading-none tracking-[-0.03em] tabular-nums">{s.value}</span>
                       ) : (
-                        <span className="block text-[26px] font-light leading-none text-[var(--fmd-text-disabled)]">
+                        <span className="block text-[length:calc(26px*var(--hs))] font-light leading-none text-[var(--fmd-text-disabled)]">
                           <span aria-hidden>-</span>
                           <span className="mt-1.5 block text-[9.5px] uppercase tracking-[0.16em] text-ink-4">Published at launch</span>
                         </span>
@@ -137,7 +137,7 @@ export default function Trust() {
 function Pillar({ title, body }: { title: string; body: string }) {
   return (
     <>
-      <h3 className="text-center text-[18px] font-medium tracking-[-0.01em] text-ink">{title}</h3>
+      <h3 className="text-center text-[length:calc(18px*var(--hs))] font-medium tracking-[-0.01em] text-ink">{title}</h3>
       <p className="mt-2.5 text-center text-[14px] leading-relaxed text-ink-3">{body}</p>
     </>
   );
@@ -160,7 +160,7 @@ function Card({ n, icon: Icon, side, className = "", children }: { n: number; ic
         <span aria-hidden className="absolute inset-x-[18%] top-0 h-px bg-[linear-gradient(90deg,transparent,rgb(165_180_252/0.45),transparent)] opacity-60 transition-opacity duration-300 group-hover:opacity-100" />
         <span
           aria-hidden
-          className={`absolute top-4 text-[26px] font-light tabular-nums tracking-[-0.02em] text-white/30 transition-colors duration-300 group-hover:text-white/55 ${side === "left" ? "left-6" : "right-6"}`}
+          className={`absolute top-4 text-[length:calc(26px*var(--hs))] font-light tabular-nums tracking-[-0.02em] text-white/30 transition-colors duration-300 group-hover:text-white/55 ${side === "left" ? "left-6" : "right-6"}`}
         >
           {String(n).padStart(2, "0")}
         </span>

@@ -38,7 +38,7 @@ function Header({ title, line, back = "/jobs/consult", backLabel = "Consultation
         ← {backLabel}
       </Link>
       <h1 className="type-display">{title}</h1>
-      {line && <p className="max-w-[600px] text-[16px] text-ink-2">{line}</p>}
+      {line && <p className="max-w-[600px] text-[length:calc(16px*var(--ts))] text-ink-2">{line}</p>}
     </header>
   );
 }
@@ -87,7 +87,7 @@ export function ConsultBoard() {
           ← FMD Jobs
         </Link>
         <h1 className="type-display">Consultation</h1>
-        <p className="max-w-[600px] text-[16px] text-ink-2">
+        <p className="max-w-[600px] text-[length:calc(16px*var(--ts))] text-ink-2">
           A specialist for a case, not a job. Clinics bring in a visiting consultant for the cases that need one; specialists list the visits they take.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -188,7 +188,7 @@ function List<T>({ items, empty, rows, children }: { /** one per line, not a gri
         ))}
       </div>
     );
-  if (!items.length) return <p className="card px-6 py-14 text-center text-[16px] font-semibold text-ink">{empty}</p>;
+  if (!items.length) return <p className="card px-6 py-14 text-center text-[length:calc(16px*var(--ts))] font-semibold text-ink">{empty}</p>;
   return <ul className={rows ? "grid gap-4" : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"}>{items.map((x) => children(x))}</ul>;
 }
 
@@ -224,23 +224,23 @@ function CaseCard({ c, onOpen }: { c: ConsultCase; onOpen: () => void }) {
         className="card group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-4 p-4 text-left transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:grid-cols-[160px_minmax(0,1fr)_190px_140px_auto] lg:pr-6"
       >
         <span className="col-span-2 flex items-center justify-between gap-2 rounded-[14px] bg-[var(--midnight)] px-4 py-3 text-white lg:col-span-1 lg:min-h-[92px] lg:flex-col lg:items-start lg:justify-center lg:gap-1">
-          <span className="text-[15.5px] font-semibold leading-tight">{SPECIALTIES[c.specialty]}</span>
+          <span className="text-[length:calc(15.5px*var(--ts))] font-semibold leading-tight">{SPECIALTIES[c.specialty]}</span>
           <span className="shrink-0 text-[13.5px] text-white/85">
             {c.cases} case{c.cases > 1 ? "s" : ""}
           </span>
         </span>
         <span className="col-span-2 grid gap-1.5 lg:col-span-1">
-          <span className="text-[18px] font-semibold leading-snug tracking-[-0.015em] text-ink [text-wrap:balance]">{c.procedure}</span>
+          <span className="text-[length:calc(18px*var(--hs))] font-semibold leading-snug tracking-[-0.015em] text-ink [text-wrap:balance]">{c.procedure}</span>
           <span className="flex items-center gap-1.5 text-[14.5px] text-ink-3">
             <Hospital aria-hidden className="size-4 shrink-0" strokeWidth={1.75} /> {c.clinic.name}, {c.area}
           </span>
         </span>
-        <span className="text-[15px] font-medium leading-snug text-ink">{c.when || "Ask the clinic"}</span>
+        <span className="text-[length:calc(15px*var(--ts))] font-medium leading-snug text-ink">{c.when || "Ask the clinic"}</span>
         <span className="grid justify-items-end text-right">
-          <span className="text-[22px] font-bold leading-tight tabular-nums tracking-[-0.015em] text-ink">{fee}</span>
+          <span className="text-[length:calc(22px*var(--hs))] font-bold leading-tight tabular-nums tracking-[-0.015em] text-ink">{fee}</span>
           <span className="text-[14px] text-ink-3">{basis}</span>
         </span>
-        <span className="col-span-2 grid min-h-11 place-items-center rounded-xl border-[1.5px] border-[var(--text-primary)] px-5 text-[15px] font-semibold text-ink transition-colors group-hover:bg-[var(--text-primary)] group-hover:text-[var(--surface)] lg:col-span-1">
+        <span className="col-span-2 grid min-h-11 place-items-center rounded-xl border-[1.5px] border-[var(--text-primary)] px-5 text-[length:calc(15px*var(--ts))] font-semibold text-ink transition-colors group-hover:bg-[var(--text-primary)] group-hover:text-[var(--surface)] lg:col-span-1">
           View
         </span>
       </button>
@@ -255,7 +255,7 @@ function ConsultantCard({ d, onOpen }: { d: Consultant; onOpen: () => void }) {
         <span className="flex items-center gap-3.5">
           <Monogram name={d.name} size={48} />
           <span className="grid min-w-0 gap-0.5">
-            <span className="truncate text-[16.5px] font-semibold tracking-[-0.015em] text-ink">{d.name}</span>
+            <span className="truncate text-[length:calc(16.5px*var(--ts))] font-semibold tracking-[-0.015em] text-ink">{d.name}</span>
             <span className="truncate text-[14px] text-ink-3">
               {SPECIALTIES[d.specialty]} · {d.cities[0]}
               {d.cities.length > 1 && ` +${d.cities.length - 1}`}
@@ -276,7 +276,7 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[128px_minmax(0,1fr)] sm:gap-4">
       <dt className="text-[13.5px] text-ink-3">{k}</dt>
-      <dd className="text-[15px] leading-[1.5] text-ink">{children}</dd>
+      <dd className="text-[length:calc(15px*var(--ts))] leading-[1.5] text-ink">{children}</dd>
     </div>
   );
 }
@@ -289,7 +289,7 @@ function CaseDetail({ c, viewer, onOffer, onClose }: { c: ConsultCase; viewer: V
     <Sheet title={c.procedure} onClose={onClose}>
       <div className="type-read grid gap-5">
         <div className="grid gap-1">
-          <p className="text-[15px] text-ink-2">
+          <p className="text-[length:calc(15px*var(--ts))] text-ink-2">
             {c.clinic.name} · {c.area}, {c.clinic.city}
           </p>
           <p className="text-[14px] text-ink-3">
@@ -324,14 +324,14 @@ function ConsultantDetail({ d, viewer, onAsk, onClose }: { d: Consultant; viewer
         <div className="flex items-center gap-4">
           <Monogram name={d.name} size={56} />
           <div className="grid gap-0.5">
-            <p className="text-[15px] font-medium text-ink">{SPECIALTIES[d.specialty]}</p>
+            <p className="text-[length:calc(15px*var(--ts))] font-medium text-ink">{SPECIALTIES[d.specialty]}</p>
             <p className="text-[14px] text-ink-3">
               {d.qualification} · {d.years} years
             </p>
           </div>
         </div>
         <Fee pay={d.pay} size={26} />
-        {d.bio && <p className="max-w-[60ch] text-[15px] leading-[1.55] text-ink-2">{d.bio}</p>}
+        {d.bio && <p className="max-w-[60ch] text-[length:calc(15px*var(--ts))] leading-[1.55] text-ink-2">{d.bio}</p>}
         <dl>
           <Row k="Takes on">{d.procedures.join(", ")}</Row>
           <Row k="Visits">{d.cities.join(", ")}</Row>
@@ -419,7 +419,7 @@ function RequestRow({ r, viewer, children }: { r: ConsultRequest; viewer: Viewer
           {r.status === "pending" && <Tag tone="warn">Waiting for an answer</Tag>}
           <Tag tone="muted">{SPECIALTIES[r.consultant.specialty]}</Tag>
         </div>
-        <p className="text-[16px] font-bold text-ink">{r.procedure}</p>
+        <p className="text-[length:calc(16px*var(--ts))] font-bold text-ink">{r.procedure}</p>
         <p className="text-[14px] text-ink-2">
           {when(r)} · {r.minutes} min · {asConsultant ? `at ${r.clinic.name}, ${r.clinic.city}` : `with ${r.consultant.name}`}
         </p>
@@ -488,7 +488,7 @@ export function ConsultMine() {
 function Section({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) {
   return (
     <section className="grid gap-3">
-      <h2 className="text-[20px] font-bold tracking-[-0.01em] text-ink">{title}</h2>
+      <h2 className="text-[length:calc(20px*var(--hs))] font-bold tracking-[-0.01em] text-ink">{title}</h2>
       {children.length ? <ul className="grid gap-3">{children}</ul> : <p className="text-[14.5px] text-ink-3">{empty}</p>}
     </section>
   );
@@ -536,7 +536,7 @@ function FormShell({ title, line, can, cannot, err, busy, onSubmit, children }: 
     <div className="grid max-w-[640px] gap-8 pb-10">
       <Header title={title} line={line} />
       {!can ? (
-        <p className="card px-6 py-8 text-[15px] text-ink-2">{cannot}</p>
+        <p className="card px-6 py-8 text-[length:calc(15px*var(--ts))] text-ink-2">{cannot}</p>
       ) : (
         <form onSubmit={onSubmit} className="card grid gap-4 p-6">
           {children}
@@ -670,7 +670,7 @@ export function ConsultAppointments({ userId }: { userId: string }) {
   return (
     <section className="card grid gap-3 p-5" aria-labelledby="consult-appts">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="consult-appts" className="text-[17px] font-bold text-ink">
+        <h2 id="consult-appts" className="text-[length:calc(17px*var(--ts))] font-bold text-ink">
           Consultation appointments
         </h2>
         <Link href="/jobs/consult/mine" className="text-[13.5px] font-semibold text-[var(--accent)]">

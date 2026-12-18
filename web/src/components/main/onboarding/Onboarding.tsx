@@ -94,7 +94,7 @@ export function Onboarding() {
                   >
                     <input type="radio" name="account-type" value={t} checked={on} onChange={() => setType(t)} className="sr-only" />
                     <span className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2.5 text-[15.5px] font-medium text-ink">
+                      <span className="flex items-center gap-2.5 text-[length:calc(15.5px*var(--ts))] font-medium text-ink">
                         <Icon className="size-[18px]" strokeWidth={1.5} />
                         {ACCOUNT_TYPES[t].label}
                       </span>

@@ -18,8 +18,8 @@ export default function Page() {
         <ArrowLeft className="size-4" strokeWidth={1.9} aria-hidden /> Find a dentist
       </Link>
       <header className="grid gap-2">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink sm:text-[32px]">How FMD orders results</h1>
-        <p className="text-[15.5px] leading-relaxed text-ink-3">What decides which dentists you see when you search, and in what order.</p>
+        <h1 className="text-[length:calc(28px*var(--hs))] font-semibold tracking-[-0.02em] text-ink sm:text-[length:calc(32px*var(--hs))]">How FMD orders results</h1>
+        <p className="text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink-3">What decides which dentists you see when you search, and in what order.</p>
       </header>
 
       <Section icon={Ban} title="No dentist can pay to rank higher" lead>
@@ -68,8 +68,8 @@ export default function Page() {
 
 function Section({ icon: Icon, title, lead = false, children }: { icon: LucideIcon; title: string; lead?: boolean; children: ReactNode }) {
   return (
-    <Panel as="section" className={`grid gap-3 p-5 text-[15px] leading-relaxed text-ink-2 sm:p-6 ${lead ? "border-[color-mix(in_srgb,var(--accent)_40%,transparent)]" : ""}`}>
-      <h2 className="flex items-center gap-2.5 text-[17px] font-semibold text-ink">
+    <Panel as="section" className={`grid gap-3 p-5 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2 sm:p-6 ${lead ? "border-[color-mix(in_srgb,var(--accent)_40%,transparent)]" : ""}`}>
+      <h2 className="flex items-center gap-2.5 text-[length:calc(17px*var(--ts))] font-semibold text-ink">
         <Icon className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.75} aria-hidden /> {title}
       </h2>
       {children}

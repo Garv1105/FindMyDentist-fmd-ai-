@@ -235,7 +235,7 @@ export function ScholarShell({ children }: { children: ReactNode }) {
           <div className="grid gap-1">
             {CREATE.map((c) => (
               <Link key={c.href} href={c.href} onClick={() => setSheet(null)} className="rounded-xl px-3 py-3 hover:bg-[var(--surface-glass)]">
-                <span className="block text-[15px] font-semibold text-ink">{c.label}</span>
+                <span className="block text-[length:calc(15px*var(--ts))] font-semibold text-ink">{c.label}</span>
                 <span className="block text-[13px] text-ink-3">{c.hint}</span>
               </Link>
             ))}

@@ -47,7 +47,7 @@ export function Sheet({ title, onClose, children, wide = false }: { title: strin
         className={`app-panel app-solid max-h-[92dvh] w-full overflow-y-auto rounded-b-none p-5 sm:rounded-b-[22px] sm:p-6 ${wide ? "max-w-[620px]" : "max-w-[520px]"}`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-[19px] font-medium text-ink">
+          <h2 id={titleId} className="text-[length:calc(19px*var(--hs))] font-medium text-ink">
             {title}
           </h2>
           <IconButton label="Close" data-close className="size-9" onClick={onClose}>
@@ -73,4 +73,4 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const fieldCls =
-  "h-11 w-full rounded-2xl border border-line-strong bg-[var(--surface-glass)] px-3.5 text-[15px] text-ink transition-colors placeholder:text-ink-3 focus:border-[var(--accent)] [color-scheme:dark]";
+  "h-11 w-full rounded-2xl border border-line-strong bg-[var(--surface-glass)] px-3.5 text-[length:calc(15px*var(--ts))] text-ink transition-colors placeholder:text-ink-3 focus:border-[var(--accent)] [color-scheme:dark]";

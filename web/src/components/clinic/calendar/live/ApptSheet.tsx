@@ -63,7 +63,7 @@ export function ApptSheet({ clinicId, appt: first, cal, base, onClose, onChanged
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[var(--tone-warn)]" strokeWidth={1.75} /> {FLAG[a.flag]}. Move or cancel it.
         </p>
       )}
-      <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[15px]">
+      <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[length:calc(15px*var(--ts))]">
         <dt className="text-ink-3">Time</dt>
         <dd className="text-ink">
           {new Date(a.starts_at).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: tz })} · {clock(a.starts_at, tz)} – {clock(a.ends_at, tz)} · {minutesOf(a)} min
@@ -261,7 +261,7 @@ function VisitPanel({ clinicId, apptId, onFinished }: { clinicId: string; apptId
   const stages = v.stages.filter((s) => v.can_see_clinical || !s.clinical);
   return (
     <section className="mt-6 border-t border-line pt-5" aria-label="Visit">
-      <h3 className="mb-1 flex items-baseline justify-between text-[16px] font-medium text-ink">
+      <h3 className="mb-1 flex items-baseline justify-between text-[length:calc(16px*var(--ts))] font-medium text-ink">
         Visit
         <span className="text-[13px] font-normal text-ink-3">
           {stages.filter((s) => s.status === "done" || s.status === "skipped").length} of {stages.length} done

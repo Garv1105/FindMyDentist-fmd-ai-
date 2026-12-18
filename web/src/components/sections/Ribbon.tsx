@@ -20,7 +20,7 @@ function Points({ copy }: { copy?: boolean }) {
         <li key={strong} className="flex shrink-0 items-center">
           <span className="flex items-center gap-3 whitespace-nowrap px-7 sm:px-9">
             <Icon className="size-[22px] shrink-0 text-[rgb(var(--horizon-rgb)/0.75)]" strokeWidth={1.4} />
-            <span className="text-[17px] tracking-[-0.015em] sm:text-[20px]">
+            <span className="text-[length:calc(17px*var(--ts))] tracking-[-0.015em] sm:text-[length:calc(20px*var(--hs))]">
               <span className="font-medium text-ink">{strong}</span> <span className="font-light text-ink-3">{rest}</span>
             </span>
           </span>
@@ -38,7 +38,7 @@ export default function Ribbon() {
     <section aria-labelledby="ribbon-title" className="relative isolate pb-4 pt-24 sm:pb-6 sm:pt-36">
       {/* the hero's last frame ends on a hard edge; this veil, drawn over its bottom, lets it fade into the page */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 h-40 bg-[linear-gradient(180deg,transparent,var(--background))]" />
-      <p id="ribbon-title" className="mx-auto max-w-[680px] px-6 text-center text-[14.5px] leading-relaxed text-ink-3 sm:text-[16px]">
+      <p id="ribbon-title" className="mx-auto max-w-[680px] px-6 text-center text-[14.5px] leading-relaxed text-ink-3 sm:text-[length:calc(16px*var(--ts))]">
         Built for every dental need: patients, dentists, clinics and students.
       </p>
 

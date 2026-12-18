@@ -19,7 +19,7 @@ const KINDS: { id: StudyKind; label: string; lede: string }[] = [
   { id: "plan", label: "Revision plan", lede: "A day-by-day plan up to your exam, one topic a day, with the last day to revise everything." },
 ];
 const isKind = (k: string | undefined): k is StudyKind => KINDS.some((x) => x.id === k);
-const selectCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[15px] text-ink";
+const selectCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(15px*var(--ts))] text-ink";
 
 function Setup({ kind }: { kind: StudyKind }) {
   const s = useScholar()!;
@@ -64,7 +64,7 @@ function Setup({ kind }: { kind: StudyKind }) {
             <fieldset className="grid gap-2">
               <legend className="mb-1 text-[14px] text-ink-2">Topics to cover</legend>
               {TOPICS.map((t) => (
-                <label key={t.id} className="flex items-center gap-2.5 text-[15px] text-ink-2">
+                <label key={t.id} className="flex items-center gap-2.5 text-[length:calc(15px*var(--ts))] text-ink-2">
                   <input type="checkbox" checked={picked.includes(t.title)} onChange={(e) => setPicked(e.target.checked ? [...picked, t.title] : picked.filter((x) => x !== t.title))} className="size-4" />
                   {t.title}
                 </label>
@@ -84,7 +84,7 @@ function Setup({ kind }: { kind: StudyKind }) {
           </label>
         )}
         {pics > 0 && (
-          <label className="flex items-center gap-2.5 text-[15px] text-ink-2">
+          <label className="flex items-center gap-2.5 text-[length:calc(15px*var(--ts))] text-ink-2">
             <input type="checkbox" checked={pictures} onChange={(e) => setPictures(e.target.checked)} className="size-4" />
             Add {pics} picture {pics === 1 ? "question" : "questions"} (clinical photos)
           </label>
@@ -111,7 +111,7 @@ function Quiz({ item, save }: { item: Item<QuizData>; save: (d: QuizData) => voi
     const r = scoreQuiz(d.questions, d.picks);
     return (
       <div className="grid gap-6">
-        <p className="sch-serif text-[26px] font-semibold text-ink" role="status">
+        <p className="sch-serif text-[length:calc(26px*var(--hs))] font-semibold text-ink" role="status">
           {r.correct} of {r.total} right
         </p>
         {r.wrong.length > 0 && (
@@ -124,7 +124,7 @@ function Quiz({ item, save }: { item: Item<QuizData>; save: (d: QuizData) => voi
                     <QuestionImage image={d.questions[i].image!} compact />
                   </div>
                 )}
-                <p className="sch-serif text-[17px] text-ink">{d.questions[i].q}</p>
+                <p className="sch-serif text-[length:calc(17px*var(--ts))] text-ink">{d.questions[i].q}</p>
                 <p className="mt-1 text-[14.5px] text-ink-2">
                   Answer: <b>{d.questions[i].options[d.questions[i].answer]}</b>. {d.questions[i].why}
                 </p>
@@ -158,14 +158,14 @@ function Quiz({ item, save }: { item: Item<QuizData>; save: (d: QuizData) => voi
         <span className="mb-2 block text-[13.5px] font-medium text-ink-2">
           Question {at + 1} of {d.questions.length}
         </span>
-        <span className="sch-serif block text-[21px] font-semibold leading-snug text-ink sm:text-[24px]">{q.q}</span>
+        <span className="sch-serif block text-[length:calc(21px*var(--hs))] font-semibold leading-snug text-ink sm:text-[length:calc(24px*var(--hs))]">{q.q}</span>
       </legend>
       {q.image && <QuestionImage image={q.image} />}
       {q.options.map((o, i) => {
         const right = checked && i === q.answer;
         const wrong = checked && i === pick && pick !== q.answer;
         return (
-          <label key={i} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[15.5px] ${right ? "border-[var(--accent)] text-ink" : wrong ? "border-[var(--sch-amber)] text-ink" : "border-line text-ink-2"}`}>
+          <label key={i} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[length:calc(15.5px*var(--ts))] ${right ? "border-[var(--accent)] text-ink" : wrong ? "border-[var(--sch-amber)] text-ink" : "border-line text-ink-2"}`}>
             <input type="radio" name="q" checked={pick === i} disabled={checked} onChange={() => setPick(i)} className="size-4" />
             <span className="flex-1">{o}</span>
             {right && <span className="text-[13px] font-semibold text-[var(--accent)]">Correct answer</span>}
@@ -174,7 +174,7 @@ function Quiz({ item, save }: { item: Item<QuizData>; save: (d: QuizData) => voi
         );
       })}
       {checked && (
-        <p className="sch-serif text-[16.5px] leading-relaxed text-ink-2" role="status">
+        <p className="sch-serif text-[length:calc(16.5px*var(--ts))] leading-relaxed text-ink-2" role="status">
           {pick === q.answer ? "Right. " : "Not quite. "}
           {q.why}
         </p>
@@ -224,7 +224,7 @@ function FlipCard({ front, back, left, note, onRate }: { front: string; back: st
         aria-label={flipped ? "Card back. Press to see the front." : "Card front. Press to see the answer."}
         className="grid min-h-[220px] place-items-center rounded-2xl border border-line bg-[var(--surface)] p-8 text-center"
       >
-        <span className={`sch-serif ${flipped ? "text-[18px] text-ink-2" : "text-[22px] font-semibold text-ink"}`} aria-live="polite">
+        <span className={`sch-serif ${flipped ? "text-[length:calc(18px*var(--hs))] text-ink-2" : "text-[length:calc(22px*var(--hs))] font-semibold text-ink"}`} aria-live="polite">
           {flipped ? back : front}
         </span>
       </button>
@@ -261,7 +261,7 @@ function Cards({ item, save }: { item: Item<CardsData>; save: (d: CardsData) => 
     const next = Object.values(d.sched ?? {}).map((x) => x.due).filter((x) => x > today).sort()[0];
     return (
       <div className="grid gap-4">
-        <p className="sch-serif text-[24px] font-semibold text-ink" role="status">
+        <p className="sch-serif text-[length:calc(24px*var(--hs))] font-semibold text-ink" role="status">
           All {d.cards.length} cards done.
         </p>
         <p className="text-[14.5px] text-ink-3">{d.state.again.length ? `You went back to cards ${d.state.again.length} time${d.state.again.length === 1 ? "" : "s"}.` : "You knew every one first time."}</p>
@@ -294,11 +294,11 @@ function Review() {
       setTomorrow(dueOn(items, addDays(today, 1)));
     });
   }, [userId, today]);
-  if (queue === null) return <p className="text-[15px] text-ink-3">Loading…</p>;
+  if (queue === null) return <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading…</p>;
   if (!queue.length)
     return (
       <div className="grid gap-4">
-        <p className="sch-serif text-[24px] font-semibold text-ink" role="status">
+        <p className="sch-serif text-[length:calc(24px*var(--hs))] font-semibold text-ink" role="status">
           {total ? `All ${total} due cards reviewed.` : "Nothing due today."}
         </p>
         <p className="max-w-[60ch] text-[14.5px] text-ink-3">
@@ -341,7 +341,7 @@ function DueBanner() {
   if (!n) return null;
   return (
     <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--accent)_22%,transparent)] bg-[var(--accent-soft)] px-5 py-4">
-      <p className="text-[15px] text-ink">
+      <p className="text-[length:calc(15px*var(--ts))] text-ink">
         <b className="font-semibold tabular-nums">{n}</b> {n === 1 ? "card is" : "cards are"} due for review today.
       </p>
       <Link href="/scholar/study/flashcards?review=due" className="inline-flex h-10 items-center rounded-full bg-[var(--button-primary)] px-5 text-[14px] font-semibold text-[var(--button-primary-fg)]">
@@ -378,7 +378,7 @@ function Plan({ item, save }: { item: Item<PlanData>; save: (d: PlanData) => voi
             <label className="flex cursor-pointer items-baseline gap-3 py-3">
               <input type="checkbox" checked={day.done} onChange={(e) => save({ ...d, days: d.days.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)) })} className="size-4 translate-y-0.5" />
               <span className="w-[110px] shrink-0 text-[13.5px] text-ink-3">{new Date(`${day.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span>
-              <span className={`sch-serif text-[16.5px] ${day.done ? "text-ink-4 line-through" : "text-ink"}`}>{day.topics.join(", ")}</span>
+              <span className={`sch-serif text-[length:calc(16.5px*var(--ts))] ${day.done ? "text-ink-4 line-through" : "text-ink"}`}>{day.topics.join(", ")}</span>
             </label>
           </li>
         ))}
@@ -432,7 +432,7 @@ export function StudyPage() {
           <Setup kind={kind} />
         </>
       ) : item === undefined ? (
-        <p className="text-[15px] text-ink-3">Loading…</p>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading…</p>
       ) : item === null ? (
         <Notice kind="error">That study set no longer exists.</Notice>
       ) : (

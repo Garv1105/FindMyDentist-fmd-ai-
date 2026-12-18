@@ -66,7 +66,7 @@ function Frame({ tool, title, intro, label, children }: { tool: string; title: s
         <Link href="/assistant" aria-label="Back to FMD AI" title="FMD AI" className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-[var(--surface-glass)]">
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Link>
-        <h1 className="mr-auto text-[22px] font-semibold text-ink">{title}</h1>
+        <h1 className="mr-auto text-[length:calc(22px*var(--hs))] font-semibold text-ink">{title}</h1>
         <Tag tone="muted">Demo · saved in this browser</Tag>
       </div>
       <p className="-mt-2 text-[14px] text-ink-3">{intro}</p>
@@ -98,7 +98,7 @@ function Card({ title, note, children }: { title: string; note?: ReactNode; chil
   return (
     <section className="grid gap-4 rounded-2xl border border-line bg-[var(--surface)] p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[16px] font-semibold text-ink">{title}</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-semibold text-ink">{title}</h2>
         {note && <span className="text-[12.5px] text-ink-3">{note}</span>}
       </div>
       {children}
@@ -140,7 +140,7 @@ export function ToolPage() {
   if (tool === "history") return <HistoryTool me={me} />;
   return (
     <Panel className="grid justify-items-start gap-3 p-6">
-      <h1 className="text-[19px] font-medium text-ink">That tool doesn&apos;t exist</h1>
+      <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">That tool doesn&apos;t exist</h1>
       <ButtonLink href="/assistant" variant="secondary">
         FMD AI
       </ButtonLink>
@@ -239,8 +239,8 @@ function BudgetTool({ me }: { me: Me }) {
           ))}
         </dl>
         <div className="flex items-baseline justify-between gap-2 border-t border-dashed border-line-strong px-4 py-4 sm:px-5">
-          <span className="text-[15px] font-semibold text-ink">You may pay (estimate)</span>
-          <span className="text-[26px] font-bold tracking-[-0.01em] text-ink">{rupees(t.you)}</span>
+          <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">You may pay (estimate)</span>
+          <span className="text-[length:calc(26px*var(--hs))] font-bold tracking-[-0.01em] text-ink">{rupees(t.you)}</span>
         </div>
       </section>
 
@@ -283,7 +283,7 @@ function InsuranceTool({ me }: { me: Me }) {
           <span className="grid size-12 place-items-center rounded-full bg-sky-500/15 text-sky-400">
             <FileUp className="size-6" strokeWidth={1.75} />
           </span>
-          <span className="text-[15px] font-semibold text-ink">{file ? "Choose another file" : "Choose a file"}</span>
+          <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">{file ? "Choose another file" : "Choose a file"}</span>
           <span className="text-[12.5px] text-ink-3">PDF, JPG or PNG</span>
           <input type="file" accept="application/pdf,image/jpeg,image/png" className="sr-only" onChange={(e) => setFile(e.target.files?.[0]?.name ?? null)} />
         </label>
@@ -385,7 +385,7 @@ function RemindersTool({ me }: { me: Me }) {
                   <Bell className="size-5" strokeWidth={1.75} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-[15px] font-medium ${r.on ? "text-ink" : "text-ink-3 line-through"}`}>{r.title}</span>
+                  <span className={`block truncate text-[length:calc(15px*var(--ts))] font-medium ${r.on ? "text-ink" : "text-ink-3 line-through"}`}>{r.title}</span>
                   <span className="block text-[13px] text-ink-3">
                     {repeatText(r)}
                     {r.on ? "" : " · paused"}
@@ -564,7 +564,7 @@ export function ReportSummaryPanel({ recordId }: { recordId: string }) {
   const explain = async () => (setOpen(true), setS(await summarise(recordId)));
   return (
     <Panel className="grid gap-3 p-5">
-      <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink">
+      <h2 className="flex items-center gap-2 text-[length:calc(15px*var(--ts))] font-medium text-ink">
         <Sparkles className="size-4" strokeWidth={1.75} /> Plain-language summary
       </h2>
       {!open ? (

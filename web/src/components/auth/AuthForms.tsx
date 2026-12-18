@@ -49,11 +49,11 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
           </Link>
           <div className="grid max-w-[480px] gap-7">
             <div className="grid gap-4">
-              <h2 className="text-[44px] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+              <h2 className="text-[length:calc(44px*var(--hs))] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
                 Your dental care,{" "}
                 <span className="bg-gradient-to-r from-[var(--headline-accent)] to-[var(--accent)] bg-clip-text text-transparent [--solid:#8fb0ff]">in one place.</span>
               </h2>
-              <p className="text-[16px] leading-relaxed text-ink-3">Find dentists you can trust, ask questions in plain words and keep your records safe, with one account for FMD and FMD Clinic.</p>
+              <p className="text-[length:calc(16px*var(--ts))] leading-relaxed text-ink-3">Find dentists you can trust, ask questions in plain words and keep your records safe, with one account for FMD and FMD Clinic.</p>
             </div>
             <ul className="grid gap-4">
               {BENEFITS.map(([Icon, head, line]) => (
@@ -62,7 +62,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
                     <Icon className="size-5" strokeWidth={1.75} />
                   </span>
                   <span className="pt-0.5">
-                    <span className="block text-[15.5px] font-semibold text-ink">{head}</span>
+                    <span className="block text-[length:calc(15.5px*var(--ts))] font-semibold text-ink">{head}</span>
                     <span className="mt-0.5 block text-[14px] text-ink-3">{line}</span>
                   </span>
                 </li>
@@ -113,8 +113,8 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
           </div>
           <div className="mx-auto my-auto w-full max-w-[420px] py-10">
             <div key={title} className="fmd-rise">
-              <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">{title}</h1>
-              {text && <p className="mt-2 text-[15px] leading-relaxed text-ink-3">{text}</p>}
+              <h1 className="text-[length:calc(28px*var(--hs))] font-semibold tracking-[-0.02em] text-ink">{title}</h1>
+              {text && <p className="mt-2 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-3">{text}</p>}
             </div>
             <div className="mt-8">{children}</div>
             {footer && <p className="mt-8 border-t border-line pt-6 text-center text-[14.5px] text-ink-3">{footer}</p>}
@@ -146,7 +146,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
             <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} priority className="h-11 w-auto" />
           </Link>
           <Panel className="p-6 shadow-[0_20px_60px_var(--shadow)] sm:p-8">
-            <h1 className="text-[24px] font-semibold tracking-[-0.01em] text-ink">{title}</h1>
+            <h1 className="text-[length:calc(24px*var(--hs))] font-semibold tracking-[-0.01em] text-ink">{title}</h1>
             {text && <p className="mt-1.5 text-[14.5px] text-ink-3">{text}</p>}
             <div className="mt-6">{children}</div>
           </Panel>
@@ -210,12 +210,12 @@ function IdField({ value, onChange, glow = false }: { value: string; onChange: (
         {email ? (
           <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ink-3" strokeWidth={1.75} />
         ) : (
-          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-2.5 pl-3.5 text-[15px] font-medium text-ink-2">
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-2.5 pl-3.5 text-[length:calc(15px*var(--ts))] font-medium text-ink-2">
             +91 <span className="h-5 w-px bg-[var(--border-strong)]" />
           </span>
         )}
         <input
-          className={`${fieldCls} ${glow ? "h-14 !rounded-[18px] !border-transparent !bg-[var(--background)] text-[17px]" : "h-12 text-[15.5px]"} ${email ? "pl-11" : "pl-[66px]"}`}
+          className={`${fieldCls} ${glow ? "h-14 !rounded-[18px] !border-transparent !bg-[var(--background)] text-[length:calc(17px*var(--ts))]" : "h-12 text-[length:calc(15.5px*var(--ts))]"} ${email ? "pl-11" : "pl-[66px]"}`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete="username"
@@ -231,7 +231,7 @@ function IdField({ value, onChange, glow = false }: { value: string; onChange: (
 
 const linkCls = "font-semibold text-[var(--accent)] underline-offset-4 hover:underline";
 /** the one big action on each step */
-const primary = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[15px] font-semibold text-white transition-[background-color,opacity] hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] disabled:cursor-not-allowed disabled:opacity-45";
+const primary = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[length:calc(15px*var(--ts))] font-semibold text-white transition-[background-color,opacity] hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] disabled:cursor-not-allowed disabled:opacity-45";
 const big = `${fieldCls} h-12 pl-11`;
 
 /** an input with an icon inside it, on the left */
@@ -390,7 +390,7 @@ export function OtpStep({
             <span
               key={i}
               aria-hidden
-              className={`grid h-14 place-items-center rounded-xl border text-[22px] font-semibold text-ink transition-colors ${
+              className={`grid h-14 place-items-center rounded-xl border text-[length:calc(22px*var(--hs))] font-semibold text-ink transition-colors ${
                 i === code.length && code.length < 6 ? "border-[var(--accent)] bg-[var(--accent-soft)]" : code[i] ? "border-line-strong bg-ink/[0.06]" : "border-line bg-[var(--surface-glass)]"
               }`}
             >
@@ -510,7 +510,7 @@ export function LoginForm() {
                   {demoBusy === a.phone ? <Loader2 className="size-4 animate-spin" strokeWidth={2} /> : initials(a.full_name)}
                 </span>
                 <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-[15px] font-semibold text-ink">{a.full_name}</span>
+                  <span className="block truncate text-[length:calc(15px*var(--ts))] font-semibold text-ink">{a.full_name}</span>
                   <span className="mt-0.5 block truncate text-[13px] text-ink-3">{demoRole(a)}</span>
                 </span>
                 <ArrowRight className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
@@ -527,7 +527,7 @@ export function LoginForm() {
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[12px] font-semibold text-white">{u.initials}</span>
                 <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-[15px] font-semibold text-ink">{u.name}</span>
+                  <span className="block truncate text-[length:calc(15px*var(--ts))] font-semibold text-ink">{u.name}</span>
                   <span className="mt-0.5 block truncate text-[13px] text-ink-3">{u.title}, FMD Clinic</span>
                 </span>
                 <ArrowRight className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
@@ -755,7 +755,7 @@ export function RegisterForm() {
                         <Icon aria-hidden className="size-5" strokeWidth={1.75} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] font-semibold text-ink">{ACCOUNT_TYPES[t].label}</span>
+                        <span className="block text-[length:calc(15px*var(--ts))] font-semibold text-ink">{ACCOUNT_TYPES[t].label}</span>
                         <span className="block text-[12.5px] leading-snug text-ink-3">{ACCOUNT_TYPES[t].blurb}</span>
                       </span>
                       {on && <Check aria-hidden className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={2.25} />}
@@ -781,7 +781,7 @@ export function RegisterForm() {
             </Field>
             <Field label="Mobile number" hint="Indian numbers only for now.">
               <span className="relative block">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 border-r border-line-strong pr-2.5 text-[15px] font-medium text-ink-2">+91</span>
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 border-r border-line-strong pr-2.5 text-[length:calc(15px*var(--ts))] font-medium text-ink-2">+91</span>
                 <input
                   className={`${fieldCls} h-12 pl-[60px]`}
                   value={f.phone}

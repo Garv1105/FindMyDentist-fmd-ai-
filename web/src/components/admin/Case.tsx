@@ -26,7 +26,7 @@ const EVIDENCE: [Evidence, string][] = [
   ["council_call", "A phone call to the council"],
 ];
 const pct = (n: number | null) => (n === null ? "–" : `${Math.round(n)}%`);
-const h2 = "text-[16px] font-medium text-ink";
+const h2 = "text-[length:calc(16px*var(--ts))] font-medium text-ink";
 
 /** One verification case: everything to check, the documents, the identity result, its history, and the decision. */
 export function Case() {
@@ -49,7 +49,7 @@ export function Case() {
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2.5 text-[26px] font-semibold tracking-[-0.015em] text-ink">
+          <h1 className="flex flex-wrap items-center gap-2.5 text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">
             {c.dentist_name} <Tag tone={tone}>{label}</Tag>
             {c.resubmitted && <Tag tone="accent">Sent again</Tag>}
           </h1>
@@ -68,7 +68,7 @@ export function Case() {
 
       {c.flags.length > 0 && (
         <Panel as="section" className="grid gap-2 border-[color-mix(in_srgb,var(--tone-warn)_45%,transparent)] p-4">
-          <h2 className="flex items-center gap-2 text-[15px] font-medium text-[var(--tone-warn)]">
+          <h2 className="flex items-center gap-2 text-[length:calc(15px*var(--ts))] font-medium text-[var(--tone-warn)]">
             <AlertTriangle className="size-4" strokeWidth={2} /> To weigh before deciding
           </h2>
           <ul className="grid list-disc gap-1 pl-6 text-[14px] text-ink-2">
@@ -111,7 +111,7 @@ export function Case() {
             <ul className="grid gap-3">
               {c.qualifications.map((q) => (
                 <li key={q.id} className="grid gap-2 rounded-2xl border border-line p-3">
-                  <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-ink">
+                  <p className="flex flex-wrap items-center gap-2 text-[length:calc(15px*var(--ts))] font-medium text-ink">
                     {q.degree}
                     {q.specialty_name ? ` in ${q.specialty_name}` : ""}
                     {q.carried_over && <Tag tone="ok">Verified before</Tag>}

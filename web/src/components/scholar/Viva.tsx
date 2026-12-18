@@ -17,7 +17,7 @@ const STYLES: { id: VivaStyle; label: string }[] = [
   { id: "standard", label: "Standard" },
   { id: "strict", label: "Strict" },
 ];
-const selectCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[15px] text-ink";
+const selectCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(15px*var(--ts))] text-ink";
 
 /* the browser's own speech recognition, as FMD AI uses it (components/main/assistant/Chat.tsx); nothing goes to FMD */
 type Recognition = { lang: string; interimResults: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
@@ -130,7 +130,7 @@ export function VivaSetup() {
             </div>
           </fieldset>
           {canSpeakAloud() && (
-            <label className="flex items-start gap-2.5 text-[15px] text-ink-2">
+            <label className="flex items-start gap-2.5 text-[length:calc(15px*var(--ts))] text-ink-2">
               <input type="checkbox" checked={!!cfg.spoken} onChange={(e) => setCfg({ ...cfg, spoken: e.target.checked })} className="mt-1 size-4" />
               <span>
                 Spoken viva
@@ -218,7 +218,7 @@ export function VivaSession() {
   }, [live, promptAt]);
   useEffect(() => () => rec.current?.stop(), []);
   if (!s) return null;
-  if (item === undefined) return <p className="text-[15px] text-ink-3">Loading…</p>;
+  if (item === undefined) return <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading…</p>;
   if (item === null) return <Notice kind="error">That viva session no longer exists.</Notice>;
 
   const v = item.data;
@@ -251,13 +251,13 @@ export function VivaSession() {
           const a = v.answers[i];
           return (
             <section key={i} className="grid gap-3 border-t border-line pt-5">
-              <h2 className="sch-serif text-[19px] font-semibold leading-snug text-ink">
+              <h2 className="sch-serif text-[length:calc(19px*var(--hs))] font-semibold leading-snug text-ink">
                 {i + 1}. {qq.q}
               </h2>
               <div className="grid gap-4 lg:grid-cols-2">
                 <div>
                   <SectionLabel>Your answer</SectionLabel>
-                  <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{a.answer ?? <i className="text-ink-4">Skipped</i>}</p>
+                  <p className="mt-1 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">{a.answer ?? <i className="text-ink-4">Skipped</i>}</p>
                   {a.followAnswer && <p className="mt-2 text-[14.5px] leading-relaxed text-ink-3">Follow-up: {a.followAnswer}</p>}
                   {(typeof a.secs === "number" || typeof a.followSecs === "number") && (
                     <p className="mt-2 text-[12.5px] tabular-nums text-ink-4">
@@ -267,7 +267,7 @@ export function VivaSession() {
                 </div>
                 <div>
                   <SectionLabel>Model answer outline</SectionLabel>
-                  <ul className="sch-serif mt-1 grid list-disc gap-1 pl-5 text-[16px] text-ink-2">
+                  <ul className="sch-serif mt-1 grid list-disc gap-1 pl-5 text-[length:calc(16px*var(--ts))] text-ink-2">
                     {qq.outline.map((o) => (
                       <li key={o}>{o}</li>
                     ))}
@@ -308,7 +308,7 @@ export function VivaSession() {
           <p className="mb-3 text-[13.5px] font-medium text-ink-2">
             {topic.title} · Question {v.index + 1} of {v.questions.length}
           </p>
-          <p ref={prompt} tabIndex={-1} aria-live="polite" className="sch-serif mb-6 text-[21px] leading-snug text-ink outline-none sm:text-[24px]">
+          <p ref={prompt} tabIndex={-1} aria-live="polite" className="sch-serif mb-6 text-[length:calc(21px*var(--hs))] leading-snug text-ink outline-none sm:text-[length:calc(24px*var(--hs))]">
             <span className="mb-2 block font-sans text-[12px] font-bold uppercase tracking-[0.06em] text-[var(--accent)]">Examiner</span>
             {v.phase === "asking" ? q.q : `“${followUpText(q, v.config.style)}”`}
           </p>
@@ -324,7 +324,7 @@ export function VivaSession() {
             </div>
           )}
           {v.phase === "follow_up" && v.answers[v.index].answer && (
-            <div className="mb-5 rounded-2xl border border-line bg-[var(--surface)] px-4 py-3 text-[15px] leading-relaxed text-ink-3">
+            <div className="mb-5 rounded-2xl border border-line bg-[var(--surface)] px-4 py-3 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-3">
               <span className="mb-1 block text-[12px] font-semibold text-ink-4">You said</span>
               {v.answers[v.index].answer}
             </div>
@@ -346,7 +346,7 @@ export function VivaSession() {
                   {clock(secs)}
                 </span>
               </div>
-              <textarea id="viva-answer" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Answer as you would to the examiner…" className="w-full rounded-2xl border border-line bg-[var(--surface)] p-4 text-[15.5px] leading-relaxed text-ink outline-none placeholder:text-ink-4 focus:border-line-strong" />
+              <textarea id="viva-answer" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Answer as you would to the examiner…" className="w-full rounded-2xl border border-line bg-[var(--surface)] p-4 text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink outline-none placeholder:text-ink-4 focus:border-line-strong" />
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={!text.trim()}>
                   Answer

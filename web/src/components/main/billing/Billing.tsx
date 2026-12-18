@@ -42,7 +42,7 @@ export function PlansPage() {
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+        <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
           Plans <Tag tone="muted">Demo · no real payments</Tag>
         </h1>
         <p className="mt-1 max-w-[680px] text-[14.5px] text-ink-3">Patients use FMD free. Memberships for dentists, students and companies are yearly. Prices are shown with GST before you pay.</p>
@@ -55,10 +55,10 @@ export function PlansPage() {
             <li key={p.id}>
               <Panel className={`flex h-full flex-col gap-3 p-5 ${yours ? "!border-[var(--accent)]" : ""}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[17px] font-medium text-ink">{p.name}</h2>
+                  <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">{p.name}</h2>
                   {yours && <Tag tone="accent">Your account type</Tag>}
                 </div>
-                <p className="text-[24px] font-medium text-ink">
+                <p className="text-[length:calc(24px*var(--hs))] font-medium text-ink">
                   {p.yearly ? rupees(p.yearly) : "Free"}
                   {p.yearly > 0 && <span className="text-[14px] font-normal text-ink-3"> a year + GST</span>}
                 </p>
@@ -126,7 +126,7 @@ export function CheckoutPage() {
   if (!plan)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">That plan doesn&apos;t need a payment</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">That plan doesn&apos;t need a payment</h1>
         <ButtonLink href="/plans" variant="secondary">
           Plans
         </ButtonLink>
@@ -146,13 +146,13 @@ export function CheckoutPage() {
         {p.status === "pending" ? (
           <>
             <LoaderCircle className="size-8 animate-spin text-ink-3" strokeWidth={1.5} />
-            <h1 className="text-[20px] font-medium text-ink">Confirming your payment…</h1>
+            <h1 className="text-[length:calc(20px*var(--hs))] font-medium text-ink">Confirming your payment…</h1>
             <p className="text-[14.5px] text-ink-2">We&apos;re waiting for the payment provider to confirm. Please don&apos;t pay again: this page updates by itself.</p>
           </>
         ) : p.status === "paid" ? (
           <>
             <CircleCheck className="size-8 text-[var(--tone-ok)]" strokeWidth={1.5} />
-            <h1 className="text-[20px] font-medium text-ink">Payment received</h1>
+            <h1 className="text-[length:calc(20px*var(--hs))] font-medium text-ink">Payment received</h1>
             <p className="text-[14.5px] text-ink-2">
               Your {plan.name.toLowerCase()} membership is active. Receipt {p.invoice}.
             </p>
@@ -166,7 +166,7 @@ export function CheckoutPage() {
         ) : (
           <>
             <CircleX className="size-8 text-[var(--tone-bad)]" strokeWidth={1.5} />
-            <h1 className="text-[20px] font-medium text-ink">The payment didn&apos;t go through</h1>
+            <h1 className="text-[length:calc(20px*var(--hs))] font-medium text-ink">The payment didn&apos;t go through</h1>
             <p className="text-[14.5px] text-ink-2">No money was taken. Try again, or use a different payment method.</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => (setKey(crypto.randomUUID()), setP(null), router.replace(`/checkout/${plan.id}`))}>Try again</Button>
@@ -192,7 +192,7 @@ export function CheckoutPage() {
       <Link href="/plans" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Plans
       </Link>
-      <h1 className="text-[24px] font-medium text-ink">Check and pay</h1>
+      <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Check and pay</h1>
       <Panel className="p-5 sm:p-6">
         <dl className="grid gap-2.5 text-[14.5px]">
           {rows.map(([k, v]) => (
@@ -246,7 +246,7 @@ export function MembershipPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-[760px] gap-5">
-      <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+      <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
         Membership <Tag tone="muted">Demo</Tag>
       </h1>
       {note && <Notice kind="success">{note}</Notice>}
@@ -254,7 +254,7 @@ export function MembershipPage() {
         {m ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[18px] font-medium text-ink">{planName(m.plan)} membership</h2>
+              <h2 className="text-[length:calc(18px*var(--hs))] font-medium text-ink">{planName(m.plan)} membership</h2>
               <Tag tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Tag>
             </div>
             <p className="text-[14.5px] text-ink-2">
@@ -302,7 +302,7 @@ export function MembershipPage() {
           </>
         ) : (
           <>
-            <h2 className="text-[18px] font-medium text-ink">{plan && plan !== "patient" ? `${planName(plan)}: not paid yet` : "Free account"}</h2>
+            <h2 className="text-[length:calc(18px*var(--hs))] font-medium text-ink">{plan && plan !== "patient" ? `${planName(plan)}: not paid yet` : "Free account"}</h2>
             <p className="text-[14.5px] text-ink-2">
               {plan && plan !== "patient" ? "Your account works as a free account until you pay for your membership." : "Patients use FMD free. Nothing to pay."}
             </p>
@@ -316,7 +316,7 @@ export function MembershipPage() {
       </Panel>
 
       <Panel as="section" className="grid gap-4 p-5 sm:p-6">
-        <h2 className="text-[16px] font-medium text-ink">Your usage</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Your usage</h2>
         {meters.map((u) => {
           const pct = Math.round((u.used / u.limit) * 100);
           return (
@@ -368,9 +368,9 @@ export function BillingPage() {
       <Link href="/membership" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Membership
       </Link>
-      <h1 className="text-[24px] font-medium text-ink">Payments and receipts</h1>
+      <h1 className="text-[length:calc(24px*var(--hs))] font-medium text-ink">Payments and receipts</h1>
       {list.length === 0 ? (
-        <Panel className="p-6 text-[15px] text-ink-2">No payments yet.</Panel>
+        <Panel className="p-6 text-[length:calc(15px*var(--ts))] text-ink-2">No payments yet.</Panel>
       ) : (
         <Panel className="overflow-hidden">
           <ul className="divide-y divide-[var(--border)]">

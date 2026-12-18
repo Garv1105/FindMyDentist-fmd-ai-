@@ -168,7 +168,7 @@ function DentistCard({ d, onOpen }: { d: ProviderCard; onOpen: () => void }) {
         </div>
       </div>
 
-      <h3 className="mt-4 truncate text-[16px] font-medium tracking-[-0.01em] text-ink">{d.name}</h3>
+      <h3 className="mt-4 truncate text-[length:calc(16px*var(--ts))] font-medium tracking-[-0.01em] text-ink">{d.name}</h3>
       <p className="mt-0.5 text-[12.5px] text-ink-3">
         {d.specialty}
         {d.experienceYears ? ` · ${d.experienceYears} yrs` : ""}

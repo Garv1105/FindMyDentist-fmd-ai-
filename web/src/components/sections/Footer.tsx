@@ -80,7 +80,7 @@ export default function Footer() {
       {/* oversized wordmark, sitting behind the card so the glass blurs it; the lower part peeks out below */}
       {/* <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none overflow-hidden text-center text-[clamp(64px,17vw,230px)] font-semibold leading-[0.9] tracking-[-0.04em] text-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none overflow-hidden text-center text-[length:calc(clamp(64px,17vw,230px)*var(--hs))] font-semibold leading-[0.9] tracking-[-0.04em] text-transparent"
       >
         <span className="bg-[linear-gradient(180deg,rgb(170_195_255/0.5),rgb(170_195_255/0.08))] bg-clip-text [--solid:rgb(170_195_255/0.22)]">FindMyDentist</span>
       </div> */}
@@ -90,7 +90,7 @@ export default function Footer() {
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="max-w-sm">
             <Logo />
-            <p className="mt-6 text-[15px] leading-relaxed text-[#aab6d8]">
+            <p className="mt-6 text-[length:calc(15px*var(--ts))] leading-relaxed text-[#aab6d8]">
               A dentistry-focused ecosystem connecting patients, dentists, clinics, students and
               dental companies.
             </p>
@@ -126,7 +126,7 @@ export default function Footer() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#7c88ab]">{c.label}</span>
-                  <span className="block truncate text-[15px] text-[#eef2ff]">{c.text}</span>
+                  <span className="block truncate text-[length:calc(15px*var(--ts))] text-[#eef2ff]">{c.text}</span>
                 </span>
               </a>
             ))}

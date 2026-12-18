@@ -18,7 +18,7 @@ export const PROJECT_KINDS: { id: Project["kind"]; label: string }[] = [
   { id: "seminar", label: "Seminar" },
   { id: "research", label: "Research project" },
 ];
-const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[15px] text-ink";
+const inputCls = "h-11 w-full rounded-xl border border-line bg-[var(--surface)] px-3 text-[length:calc(15px*var(--ts))] text-ink";
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 export const daysTo = (date: string) => Math.ceil((Date.parse(`${date}T00:00:00+05:30`) - Date.now()) / 86_400_000);
 
@@ -89,7 +89,7 @@ export function ProjectPage() {
   }, [userId, id]);
   useEffect(load, [load]);
   if (!s) return null;
-  if (p === undefined) return <p className="text-[15px] text-ink-3">Loading…</p>;
+  if (p === undefined) return <p className="text-[length:calc(15px*var(--ts))] text-ink-3">Loading…</p>;
   if (p === null) return <Notice kind="error">That project no longer exists.</Notice>;
 
   const upload = async (files: FileList | null) => {
@@ -132,7 +132,7 @@ export function ProjectPage() {
             {docs.map((d) => (
               <li key={d.id} className="flex flex-wrap items-baseline justify-between gap-3 border-t border-line py-3">
                 <span className="min-w-0">
-                  <button type="button" onClick={() => openFile(d.id)} className="text-left text-[15px] text-ink hover:underline">
+                  <button type="button" onClick={() => openFile(d.id)} className="text-left text-[length:calc(15px*var(--ts))] text-ink hover:underline">
                     {d.name}
                   </button>
                   <span className="block text-[12.5px] text-ink-4">

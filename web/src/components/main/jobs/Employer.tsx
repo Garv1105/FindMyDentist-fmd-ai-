@@ -38,7 +38,7 @@ const employerName = (v: Viewer) => (v.kind === "clinic_owner" && v.clinicId ===
 function Gate({ viewer, what }: { viewer: Viewer | null; what: string }) {
   return (
     <div className="card mx-auto grid max-w-[560px] justify-items-center gap-3 px-6 py-14 text-center">
-      <h1 className="text-[17px] font-semibold text-ink">{viewer ? `Only clinic owners, verified dentists and dental companies can ${what}` : `Log in to ${what}`}</h1>
+      <h1 className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">{viewer ? `Only clinic owners, verified dentists and dental companies can ${what}` : `Log in to ${what}`}</h1>
       {viewer?.kind === "clinic_staff" && <p className="text-[14px] text-ink-3">Ask your clinic owner to post it. You can still reply to applicants from Your listings.</p>}
       {viewer ? <ButtonLink href="/jobs">Back to jobs</ButtonLink> : <ButtonLink href="/login?next=/jobs/new">Log in</ButtonLink>}
     </div>
@@ -79,8 +79,8 @@ export function NewJobPage() {
         <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← FMD Jobs
         </Link>
-        <h1 className="text-[32px] font-bold tracking-[-0.03em] text-ink">Post a job</h1>
-        <p className="text-[15px] text-ink-2">It runs for 30 days and you can renew it. People apply inside FMD with their career profile.</p>
+        <h1 className="text-[length:calc(32px*var(--hs))] font-bold tracking-[-0.03em] text-ink">Post a job</h1>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-2">It runs for 30 days and you can renew it. People apply inside FMD with their career profile.</p>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-2" aria-label="Which space">
@@ -92,7 +92,7 @@ export function NewJobPage() {
             onClick={() => pick(s)}
             className={`grid gap-2 rounded-[24px] p-6 text-left transition-shadow ${space === s ? (s === "dentist" ? "bg-[#1d1d1f] text-white" : "bg-[var(--accent)] text-white") : "card hover:shadow-[var(--shadow-lift)]"}`}
           >
-            <span className="text-[20px] font-bold tracking-[-0.02em]">{SPACES[s].title}</span>
+            <span className="text-[length:calc(20px*var(--hs))] font-bold tracking-[-0.02em]">{SPACES[s].title}</span>
             <span className={`text-[14px] ${space === s ? "text-white/85" : "text-ink-3"}`}>{SPACES[s].line}</span>
           </button>
         ))}
@@ -221,7 +221,7 @@ export function MyJobsPage() {
           <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
             ← FMD Jobs
           </Link>
-          <h1 className="text-[32px] font-bold tracking-[-0.03em] text-ink">Your listings</h1>
+          <h1 className="text-[length:calc(32px*var(--hs))] font-bold tracking-[-0.03em] text-ink">Your listings</h1>
         </div>
         {canPostJobs(viewer) && <ButtonLink href="/jobs/new">Post a job</ButtonLink>}
       </header>
@@ -229,7 +229,7 @@ export function MyJobsPage() {
         <div className="card h-48 animate-pulse" aria-busy />
       ) : jobs.length === 0 ? (
         <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-          <p className="text-[17px] font-semibold text-ink">No listings yet</p>
+          <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">No listings yet</p>
           {canPostJobs(viewer) && <ButtonLink href="/jobs/new">Post your first job</ButtonLink>}
         </div>
       ) : (
@@ -241,7 +241,7 @@ export function MyJobsPage() {
             return (
               <li key={j.id} className="card flex flex-wrap items-center gap-4 p-5">
                 <span className="min-w-0 flex-1">
-                  <Link href={`/jobs/mine/${j.id}`} className="block truncate text-[16.5px] font-bold text-ink hover:underline">
+                  <Link href={`/jobs/mine/${j.id}`} className="block truncate text-[length:calc(16.5px*var(--ts))] font-bold text-ink hover:underline">
                     {j.title}
                   </Link>
                   <span className="block text-[13.5px] text-ink-3">
@@ -311,7 +311,7 @@ export function ApplicantsPage() {
         <Link href="/jobs/mine" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← Your listings
         </Link>
-        <h1 className="text-[28px] font-bold tracking-[-0.03em] text-ink">{job.title}</h1>
+        <h1 className="text-[length:calc(28px*var(--hs))] font-bold tracking-[-0.03em] text-ink">{job.title}</h1>
         <p className="text-[14px] text-ink-3">
           {apps.length} applicant{apps.length === 1 ? "" : "s"} · <Link href={`/jobs/${job.id}`}>View listing</Link>
         </p>
@@ -332,7 +332,7 @@ export function ApplicantsPage() {
               <button type="button" onClick={() => setOpen(a)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                 <Monogram name={a.snapshot.name} size={48} />
                 <span className="min-w-0">
-                  <span className="block truncate text-[15.5px] font-bold text-ink">{a.snapshot.name}</span>
+                  <span className="block truncate text-[length:calc(15.5px*var(--ts))] font-bold text-ink">{a.snapshot.name}</span>
                   <span className="block truncate text-[13px] text-ink-3">
                     {a.snapshot.headline} · applied {postedAgo(a.at).toLowerCase()}
                   </span>

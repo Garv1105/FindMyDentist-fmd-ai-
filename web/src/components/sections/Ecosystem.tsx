@@ -80,7 +80,7 @@ export default function Ecosystem() {
                   <Icon className="size-[18px]" strokeWidth={1.3} />
                 </span>
                 <p className="mt-6 type-label text-ink-4">{tag}</p>
-                <h3 className="mt-2 text-[22px] font-normal tracking-[-0.02em] text-ink">{name}</h3>
+                <h3 className="mt-2 text-[length:calc(22px*var(--hs))] font-normal tracking-[-0.02em] text-ink">{name}</h3>
                 <p className="mt-2 text-[14px] leading-relaxed text-ink-3">{body}</p>
                 <ul className="mt-6 space-y-2.5 border-t border-[var(--fmd-border)] pt-5">
                   {modules.map((m) => {

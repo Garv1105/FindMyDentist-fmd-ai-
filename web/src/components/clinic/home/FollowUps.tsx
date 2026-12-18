@@ -41,7 +41,7 @@ export function FollowUps({ items, clinicId, base, onChange }: { items: FollowUp
   return (
     <Panel as="section" className="p-4 sm:p-5">
       <div className="mb-1 flex items-center justify-between">
-        <h2 className="text-[16px] font-medium text-ink">Follow-ups & tasks</h2>
+        <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Follow-ups & tasks</h2>
         {sectionHref(base, "tasks") && (
           <Link href={sectionHref(base, "tasks")!} className="text-[13.5px] text-ink-2 hover:text-ink">
             All tasks ›

@@ -10,7 +10,7 @@ export type UtilData = Awaited<ReturnType<typeof utilisation>>;
 export type NoShowData = Awaited<ReturnType<typeof noShows>>;
 type Open = (id: string, label: string, extra?: Partial<Filters>) => void;
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const hourLabel = (h: number) => `${String(h).padStart(2, "0")}:00`;
 const BRANCH: Record<string, string> = { main: "Main", kora: "Koramangala" };

@@ -47,7 +47,7 @@ export function MomentsRail({ viewer, first = null }: { viewer: Viewer | null; f
   return (
     <section aria-label="Moments" className="card px-4 py-4 sm:px-5">
       <div className="flex items-baseline justify-between px-1 pb-3">
-        <h2 className="text-[15px] font-bold tracking-[-0.01em] text-ink">Moments</h2>
+        <h2 className="text-[length:calc(15px*var(--ts))] font-bold tracking-[-0.01em] text-ink">Moments</h2>
         <span className="text-[12.5px] text-ink-3">From the last 24 hours</span>
       </div>
       <ul className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
@@ -208,13 +208,13 @@ export function MomentViewer({ rings, start, viewer, onClose }: { rings: StoryRi
       }}
       className="fixed inset-0 z-[80] grid place-items-center bg-[rgb(8_9_12/0.94)] p-0 outline-none sm:p-6"
     >
-      <button type="button" onClick={onClose} aria-label="Close moments" className="absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-white/10 text-[22px] text-white hover:bg-white/20">
+      <button type="button" onClick={onClose} aria-label="Close moments" className="absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-white/10 text-[length:calc(22px*var(--hs))] text-white hover:bg-white/20">
         ×
       </button>
-      <button type="button" onClick={prev} aria-label="Previous moment" className="absolute left-6 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[20px] text-[#1d1d1f] sm:grid">
+      <button type="button" onClick={prev} aria-label="Previous moment" className="absolute left-6 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[length:calc(20px*var(--hs))] text-[#1d1d1f] sm:grid">
         ‹
       </button>
-      <button type="button" onClick={next} aria-label="Next moment" className="absolute right-6 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[20px] text-[#1d1d1f] sm:grid">
+      <button type="button" onClick={next} aria-label="Next moment" className="absolute right-6 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[length:calc(20px*var(--hs))] text-[#1d1d1f] sm:grid">
         ›
       </button>
 
@@ -260,7 +260,7 @@ export function MomentViewer({ rings, start, viewer, onClose }: { rings: StoryRi
         </div>
 
         <div className="absolute inset-x-5 bottom-24 text-white">
-          {item.caption && <p className="text-[22px] font-bold leading-tight tracking-[-0.02em]">{item.caption}</p>}
+          {item.caption && <p className="text-[length:calc(22px*var(--hs))] font-bold leading-tight tracking-[-0.02em]">{item.caption}</p>}
           {item.link && (
             <Link href={item.link.href} className="mt-4 inline-flex h-10 items-center rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#1d1d1f]">
               {item.link.label}

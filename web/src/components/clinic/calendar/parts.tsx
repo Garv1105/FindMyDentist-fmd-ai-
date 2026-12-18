@@ -42,7 +42,7 @@ export function DateStrip({ days, date, onPick, onWeek }: { days: { date: string
               } ${d.closed && !on ? "opacity-45" : ""}`}
             >
               <span className={`block text-[12px] uppercase tracking-[0.06em] ${on ? "" : "text-ink-3"}`}>{dt.toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" })}</span>
-              <span className="block text-[21px] font-medium leading-tight">{dt.getUTCDate()}</span>
+              <span className="block text-[length:calc(21px*var(--hs))] font-medium leading-tight">{dt.getUTCDate()}</span>
               <span className={`block text-[11.5px] ${on ? "" : "text-ink-3"}`}>{d.closed ? "Closed" : `${d.booked} booked`}</span>
             </button>
           );
@@ -71,11 +71,11 @@ function ApptCard({ appt, isNow, onOpen }: { appt: Appointment; isNow: boolean; 
       } ${finished ? "opacity-60" : ""}`}
     >
       <span>
-        <span className="block text-[16px] font-semibold text-ink">{hm(appt.start)}</span>
+        <span className="block text-[length:calc(16px*var(--ts))] font-semibold text-ink">{hm(appt.start)}</span>
         <span className="block text-[12.5px] text-ink-3">{appt.minutes} min</span>
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-[15.5px] font-medium text-ink">{appt.patientName}</span>
+        <span className="block truncate text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{appt.patientName}</span>
         <span className="line-clamp-2 block text-[13.5px] text-ink-3 sm:line-clamp-1">
           {appt.type} · {appt.dentist} · {appt.chair}
           {appt.viaFmd ? " · via FMD" : ""}
@@ -159,7 +159,7 @@ export function ByDentist({ rows, onOpen, onBook }: { rows: { branchId: string; 
       {rows.map((r) => (
         <section key={`${r.branchId}-${r.chair}`} className="grid gap-3 border-t border-line py-4 first:border-0 first:pt-0 lg:grid-cols-[200px_minmax(0,1fr)]">
           <h3>
-            <span className="block text-[15.5px] font-medium text-ink">{r.dentist}</span>
+            <span className="block text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{r.dentist}</span>
             <span className="block text-[13.5px] text-ink-3">{r.chair}</span>
           </h3>
           {r.slots.length === 0 ? (
@@ -174,7 +174,7 @@ export function ByDentist({ rows, onOpen, onBook }: { rows: { branchId: string; 
                     onClick={() => onOpen(i.appt)}
                     className={`min-w-[104px] rounded-xl border px-3 py-2 text-left ${CHIP[statusOf(i.appt)[0]]} ${i.appt.status === "completed" ? "line-through decoration-[var(--text-faint)]" : ""}`}
                   >
-                    <span className="block text-[15px] font-semibold">{hm(i.appt.start)}</span>
+                    <span className="block text-[length:calc(15px*var(--ts))] font-semibold">{hm(i.appt.start)}</span>
                     <span className="block max-w-[150px] truncate text-[12.5px]">
                       {i.appt.patientName.split(" ")[0]} {i.appt.patientName.split(" ")[1]?.[0] ?? ""}. · {statusOf(i.appt)[1].toLowerCase()}
                     </span>
@@ -186,7 +186,7 @@ export function ByDentist({ rows, onOpen, onBook }: { rows: { branchId: string; 
                     onClick={() => onBook(i)}
                     className="min-w-[104px] rounded-xl border border-dashed border-[color-mix(in_srgb,var(--tone-ok)_55%,transparent)] px-3 py-2 text-left text-[var(--tone-ok)] hover:bg-[color-mix(in_srgb,var(--tone-ok)_6%,transparent)]"
                   >
-                    <span className="block text-[15px] font-semibold">{hm(i.start)}</span>
+                    <span className="block text-[length:calc(15px*var(--ts))] font-semibold">{hm(i.start)}</span>
                     <span className="block text-[12.5px]">Free · {i.minutes} min</span>
                   </button>
                 ),
@@ -210,11 +210,11 @@ export function Glance({ g, isToday }: { g: { booked: number; free: number; unco
   ];
   return (
     <Panel as="section" className="p-4 sm:p-5">
-      <h3 className="mb-3 text-[15.5px] font-medium text-ink">{isToday ? "Today at a glance" : "This day at a glance"}</h3>
+      <h3 className="mb-3 text-[length:calc(15.5px*var(--ts))] font-medium text-ink">{isToday ? "Today at a glance" : "This day at a glance"}</h3>
       <div className="grid grid-cols-2 gap-2.5">
         {cells.map(([label, n, color]) => (
           <div key={label} className="rounded-2xl border border-line p-3">
-            <span className="block text-[26px] font-light leading-tight" style={{ color: color ?? "var(--text-primary)" }}>
+            <span className="block text-[length:calc(26px*var(--hs))] font-light leading-tight" style={{ color: color ?? "var(--text-primary)" }}>
               {n}
             </span>
             <span className="text-[13.5px] text-ink-3">{label}</span>
@@ -228,7 +228,7 @@ export function Glance({ g, isToday }: { g: { booked: number; free: number; unco
 export function Waitlist({ items, onOffer }: { items: { id: string; name: string; wants: string; note: string; offered: boolean }[]; onOffer: (id: string) => void }) {
   return (
     <Panel as="section" className="p-4 sm:p-5">
-      <h3 className="mb-1 flex justify-between text-[15.5px] font-medium text-ink">
+      <h3 className="mb-1 flex justify-between text-[length:calc(15.5px*var(--ts))] font-medium text-ink">
         Waitlist <span className="text-[13.5px] font-normal text-ink-3">{items.length} waiting</span>
       </h3>
       {items.length === 0 ? (

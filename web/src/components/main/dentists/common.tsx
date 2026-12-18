@@ -18,7 +18,7 @@ export function Back() {
 export function NotFound({ what }: { what: string }) {
   return (
     <Panel className="grid justify-items-start gap-3 p-6">
-      <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that {what}</h1>
+      <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that {what}</h1>
       <p className="text-[14.5px] text-ink-3">The link may be old, or the profile was removed.</p>
       <ButtonLink href="/dentists" variant="secondary">
         Find a dentist
@@ -30,7 +30,7 @@ export function NotFound({ what }: { what: string }) {
 export function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
     <Panel as="section" className={`grid gap-3 p-5 sm:p-6 ${className}`}>
-      <h2 className="text-[17px] font-medium text-ink">{title}</h2>
+      <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">{title}</h2>
       {children}
     </Panel>
   );

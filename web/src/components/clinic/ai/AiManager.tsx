@@ -9,7 +9,7 @@ import { TaskCard } from "../home/AiBriefing";
 import { todayIst, useClinic } from "../Shell";
 
 type Data = Awaited<ReturnType<typeof getManager>>;
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const SUGGESTIONS = ["How many no-shows this week?", "Revenue this month?", "How many recalls are overdue?", "Draft reminders for tomorrow"];
 const OUTCOME: Record<string, ["ok" | "warn" | "muted" | "accent", string]> = { approved: ["ok", "Approved"], done: ["accent", "Done"], skipped: ["muted", "Skipped"], edited: ["warn", "Edited, approved"] };

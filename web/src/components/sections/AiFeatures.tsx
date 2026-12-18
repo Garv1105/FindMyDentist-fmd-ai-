@@ -160,7 +160,7 @@ export default function AiFeatures() {
                         <f.icon className="size-[18px]" strokeWidth={1.4} />
                       </span>
                       <div className="min-w-0 pt-0.5">
-                        <h3 className="text-[16px] font-semibold leading-[1.35] tracking-[-0.012em] text-ink xl:text-[16.5px]">{f.title}</h3>
+                        <h3 className="text-[length:calc(16px*var(--ts))] font-semibold leading-[1.35] tracking-[-0.012em] text-ink xl:text-[length:calc(16.5px*var(--ts))]">{f.title}</h3>
                         <p className="mt-1.5 text-[14px] leading-[1.6] text-ink-2 sm:text-[14.5px]">{f.body}</p>
                       </div>
                     </div>

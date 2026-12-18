@@ -182,7 +182,7 @@ function Words({
         {kicker}
       </p>
       <h3
-        className={`mt-2 font-normal tracking-[-0.03em] text-ink ${big ? "text-[clamp(28px,2.6vw,36px)] leading-[1.02]" : "text-[19px] leading-tight"}`}
+        className={`mt-2 font-normal tracking-[-0.03em] text-ink ${big ? "text-[length:calc(clamp(28px,2.6vw,36px)*var(--hs))] leading-[1.02]" : "text-[length:calc(19px*var(--hs))] leading-tight"}`}
       >
         {name}
       </h3>
@@ -573,7 +573,7 @@ export default function Universe() {
                             duration: 0.5,
                             ease: [0.16, 1, 0.3, 1],
                           }}
-                          className="absolute inset-x-0 text-[24px] font-light tracking-[-0.03em] text-ink"
+                          className="absolute inset-x-0 text-[length:calc(24px*var(--hs))] font-light tracking-[-0.03em] text-ink"
                         >
                           {SCHOLAR[tick % SCHOLAR.length]}
                         </motion.p>
@@ -600,7 +600,7 @@ export default function Universe() {
                     name="Innovation Hub"
                   />
                   <div className="mt-auto flex items-end gap-3">
-                    <span className="text-[52px] font-extralight leading-[0.8] tracking-[-0.05em] text-ink">
+                    <span className="text-[length:calc(52px*var(--hs))] font-extralight leading-[0.8] tracking-[-0.05em] text-ink">
                       3
                     </span>
                     <span className="pb-0.5 text-[12px] leading-tight text-ink-3">

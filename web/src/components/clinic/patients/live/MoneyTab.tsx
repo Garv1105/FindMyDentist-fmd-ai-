@@ -46,7 +46,7 @@ export function MoneyTab({ clinicId, patientId, patientName, base, say }: { clin
               <li key={b.id}>
                 <Link href={`${base}/billing?bill=${b.id}`} className={`${row} hover:bg-[var(--surface-glass)]`}>
                   <span className="min-w-0">
-                    <span className="block text-[15px] text-ink">
+                    <span className="block text-[length:calc(15px*var(--ts))] text-ink">
                       {b.invoice_number || `Bill #${b.number}`} · {inrPaise(b.total_paise)}
                     </span>
                     <span className="block text-[13px] text-ink-3">
@@ -80,7 +80,7 @@ export function MoneyTab({ clinicId, patientId, patientName, base, say }: { clin
             <div className="mb-3 flex items-center gap-3 rounded-2xl border border-line bg-[var(--surface-glass)] px-4 py-3.5">
               <Wallet className="size-5 text-[var(--accent)]" strokeWidth={1.75} />
               <span className="text-[13.5px] text-ink-3">Balance</span>
-              <span className="ml-auto text-[22px] font-semibold tabular-nums text-ink">{inrPaise(adv.data.balance_paise)}</span>
+              <span className="ml-auto text-[length:calc(22px*var(--hs))] font-semibold tabular-nums text-ink">{inrPaise(adv.data.balance_paise)}</span>
             </div>
             {adv.data.entries.length === 0 ? (
               <p className="text-[14px] text-ink-3">No advance taken. An advance is used automatically on this patient&apos;s next bills.</p>
@@ -93,7 +93,7 @@ export function MoneyTab({ clinicId, patientId, patientName, base, say }: { clin
                       <span className="flex min-w-0 items-center gap-3">
                         {out ? <ArrowUpRight className="size-4 shrink-0 text-ink-3" strokeWidth={2} /> : <ArrowDownLeft className="size-4 shrink-0 text-[var(--tone-ok)]" strokeWidth={2} />}
                         <span className="min-w-0">
-                          <span className="block text-[15px] text-ink">
+                          <span className="block text-[length:calc(15px*var(--ts))] text-ink">
                             {ENTRY[e.kind]}
                             {e.mode ? ` · ${MODE[e.mode]}` : ""}
                             {e.bill_invoice_number ? ` · ${e.bill_invoice_number}` : ""}
@@ -105,7 +105,7 @@ export function MoneyTab({ clinicId, patientId, patientName, base, say }: { clin
                           </span>
                         </span>
                       </span>
-                      <span className={`tabular-nums text-[15px] ${out ? "text-ink-2" : "text-[var(--tone-ok)]"}`}>
+                      <span className={`tabular-nums text-[length:calc(15px*var(--ts))] ${out ? "text-ink-2" : "text-[var(--tone-ok)]"}`}>
                         {out ? "−" : "+"}
                         {inrPaise(e.amount_paise)}
                       </span>
@@ -166,7 +166,7 @@ function AdvanceSheet({ refund, max, onClose, onSave }: { refund: boolean; max: 
         }}
       >
         <Field label="Amount (₹)" hint={refund ? `Balance ${inrPaise(max)}` : "Used first on this patient's next bills"}>
-          <input className={`${fieldCls} text-[17px] tabular-nums`} inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
+          <input className={`${fieldCls} text-[length:calc(17px*var(--ts))] tabular-nums`} inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
         </Field>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={refund ? "Refund by" : "Paid by"}>
           {MODES.map((m) => (

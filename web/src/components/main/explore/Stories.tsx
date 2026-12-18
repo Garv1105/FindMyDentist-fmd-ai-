@@ -155,14 +155,14 @@ export function StoryViewer({ stories, start, onClose, onSeen }: { stories: Stor
                 </span>
               )}
               {slide.eyebrow && <p className="text-[12.5px] font-semibold uppercase tracking-[0.18em] text-white/70">{slide.eyebrow}</p>}
-              {slide.title && <p className="max-w-[16ch] text-balance text-[28px] font-semibold leading-tight text-white">{slide.title}</p>}
-              {slide.text && <p className="max-w-[30ch] text-[15px] leading-relaxed text-white/80">{slide.text}</p>}
+              {slide.title && <p className="max-w-[16ch] text-balance text-[length:calc(28px*var(--hs))] font-semibold leading-tight text-white">{slide.title}</p>}
+              {slide.text && <p className="max-w-[30ch] text-[length:calc(15px*var(--ts))] leading-relaxed text-white/80">{slide.text}</p>}
             </div>
           )}
           {full && (slide.title || slide.text) && (
             <div className="absolute inset-x-0 bottom-0 grid gap-1.5 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-5 pb-24 pt-24 text-white">
               {slide.eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/70">{slide.eyebrow}</p>}
-              {slide.title && <p className="text-[24px] font-semibold leading-tight">{slide.title}</p>}
+              {slide.title && <p className="text-[length:calc(24px*var(--hs))] font-semibold leading-tight">{slide.title}</p>}
               {slide.text && <p className="text-[14.5px] leading-relaxed text-white/85">{slide.text}</p>}
             </div>
           )}

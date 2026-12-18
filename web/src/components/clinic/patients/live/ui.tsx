@@ -6,7 +6,7 @@ import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 
 /** Shared bits for the Clinic OS screens on the FastAPI backend, in the same look as the demo screens. */
 
-export const h3 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+export const h3 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 export const sub = "text-[13px] font-normal text-ink-3";
 export const row = "flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-0";
 
