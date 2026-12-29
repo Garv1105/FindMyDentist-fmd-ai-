@@ -63,13 +63,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} className="h-9 w-auto" priority />
               <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">Admin</span>
             </Link>
-            <nav aria-label="Admin sections" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
+            <nav aria-label="Admin sections" className="order-3 -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:order-none sm:mx-0 sm:w-auto sm:px-0">
               {NAV.map(([href, label, Icon]) => (
                 <Link
                   key={href}
                   href={href}
                   aria-current={on(href) ? "page" : undefined}
-                  className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-[14.5px] transition-colors ${on(href) ? "bg-[var(--accent-soft)] text-ink" : "text-ink-2 hover:bg-[var(--surface-glass)] hover:text-ink"}`}
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-[14.5px] transition-colors ${on(href) ? "bg-[var(--accent-soft)] text-ink" : "text-ink-2 hover:bg-[var(--surface-glass)] hover:text-ink"}`}
                 >
                   <Icon className="size-4" strokeWidth={1.75} /> {label}
                 </Link>

@@ -137,17 +137,17 @@ export default function AiFeatures() {
               <motion.path d={arc(true)} stroke="url(#ai-ring)" strokeWidth={1.6} {...draw(0.35)} />
             </svg>
 
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:mt-0 xl:block">
+            <ul className="mt-6 no-scrollbar max-md:-mx-4 max-md:[&_[data-reveal]]:!opacity-100 max-md:[&_[data-reveal]]:![transform:none] max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:px-4 max-md:pb-2 gap-4 md:grid md:grid-cols-2 lg:mt-0 xl:block">
               {FEATURES.map((f, i) => {
                 const s = SPOTS[i];
                 return (
                   <motion.li
                     key={f.title}
                     data-reveal=""
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-80px" }}
-                    transition={reduced ? { duration: 0 } : { duration: MOTION.reveal, delay: 0.25 + i * 0.08, ease: MOTION.ease }}
+                    initial={{ y: 12 }}
+                    whileInView={{ y: 0 }}
+                    viewport={{ once: true }}
+                    transition={reduced ? { duration: 0 } : { duration: 0.45, ease: MOTION.ease }}
                     className="xl:absolute xl:left-[var(--l)] xl:top-[var(--t)] xl:w-[var(--w)]"
                     style={{ ["--l" as string]: pct(s.x, W), ["--t" as string]: pct(s.y, H), ["--w" as string]: pct(PANEL_W, W) }}
                   >
@@ -171,7 +171,7 @@ export default function AiFeatures() {
           </div>
         </div>
 
-        <Reveal delay={0.2} className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center xl:mt-8">
+        <Reveal className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center xl:mt-8">
           <button onClick={() => askInHero()} className="btn-primary group h-12 px-6 text-[14px]">
             <Sparkles className="size-4" strokeWidth={1.5} /> Explore AI features <ArrowRight className="arrow-nudge size-4" strokeWidth={1.75} />
           </button>

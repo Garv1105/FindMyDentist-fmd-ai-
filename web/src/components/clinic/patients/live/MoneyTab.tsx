@@ -149,7 +149,7 @@ export function MoneyTab({ clinicId, patientId, patientName, base, say }: { clin
 
 function AdvanceSheet({ refund, max, onClose, onSave }: { refund: boolean; max: number; onClose: () => void; onSave: (b: { amount_paise: number; mode: "upi" | "cash" | "card" | "bank"; reference: string | null; note: string | null }) => Promise<void> }) {
   const [amount, setAmount] = useState(refund ? String(max / 100) : "");
-  const [mode, setMode] = useState<"upi" | "cash" | "card" | "bank">("upi");
+  const [mode, setMode] = useState<"upi" | "cash" | "card" | "bank" | null>(null);
   const [ref, setRef] = useState("");
   const [note, setNote] = useState("");
   const { busy, err, setErr, run } = useRun();
@@ -162,6 +162,7 @@ function AdvanceSheet({ refund, max, onClose, onSave }: { refund: boolean; max: 
           const p = toPaise(amount);
           if (!p) return setErr("Enter an amount in rupees.");
           if (refund && p > max) return setErr(`The most you can refund is ${inrPaise(max)}.`);
+          if (!mode) return setErr(refund ? "Choose how the refund is paid." : "Choose how the patient paid.");
           void run(() => onSave({ amount_paise: p, mode, reference: ref.trim() || null, note: note.trim() || null }));
         }}
       >

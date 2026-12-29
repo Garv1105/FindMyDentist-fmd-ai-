@@ -177,19 +177,13 @@ export default function Journey() {
             </svg>
 
             {/* tick dots drifting round the outer ring on their own slow clock */}
-            <motion.div
-              aria-hidden
-              className="absolute inset-0"
-              style={{ transformOrigin: ORIGIN }}
-              animate={reduced ? undefined : { rotate: 360 }}
-              transition={{ duration: 70, ease: "linear", repeat: Infinity }}
-            >
+            <div aria-hidden className="fmd-spin absolute inset-0" style={{ transformOrigin: ORIGIN, animationDuration: "70s" }}>
               <svg className="size-full" viewBox={`0 0 ${W} ${H}`} fill="none">
                 {TICKS.map((p, k) => (
                   <circle key={k} cx={p.x} cy={p.y} r={k % 3 ? 1.4 : 2.4} fill="#9db8ff" fillOpacity={k % 3 ? 0.35 : 0.8} />
                 ))}
               </svg>
-            </motion.div>
+            </div>
 
             {/* the hub: the guide in this step's pose (its 3D model, the artwork while it loads), then the anchor line */}
             <div aria-hidden className="absolute -translate-x-1/2" style={{ left: pct(C.x, W), top: pct(262, H), width: pct(230, W), aspectRatio: "1" }}>
@@ -237,13 +231,7 @@ export default function Journey() {
                       <motion.span className="relative block" initial={false} animate={{ rotate: offset(active) }} transition={turn}>
                         {/* hidden by CSS, not by `reduced`: the server can't know that preference, so the markup must not depend on it */}
                         {on && (
-                          <motion.span
-                            aria-hidden
-                            className="absolute inset-0 rounded-full border border-blue-400 motion-reduce:hidden"
-                            initial={{ scale: 1, opacity: 0.6 }}
-                            animate={{ scale: 1.9, opacity: 0 }}
-                            transition={{ duration: 1.8, ease: "easeOut", repeat: Infinity }}
-                          />
+                          <span aria-hidden className="fmd-pulse-ring absolute inset-0 rounded-full border border-blue-400 motion-reduce:hidden" />
                         )}
                         <span
                           aria-hidden

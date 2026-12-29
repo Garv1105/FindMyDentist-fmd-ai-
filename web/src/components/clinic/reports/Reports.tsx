@@ -12,6 +12,10 @@ import { noShows, utilisation } from "@/sample/reports-schedule";
 import { newBySource, patientBase } from "@/sample/reports-patients";
 import { acceptanceReport, pendingReport, recallReport } from "@/sample/reports-treatment";
 import { gstRegister, procedureMix, revenueSummary } from "@/sample/reports-money";
+import { CashDay } from "@/components/clinic/billing/live/Desk";
+import { insights } from "@/lib/api/insights";
+import { clinics } from "@/lib/fmd";
+import { DEMO_MODE } from "@/toggle";
 import { todayIst, useClinic } from "../Shell";
 import { GstRegister, ProcedureMix, RevenueSummary, type GstData, type MixData, type RevenueData } from "./MoneyReports";
 import { downloadCsv, fmt, inr, mask, MetricTile } from "./parts";
@@ -56,6 +60,7 @@ const BY_DENTIST: ReportId[] = ["pulse", "util", "noshow", "accept", "pending", 
 const BY_CATEGORY: ReportId[] = ["pulse", "util", "accept", "pending", "mix"];
 
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const nextDay = (date: string) => addDays(date, 1);
 const RANGES = [
   ["this-month", "This month"],
   ["last-7", "Last 7 days"],
@@ -99,6 +104,7 @@ function Pulse({ data, alerts, onOpen }: { data: PulseData; alerts: Alert[]; onO
         <h2 className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">
           Alerts <span className="text-[13px] font-normal text-ink-3">Default thresholds until your first 90 days set a baseline</span>
         </h2>
+        {alerts.length === 0 && <Empty title="Nothing to look at" hint="A jump in no-shows, cash that doesn't match, or treatment that has stalled shows here." />}
         <ul>
           {alerts.map((a) => (
             <li key={`${a.id}-${a.detail}`} className="flex items-start gap-3 border-t border-line py-3 first:border-0">
@@ -118,7 +124,7 @@ function Pulse({ data, alerts, onOpen }: { data: PulseData; alerts: Alert[]; onO
 /* ---------------- Daily Operations ---------------- */
 
 type Ops = Awaited<ReturnType<typeof dailyOps>>;
-function DailyOps({ ops, onSay }: { ops: Ops; onSay: (t: string) => void }) {
+function DailyOps({ ops, onSay, onGo }: { ops: Ops; onSay: (t: string) => void; /** live: open the screen where it's done */ onGo: (slug: string) => void }) {
   const cells: [string, number, string?][] = [
     ["scheduled", ops.scheduled],
     ["completed", ops.completed],
@@ -127,11 +133,11 @@ function DailyOps({ ops, onSay }: { ops: Ops; onSay: (t: string) => void }) {
     ["walk-ins", ops.walkIns],
     ["booked via FMD Main", ops.viaFmd],
   ];
-  const items: [string, string[], string][] = [
-    ["Tomorrow, not yet confirmed", ops.unconfirmedTomorrow, "Send reminders"],
-    ["Completed but not billed", ops.notBilled, "Raise bill"],
-    ["Unsigned clinical notes", ops.unsignedNotes ? [`${ops.unsignedNotes} note${ops.unsignedNotes === 1 ? "" : "s"} to sign`] : [], "Open notes"],
-    ["Treatment pending, no next visit", ops.pendingNoNext, "Create recall task"],
+  const items: [title: string, list: string[], demo: string, live: string, slug: string][] = [
+    ["Tomorrow, not yet confirmed", ops.unconfirmedTomorrow, "Send reminders", "Open calendar", `calendar?date=${nextDay(ops.date)}`],
+    ["Completed but not billed", ops.notBilled, "Raise bill", "Open billing", "billing"],
+    [DEMO_MODE ? "Unsigned clinical notes" : "Visits not finished", ops.unsignedNotes ? [`${ops.unsignedNotes} ${DEMO_MODE ? "note" : "visit"}${ops.unsignedNotes === 1 ? "" : "s"} to ${DEMO_MODE ? "sign" : "finish"}`] : [], "Open notes", "Open calendar", `calendar?date=${ops.date}`],
+    ["Treatment pending, no next visit", ops.pendingNoNext, "Create recall task", "Open calendar", "calendar"],
   ];
   return (
     <div className="flex flex-col gap-4">
@@ -150,7 +156,7 @@ function DailyOps({ ops, onSay }: { ops: Ops; onSay: (t: string) => void }) {
           Open items <span className="text-[13px] font-normal text-ink-3">things to clear before closing</span>
         </h2>
         <ul>
-          {items.map(([title, list, action]) => (
+          {items.map(([title, list, demo, live, slug]) => (
             <li key={title} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-0">
               <span className="min-w-0">
                 <span className="block text-[length:calc(15px*var(--ts))] text-ink">
@@ -159,8 +165,8 @@ function DailyOps({ ops, onSay }: { ops: Ops; onSay: (t: string) => void }) {
                 {list.length > 0 && <span className="block text-[13.5px] text-ink-3">{list.join(", ")}</span>}
               </span>
               {list.length > 0 && (
-                <Button size="sm" variant="secondary" onClick={() => onSay(`${action}: queued for FMD Manager to prepare (demo, needs approval before anything is sent).`)}>
-                  {action}
+                <Button size="sm" variant="secondary" onClick={() => !DEMO_MODE ? onGo(slug) : onSay(`${demo}: queued for FMD Manager to prepare (demo, needs approval before anything is sent).`)}>
+                  {DEMO_MODE ? demo : live}
                 </Button>
               )}
             </li>
@@ -176,7 +182,7 @@ function DailyOps({ ops, onSay }: { ops: Ops; onSay: (t: string) => void }) {
 type SheetData = Awaited<ReturnType<typeof collectionSheet>>;
 function Collection({ sheet, isOwner, onCount, onSignOff }: { sheet: SheetData; isOwner: boolean; onCount: () => void; onSignOff: () => void }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <Panel as="section" className="p-4 sm:p-5">
         <h2 className="mb-2 text-[length:calc(16px*var(--ts))] font-medium text-ink">By payment method</h2>
         <div className="overflow-x-auto">
@@ -326,7 +332,14 @@ export function Reports() {
   const asked = params.get("report") as ReportId | null;
   const report: ReportId | null = asked && allowed.includes(asked) ? asked : (allowed[0] ?? null);
   const range = RANGES.some(([k]) => k === params.get("range")) ? params.get("range")! : "this-month";
-  const dentist = Object.values(CHAIRS).flat().some((c) => c.dentist === params.get("dentist")) ? params.get("dentist")! : "";
+  // live: the clinic's own dentists, filtered by their id
+  const [team, setTeam] = useState<[id: string, name: string][]>([]);
+  useEffect(() => {
+    if (DEMO_MODE || user.role !== "clinic_owner") return;
+    clinics.members(clinic.id).then((all) => setTeam(all.filter((m) => m.status === "active" && m.role !== "receptionist").map((m) => [m.user.id, m.user.full_name])), () => undefined);
+  }, [clinic.id, user.role]);
+  const dentists = DEMO_MODE ? [...new Set(Object.values(CHAIRS).flat().map((c) => c.dentist))].map((d) => [d, d]) : team;
+  const dentist = dentists.some(([id]) => id === params.get("dentist")) ? params.get("dentist")! : "";
   const category = CATEGORIES.includes(params.get("category") ?? "") ? params.get("category")! : "";
   const pending = useRef<string | null>(null);
   const setParam = useCallback(
@@ -364,6 +377,8 @@ export function Reports() {
         alerts?: Alert[];
         ops?: Ops;
         sheet?: SheetData;
+        /** live: the desk's own end-of-day sheet, which loads itself */
+        cash?: true;
         util?: UtilData;
         noshow?: NoShowData;
         base?: BaseData;
@@ -394,6 +409,23 @@ export function Reports() {
     if (!report) return;
     let live = true;
     const { filters: f, money: m } = JSON.parse(key) as { filters: Filters; money: boolean };
+    if (!DEMO_MODE) {
+      const q = { start: f.from, end: f.to, dentist_id: f.dentist, category: f.category };
+      const job =
+        report === "collection"
+          ? Promise.resolve({ key, cash: true as const })
+          : report === "ops"
+            ? insights.day<Ops>(clinic.id, date).then((ops) => ({ key, ops }))
+            : // each report's data sits under its own name, and Pulse brings its alerts with it
+              insights.report<PulseData & { alerts?: Alert[] }>(clinic.id, report, q).then((r) => ({ key, [report]: r, ...(r.alerts ? { alerts: r.alerts } : {}) }));
+      job.then(
+        (s) => live && setState(s),
+        () => live && setState({ key, failed: true }),
+      );
+      return () => {
+        live = false;
+      };
+    }
     const jobs: Record<ReportId, () => Promise<NonNullable<typeof state>>> = {
       pulse: () => Promise.all([pulse(clinic.id, f), getAlerts(clinic.id, { branchId: f.branchId })]).then(([p, a]) => ({ key, pulse: p, alerts: a })),
       ops: () => dailyOps(clinic.id, { date, branchId: f.branchId }).then((o) => ({ key, ops: o })),
@@ -420,7 +452,6 @@ export function Reports() {
 
   if (!report) return <Panel className="p-6"><Empty title="Reports aren't available for your role" /></Panel>;
   const ready = state && state.key === key ? state : null;
-  const dentists = [...new Set(Object.values(CHAIRS).flat().map((c) => c.dentist))];
 
   const ranged = RANGED.includes(report);
   const exportCsv = () => {
@@ -428,7 +459,7 @@ export function Reports() {
     const header = [
       `FMD Clinic report: ${TITLES[report]}`,
       ranged ? `Range: ${period.from} to ${period.to}` : `Date: ${date}`,
-      `Filters: branch ${branchId}${filters.dentist ? `, ${filters.dentist}` : ""}${filters.category ? `, ${filters.category}` : ""}`,
+      `${DEMO_MODE ? `Filters: branch ${branchId}` : clinic.name}${filters.dentist ? `, ${dentists.find(([id]) => id === filters.dentist)?.[1]}` : ""}${filters.category ? `, ${filters.category}` : ""}`,
       `Exported ${new Date().toISOString()} by ${user.name}${identifiers ? " (identifiers included)" : " (names masked)"}`,
     ];
     type Row = (string | number)[];
@@ -466,15 +497,17 @@ export function Reports() {
                                 ? [["Invoice", "Date", "Patient", "Taxable (₹)", "GST rate", "GST (₹)", "Exempt (₹)", "Total (₹)", "Credit note"], ...ready.gst.rows.map((r) => [r.invoice, r.date, name(r.patientName), r.taxableInr, r.rates.join("/"), r.gstInr, r.exemptInr, r.totalInr, r.creditNote ? `void: ${r.creditNote.reason}` : ""])]
                                 : [];
     downloadCsv(`fmd-${report}-${ranged ? `${period.from}_${period.to}` : date}.csv`, header, rows);
-    say("Report exported. The export is recorded with your name and time (demo).");
+    say(DEMO_MODE ? "Report exported. The export is recorded with your name and time (demo)." : "Report exported.");
   };
   const openDrill = async (id: string, label: string, extra?: Partial<Filters>, keep?: (a: Appointment) => boolean) => {
-    const rows = await drillDown(clinic.id, id, { ...filters, ...extra });
+    const f = { ...filters, ...extra };
+    const rows = await (DEMO_MODE ? drillDown(clinic.id, id, f) : insights.rows(clinic.id, id, { start: f.from, end: f.to, dentist_id: f.dentist, category: f.category, chair_id: f.chair })).catch(() => null);
+    if (!rows) return say("The list couldn't be loaded. Try again.");
     setDrill({ label, rows: keep ? rows.filter(keep) : rows });
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
       <Panel as="div" className="self-start p-2 lg:sticky lg:top-5">
         <nav aria-label="Reports" className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:flex-col lg:overflow-visible">
           {NAV.map((g) => (
@@ -531,8 +564,10 @@ export function Reports() {
                   </label>
                   <select id="rep-dentist" className={selectCls} value={dentist} onChange={(e) => setParam("dentist", e.target.value)}>
                     <option value="">All dentists</option>
-                    {dentists.map((d) => (
-                      <option key={d}>{d}</option>
+                    {dentists.map(([id, name]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
                     ))}
                   </select>
                 </>
@@ -564,10 +599,12 @@ export function Reports() {
               Include identifiers
             </label>
           )}
-          <Button size="sm" variant="secondary" onClick={exportCsv} disabled={!ready || "failed" in ready}>
-            <Download className="size-4" strokeWidth={1.75} />
-            Export
-          </Button>
+          {(DEMO_MODE || report !== "collection") && (
+            <Button size="sm" variant="secondary" onClick={exportCsv} disabled={!ready || "failed" in ready}>
+              <Download className="size-4" strokeWidth={1.75} />
+              Export
+            </Button>
+          )}
         </div>
 
         {toast && (
@@ -614,7 +651,9 @@ export function Reports() {
         ) : ready.gst ? (
           <GstRegister data={ready.gst} identifiers={identifiers} onOpen={openDrill} />
         ) : report === "ops" && ready.ops ? (
-          <DailyOps ops={ready.ops} onSay={say} />
+          <DailyOps ops={ready.ops} onSay={say} onGo={(slug) => router.push(`/clinic/${clinic.id}/${slug}`)} />
+        ) : ready.cash ? (
+          <CashDay key={date} clinicId={clinic.id} say={say} date={date} />
         ) : ready.sheet ? (
           <Collection
             sheet={ready.sheet}
@@ -648,7 +687,7 @@ export function Reports() {
                   <li key={a.id} className="flex items-center justify-between gap-3 border-t border-line py-2.5 text-[14.5px] first:border-0">
                     <span className="min-w-0">
                       <span className="block truncate text-ink">
-                        {a.patientName} · {short(a.start.slice(0, 10))} {a.start.slice(11, 16).replace(/^0/, "")}
+                        {a.patientName} · {short(a.start.slice(0, 10))} {a.start.endsWith("T00:00") ? "" : a.start.slice(11, 16).replace(/^0/, "")}
                       </span>
                       <span className="block truncate text-[13px] text-ink-3">
                         {a.type} · {a.dentist}
@@ -660,7 +699,7 @@ export function Reports() {
               })}
             </ul>
           )}
-          <div className="mt-4 flex justify-end">
+          {DEMO_MODE && <div className="mt-4 flex justify-end">
             <Button
               size="sm"
               onClick={() => {
@@ -671,7 +710,7 @@ export function Reports() {
             >
               Create follow-up task
             </Button>
-          </div>
+          </div>}
         </Sheet>
       )}
       {counting && ready && !("failed" in ready) && ready.sheet && (

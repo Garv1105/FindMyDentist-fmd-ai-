@@ -1,6 +1,5 @@
 "use client";
 
-import { Hospital } from "lucide-react";
 import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -15,13 +14,15 @@ import {
 } from "@/sample/consults";
 import { employerById } from "@/sample/jobs";
 import { Monogram } from "../explore/Monogram";
+import { hy } from "../ProfileHybrid";
+import { postedAgo } from "./JobCard";
+import { CITY_OPTIONS, h3Cls, JobsHead, Keys, Line, Lines, LinesSkeleton, NoLines, Pick, Points, setQuery, SummaryTop } from "./Lines";
 
 /** The tag on every agreed consultation, on both sides. */
 export const HiredTag = () => <Tag tone="accent">Hired consultant</Tag>;
 
 const pill = (on: boolean) =>
-  `h-10 shrink-0 rounded-full px-4 text-[13.5px] font-bold ${on ? "bg-[var(--button-primary)] text-[var(--button-primary-fg)]" : "bg-[var(--surface)] text-ink-2 shadow-[var(--shadow-card)]"}`;
-const linkPill = "h-10 rounded-full bg-[var(--surface)] px-4 text-[13.5px] font-semibold leading-10 text-ink shadow-[var(--shadow-card)]";
+  `h-10 shrink-0 rounded-full px-4 text-[15px] font-bold ${on ? "bg-[var(--button-primary)] text-[var(--button-primary-fg)]" : "bg-[var(--surface)] text-ink-2 shadow-[var(--shadow-card)]"}`;
 const primary = "h-11 rounded-full bg-[var(--button-primary)] px-5 text-[14px] font-bold text-[var(--button-primary-fg)] disabled:opacity-50";
 const when = (r: Pick<ConsultRequest, "date" | "start">) =>
   `${new Date(`${r.date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}, ${r.start}`;
@@ -34,7 +35,7 @@ const tomorrow = () => new Date(Date.now() + 86_400_000 + 5.5 * 3_600_000).toISO
 function Header({ title, line, back = "/jobs/consult", backLabel = "Consultation" }: { title: string; line?: string; back?: string; backLabel?: string }) {
   return (
     <header className="grid gap-3 pt-2">
-      <Link href={back} className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
+      <Link href={back} className="w-fit text-[15px] font-semibold text-ink-3 hover:text-ink">
         ← {backLabel}
       </Link>
       <h1 className="type-display">{title}</h1>
@@ -48,7 +49,6 @@ function Header({ title, line, back = "/jobs/consult", backLabel = "Consultation
 
 /** /jobs/consult: cases clinics want a specialist for, and specialists who take visits. */
 export function ConsultBoard() {
-  const router = useRouter();
   const params = useSearchParams();
   const viewer = useViewer() ?? null;
   const tab = params.get("tab") === "consultants" ? "consultants" : "cases";
@@ -57,22 +57,17 @@ export function ConsultBoard() {
   const [docs, setDocs] = useState<Consultant[] | null>(null);
   const [offering, setOffering] = useState<ConsultCase | null>(null);
   const [asking, setAsking] = useState<Consultant | null>(null);
-  const [openCase, setOpenCase] = useState<ConsultCase | null>(null);
   const [openDoc, setOpenDoc] = useState<Consultant | null>(null);
   const [done, setDone] = useState("");
-  const key = params.toString();
+  // which case is open is not a filter
+  const key = JSON.stringify(f);
+  const open = params.get("case") ?? "";
   const load = () => {
     listCases(f).then(setCases);
     listConsultants(f).then(setDocs);
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the query string is the input
   useEffect(load, [key]);
-  const set = (k: string, v: string) => {
-    const p = new URLSearchParams(params);
-    if (v) p.set(k, v);
-    else p.delete(k);
-    router.replace(`?${p}`, { scroll: false });
-  };
   const finished = (r: ConsultRequest) => {
     setOffering(null);
     setAsking(null);
@@ -81,36 +76,33 @@ export function ConsultBoard() {
   };
 
   return (
-    <div className="type-read grid gap-8 pb-10">
-      <header className="jewel grid gap-3">
-        <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
-          ← FMD Jobs
-        </Link>
-        <h1 className="type-display">Consultation</h1>
-        <p className="max-w-[600px] text-[length:calc(16px*var(--ts))] text-ink-2">
-          A specialist for a case, not a job. Clinics bring in a visiting consultant for the cases that need one; specialists list the visits they take.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {viewer && (
-            <Link href="/jobs/consult/mine" className={linkPill}>
-              My consultations
-            </Link>
-          )}
-          {canConsult(viewer) && (
-            <Link href="/jobs/consult/profile" className={linkPill}>
-              Your consultant listing
-            </Link>
-          )}
-          {canHire(viewer) && (
-            <Link href="/jobs/consult/new" className="h-10 rounded-full bg-[var(--button-primary)] px-4 text-[13.5px] font-semibold leading-10 text-[var(--button-primary-fg)]">
-              Post a case
-            </Link>
-          )}
-        </div>
-      </header>
+    <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-6 pb-10">
+      <JobsHead
+        active="consult"
+        line="A specialist for a case, not a job. Clinics call in a visiting consultant; specialists list the visits they take."
+        actions={
+          <>
+            {viewer && (
+              <Link href="/jobs/consult/mine" className={hy.secondary}>
+                My consultations
+              </Link>
+            )}
+            {canConsult(viewer) && (
+              <Link href="/jobs/consult/profile" className={hy.secondary}>
+                Your consultant listing
+              </Link>
+            )}
+            {canHire(viewer) && (
+              <Link href="/jobs/consult/new" className={hy.primary}>
+                Post a case
+              </Link>
+            )}
+          </>
+        }
+      />
 
       {done && (
-        <p role="status" className="card px-5 py-4 text-[14.5px] text-ink">
+        <p role="status" className="rounded-xl bg-[var(--accent-soft)] px-4 py-3 text-[15px] text-ink">
           {done}{" "}
           <Link href="/jobs/consult/mine" className="font-semibold text-[var(--accent)]">
             Open
@@ -118,47 +110,42 @@ export function ConsultBoard() {
         </p>
       )}
 
-      <div className="grid gap-3">
-        <div role="tablist" aria-label="Show" className="flex gap-2">
-          <button type="button" role="tab" aria-selected={tab === "cases"} onClick={() => set("tab", "")} className={pill(tab === "cases")}>
-            Open cases {cases ? `(${cases.length})` : ""}
+      <div className="flex flex-wrap items-center gap-2">
+        {([["cases", "Open cases", cases], ["consultants", "Consultants", docs]] as const).map(([k, label, list]) => (
+          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setQuery({ tab: k === "cases" ? "" : k })} className={`h-11 rounded-[10px] border px-3.5 text-[15px] ${hy.focus} ${tab === k ? "border-[var(--accent)] bg-[rgb(var(--accent-rgb)/0.14)] text-ink" : "border-line-strong text-ink-2 hover:text-ink"}`}>
+            {label} <span className="tabular-nums text-ink-3">{list?.length}</span>
           </button>
-          <button type="button" role="tab" aria-selected={tab === "consultants"} onClick={() => set("tab", "consultants")} className={pill(tab === "consultants")}>
-            Consultants {docs ? `(${docs.length})` : ""}
-          </button>
-        </div>
-        <div className="relative -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
-          <button type="button" aria-pressed={!f.specialty} onClick={() => set("specialty", "")} className={pill(!f.specialty)}>
-            All specialties
-          </button>
-          {Object.entries(SPECIALTIES).map(([k, label]) => (
-            <button key={k} type="button" aria-pressed={f.specialty === k} onClick={() => set("specialty", f.specialty === k ? "" : k)} className={pill(f.specialty === k)}>
-              {label}
-            </button>
-          ))}
-          <label className="shrink-0">
-            <span className="sr-only">City</span>
-            <select value={f.city} onChange={(e) => set("city", e.target.value)} className="h-10 rounded-full bg-[var(--surface)] px-4 text-[13.5px] font-semibold text-ink shadow-[var(--shadow-card)]">
-              <option value="">Any city</option>
-              {CITIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-        </div>
+        ))}
+        <Pick label="Specialty" any="Any specialty" value={f.specialty} options={Object.entries(SPECIALTIES)} onChange={(specialty) => setQuery({ specialty, case: "" })} />
+        <Pick label="City" any="Any city" value={f.city} options={CITY_OPTIONS} onChange={(city) => setQuery({ city, case: "" })} />
       </div>
 
-      {tab === "cases" ? (
-        <List rows items={cases} empty="No open cases match these filters">
-          {(c: ConsultCase) => <CaseCard key={c.id} c={c} onOpen={() => setOpenCase(c)} />}
-        </List>
-      ) : (
+      {tab === "consultants" ? (
         <List items={docs} empty="No consultants match these filters">
           {(d: Consultant) => <ConsultantCard key={d.id} d={d} onOpen={() => setOpenDoc(d)} />}
         </List>
+      ) : !cases ? (
+        <LinesSkeleton />
+      ) : !cases.length ? (
+        <NoLines text="No open cases match these filters" onClear={() => setQuery({ specialty: "", city: "", case: "" })} />
+      ) : (
+        <Lines heads={["Case", "Pay", "Place", "When", "Specialty"]}>
+          {cases.map((c) => (
+            <Line
+              key={c.id}
+              title={c.procedure}
+              by={<span className="truncate">{c.clinic.name}</span>}
+              pay={payText(c.pay)}
+              facts={[[c.area, c.clinic.city].filter(Boolean).join(", "), c.when || "Ask the clinic", SPECIALTIES[c.specialty]]}
+              open={open === c.id}
+              onToggle={() => setQuery({ case: open === c.id ? "" : c.id })}
+            >
+              <CaseSummary c={c} viewer={viewer} onOffer={() => setOffering(c)} />
+            </Line>
+          ))}
+        </Lines>
       )}
 
-      {openCase && <CaseDetail c={openCase} viewer={viewer} onClose={() => setOpenCase(null)} onOffer={() => (setOpenCase(null), setOffering(openCase))} />}
       {openDoc && <ConsultantDetail d={openDoc} viewer={viewer} onClose={() => setOpenDoc(null)} onAsk={() => (setOpenDoc(null), setAsking(openDoc))} />}
 
       {offering && <VisitSheet title={`Offer to take: ${offering.procedure}`} hint={`${offering.clinic.name} can host: ${offering.when}`} onClose={() => setOffering(null)} send={(i) => offerToTake(viewer, offering.id, i).then(finished)} />}
@@ -179,17 +166,10 @@ export function ConsultBoard() {
   );
 }
 
-function List<T>({ items, empty, rows, children }: { /** one per line, not a grid */ rows?: boolean; items: T[] | null; empty: string; children: (x: T) => ReactNode }) {
-  if (!items)
-    return (
-      <div className={rows ? "grid gap-4" : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"} aria-busy>
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="card h-[124px] animate-pulse" />
-        ))}
-      </div>
-    );
-  if (!items.length) return <p className="card px-6 py-14 text-center text-[length:calc(16px*var(--ts))] font-semibold text-ink">{empty}</p>;
-  return <ul className={rows ? "grid gap-4" : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"}>{items.map((x) => children(x))}</ul>;
+function List<T>({ items, empty, children }: { items: T[] | null; empty: string; children: (x: T) => ReactNode }) {
+  if (!items) return <LinesSkeleton />;
+  if (!items.length) return <NoLines text={empty} />;
+  return <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map((x) => children(x))}</ul>;
 }
 
 /* The board shows only what decides a click: what, where, for how much. Everything else waits in the detail sheet. */
@@ -207,44 +187,8 @@ function Fee({ pay, size = 17 }: { pay: Pay; size?: number }) {
       <span className="font-semibold tabular-nums tracking-[-0.015em] text-ink" style={{ fontSize: size }}>
         {n}
       </span>
-      <span className="text-[13px] text-ink-3">{basis}</span>
+      <span className="text-[14px] text-ink-3">{basis}</span>
     </span>
-  );
-}
-
-/** One open case, read left to right: the specialty, what and where, when, how much. */
-function CaseCard({ c, onOpen }: { c: ConsultCase; onOpen: () => void }) {
-  const [fee, basis] = payParts(c.pay);
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-haspopup="dialog"
-        className="card group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-4 p-4 text-left transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:grid-cols-[160px_minmax(0,1fr)_190px_140px_auto] lg:pr-6"
-      >
-        <span className="col-span-2 flex items-center justify-between gap-2 rounded-[14px] bg-[var(--midnight)] px-4 py-3 text-white lg:col-span-1 lg:min-h-[92px] lg:flex-col lg:items-start lg:justify-center lg:gap-1">
-          <span className="text-[length:calc(15.5px*var(--ts))] font-semibold leading-tight">{SPECIALTIES[c.specialty]}</span>
-          <span className="shrink-0 text-[13.5px] text-white/85">
-            {c.cases} case{c.cases > 1 ? "s" : ""}
-          </span>
-        </span>
-        <span className="col-span-2 grid gap-1.5 lg:col-span-1">
-          <span className="text-[length:calc(18px*var(--hs))] font-semibold leading-snug tracking-[-0.015em] text-ink [text-wrap:balance]">{c.procedure}</span>
-          <span className="flex items-center gap-1.5 text-[14.5px] text-ink-3">
-            <Hospital aria-hidden className="size-4 shrink-0" strokeWidth={1.75} /> {c.clinic.name}, {c.area}
-          </span>
-        </span>
-        <span className="text-[length:calc(15px*var(--ts))] font-medium leading-snug text-ink">{c.when || "Ask the clinic"}</span>
-        <span className="grid justify-items-end text-right">
-          <span className="text-[length:calc(22px*var(--hs))] font-bold leading-tight tabular-nums tracking-[-0.015em] text-ink">{fee}</span>
-          <span className="text-[14px] text-ink-3">{basis}</span>
-        </span>
-        <span className="col-span-2 grid min-h-11 place-items-center rounded-xl border-[1.5px] border-[var(--text-primary)] px-5 text-[length:calc(15px*var(--ts))] font-semibold text-ink transition-colors group-hover:bg-[var(--text-primary)] group-hover:text-[var(--surface)] lg:col-span-1">
-          View
-        </span>
-      </button>
-    </li>
   );
 }
 
@@ -264,7 +208,7 @@ function ConsultantCard({ d, onOpen }: { d: Consultant; onOpen: () => void }) {
         </span>
         <span className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
           <Fee pay={d.pay} />
-          {d.days && <span className="min-w-0 truncate text-[13px] text-ink-3">{d.days}</span>}
+          {d.days && <span className="min-w-0 truncate text-[14px] text-ink-3">{d.days}</span>}
         </span>
       </button>
     </li>
@@ -275,7 +219,7 @@ function ConsultantCard({ d, onOpen }: { d: Consultant; onOpen: () => void }) {
 function Row({ k, children }: { k: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[128px_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-[13.5px] text-ink-3">{k}</dt>
+      <dt className="text-[15px] text-ink-3">{k}</dt>
       <dd className="text-[length:calc(15px*var(--ts))] leading-[1.5] text-ink">{children}</dd>
     </div>
   );
@@ -284,36 +228,54 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
 /** Why someone can't act on this, said plainly where the button would be. */
 const Cant = ({ children }: { children: ReactNode }) => <p className="rounded-2xl bg-[var(--surface-glass)] px-4 py-3 text-[14px] text-ink-2">{children}</p>;
 
-function CaseDetail({ c, viewer, onOffer, onClose }: { c: ConsultCase; viewer: Viewer | null; onOffer: () => void; onClose: () => void }) {
+/** One case, summed up like a job: what you can do at the top, key facts, then the two sides. */
+function CaseSummary({ c, viewer, onOffer }: { c: ConsultCase; viewer: Viewer | null; onOffer: () => void }) {
+  const may = canConsult(viewer) && viewer?.clinicId !== c.clinic.id;
   return (
-    <Sheet title={c.procedure} onClose={onClose}>
-      <div className="type-read grid gap-5">
-        <div className="grid gap-1">
-          <p className="text-[length:calc(15px*var(--ts))] text-ink-2">
-            {c.clinic.name} · {c.area}, {c.clinic.city}
-          </p>
-          <p className="text-[14px] text-ink-3">
-            {SPECIALTIES[c.specialty]} · {c.cases} case{c.cases > 1 ? "s" : ""}
-          </p>
-        </div>
-        <Fee pay={c.pay} size={26} />
-        <dl>
-          <Row k="When">{c.when || "Ask the clinic"}</Row>
-          <Row k="Clinic provides">{c.provides.join(", ") || "Not given"}</Row>
-          <Row k="Bring">{c.bring.join(", ") || "Nothing special"}</Row>
-          {c.note && <Row k="Note">{c.note}</Row>}
-        </dl>
-        {!canConsult(viewer) ? (
-          <Cant>{viewer ? "Only dentists verified by FMD can take consultation cases." : "Log in as a verified dentist to take this case."}</Cant>
-        ) : viewer?.clinicId === c.clinic.id ? (
-          <Cant>This is your clinic&apos;s case. Offers from consultants arrive in My consultations.</Cant>
-        ) : (
-          <button type="button" onClick={onOffer} className={`${primary} w-full`}>
+    <article aria-label={c.procedure} className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <SummaryTop title={c.procedure} by={<>{c.clinic.name} <span className="text-ink-3">{[c.area, c.clinic.city].filter(Boolean).join(", ")}</span></>}>
+        {may && (
+          <button type="button" onClick={onOffer} className={hy.primary}>
             Offer to take this
           </button>
         )}
+      </SummaryTop>
+      {!may && (
+        <p className="rounded-xl bg-[var(--accent-soft)] px-4 py-3 text-[15px] text-ink">
+          {canConsult(viewer) ? (
+            "This is your clinic's case. Offers from consultants arrive in My consultations."
+          ) : viewer ? (
+            "Only dentists verified by FMD can take consultation cases."
+          ) : (
+            <>
+              <Link href={`/login?next=${encodeURIComponent(`/jobs/consult?case=${c.id}`)}`} className="font-medium text-[var(--headline-accent)] hover:underline">
+                Log in
+              </Link>{" "}
+              as a verified dentist to take this case.
+            </>
+          )}
+        </p>
+      )}
+      <Keys
+        rows={[
+          ["Pay", payText(c.pay)],
+          ["When", c.when || "Ask the clinic"],
+          ["Cases", c.cases],
+          ["Specialty", SPECIALTIES[c.specialty]],
+        ]}
+      />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_272px] lg:gap-10">
+        <div className="grid content-start gap-6">
+          {c.note && <p className="max-w-[62ch] text-[length:calc(17px*var(--ts))] leading-[1.65] text-ink-2">{c.note}</p>}
+          <Points title="The clinic provides" items={c.provides} />
+          <Points title="Bring with you" items={c.bring.length ? c.bring : ["Nothing special"]} />
+        </div>
+        <aside className="grid content-start gap-1.5 text-[15px] leading-relaxed text-ink-2">
+          <h3 className={h3Cls}>{c.clinic.name}</h3>
+          <p>Posted {postedAgo(c.posted_at).toLowerCase()}. The patient stays the clinic&apos;s, and a case never names them.</p>
+        </aside>
       </div>
-    </Sheet>
+    </article>
   );
 }
 
@@ -423,7 +385,7 @@ function RequestRow({ r, viewer, children }: { r: ConsultRequest; viewer: Viewer
         <p className="text-[14px] text-ink-2">
           {when(r)} · {r.minutes} min · {asConsultant ? `at ${r.clinic.name}, ${r.clinic.city}` : `with ${r.consultant.name}`}
         </p>
-        <p className="text-[13.5px] text-ink-3">
+        <p className="text-[15px] text-ink-3">
           {payText(r.pay)}
           {r.note ? ` · “${r.note}”` : ""}
         </p>
@@ -587,7 +549,7 @@ export function ListingForm() {
         <input required value={i.procedures} onChange={(e) => setI({ ...i, procedures: e.target.value })} placeholder="Impacted wisdom teeth, surgical extractions" className={fieldCls} />
       </Field>
       <fieldset className="grid gap-2">
-        <legend className="mb-1.5 text-[13.5px] text-ink-3">Cities you visit</legend>
+        <legend className="mb-1.5 text-[15px] text-ink-3">Cities you visit</legend>
         <div className="flex flex-wrap gap-2">
           {CITIES.map((c) => {
             const on = i.cities.includes(c);
@@ -673,7 +635,7 @@ export function ConsultAppointments({ userId }: { userId: string }) {
         <h2 id="consult-appts" className="text-[length:calc(17px*var(--ts))] font-bold text-ink">
           Consultation appointments
         </h2>
-        <Link href="/jobs/consult/mine" className="text-[13.5px] font-semibold text-[var(--accent)]">
+        <Link href="/jobs/consult/mine" className="text-[15px] font-semibold text-[var(--accent)]">
           All
         </Link>
       </div>
@@ -682,7 +644,7 @@ export function ConsultAppointments({ userId }: { userId: string }) {
           <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-[var(--surface-glass)] px-4 py-3">
             <HiredTag />
             <span className="text-[14.5px] font-semibold text-ink">{r.procedure}</span>
-            <span className="text-[13.5px] text-ink-2">
+            <span className="text-[15px] text-ink-2">
               {when(r)} · {r.clinic.name}, {r.clinic.city}
             </span>
           </li>

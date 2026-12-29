@@ -11,6 +11,7 @@ const OPENS: Record<DemoUser["role"], string> = {
   patient: "FMD Main · coming soon",
   dentist: "FMD Main · coming soon",
   clinic_owner: "Opens FMD Clinic",
+  clinic_manager: "Opens FMD Clinic",
   clinic_front_desk: "Opens FMD Clinic",
   student: "Opens FMD Scholar",
 };

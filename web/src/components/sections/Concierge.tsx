@@ -71,25 +71,42 @@ const RINGS = [
 ];
 // x/y: % of the section; s: diameter px; b: blur; d: drift seconds; dx/dy: sway and rise px; tone: amber or deep gold
 const BOKEH = [
-  { x: 4, y: 12, s: 10, b: "blur-sm", d: 14, dx: 10, dy: 40, tone: 0 },
-  { x: 9, y: 38, s: 46, b: "blur-2xl", d: 19, dx: -16, dy: 60, tone: 1 },
-  { x: 2, y: 66, s: 22, b: "blur-xl", d: 16, dx: 12, dy: 50, tone: 0 },
-  { x: 12, y: 86, s: 8, b: "blur-[2px]", d: 11, dx: -8, dy: 36, tone: 0 },
-  { x: 6, y: 52, s: 12, b: "blur-[3px]", d: 13, dx: 9, dy: 38, tone: 0 },
-  { x: 22, y: 4, s: 30, b: "blur-xl", d: 18, dx: 14, dy: 44, tone: 1 },
-  { x: 38, y: 9, s: 12, b: "blur-sm", d: 12, dx: -10, dy: 30, tone: 0 },
-  { x: 47, y: 2, s: 18, b: "blur-lg", d: 15, dx: 10, dy: 40, tone: 0 },
-  { x: 57, y: 3, s: 44, b: "blur-3xl", d: 20, dx: 18, dy: 56, tone: 1 },
-  { x: 73, y: 10, s: 9, b: "blur-[2px]", d: 13, dx: 8, dy: 34, tone: 0 },
-  { x: 88, y: 6, s: 26, b: "blur-xl", d: 17, dx: -14, dy: 48, tone: 0 },
-  { x: 95, y: 30, s: 14, b: "blur-md", d: 15, dx: 10, dy: 42, tone: 0 },
-  { x: 91, y: 55, s: 48, b: "blur-3xl", d: 20, dx: -18, dy: 64, tone: 1 },
-  { x: 97, y: 78, s: 10, b: "blur-sm", d: 12, dx: -8, dy: 38, tone: 0 },
-  { x: 86, y: 92, s: 20, b: "blur-lg", d: 16, dx: 12, dy: 46, tone: 1 },
-  { x: 93, y: 44, s: 8, b: "blur-[2px]", d: 11, dx: -7, dy: 32, tone: 0 },
+  { x: 4, y: 12, s: 10, b: 8, d: 14, dx: 10, dy: 40, tone: 0 },
+  { x: 9, y: 38, s: 46, b: 40, d: 19, dx: -16, dy: 60, tone: 1 },
+  { x: 2, y: 66, s: 22, b: 24, d: 16, dx: 12, dy: 50, tone: 0 },
+  { x: 12, y: 86, s: 8, b: 2, d: 11, dx: -8, dy: 36, tone: 0 },
+  { x: 6, y: 52, s: 12, b: 3, d: 13, dx: 9, dy: 38, tone: 0 },
+  { x: 22, y: 4, s: 30, b: 24, d: 18, dx: 14, dy: 44, tone: 1 },
+  { x: 38, y: 9, s: 12, b: 8, d: 12, dx: -10, dy: 30, tone: 0 },
+  { x: 47, y: 2, s: 18, b: 16, d: 15, dx: 10, dy: 40, tone: 0 },
+  { x: 57, y: 3, s: 44, b: 64, d: 20, dx: 18, dy: 56, tone: 1 },
+  { x: 73, y: 10, s: 9, b: 2, d: 13, dx: 8, dy: 34, tone: 0 },
+  { x: 88, y: 6, s: 26, b: 24, d: 17, dx: -14, dy: 48, tone: 0 },
+  { x: 95, y: 30, s: 14, b: 12, d: 15, dx: 10, dy: 42, tone: 0 },
+  { x: 91, y: 55, s: 48, b: 64, d: 20, dx: -18, dy: 64, tone: 1 },
+  { x: 97, y: 78, s: 10, b: 8, d: 12, dx: -8, dy: 38, tone: 0 },
+  { x: 86, y: 92, s: 20, b: 16, d: 16, dx: 12, dy: 46, tone: 1 },
+  { x: 93, y: 44, s: 8, b: 2, d: 11, dx: -7, dy: 32, tone: 0 },
 ];
-// small specks need more strength than large orbs to survive their blur on near-black
-const orbTone = (p: (typeof BOKEH)[number]) => (p.s < 16 ? "bg-amber-400/36" : p.tone ? "bg-yellow-600/10" : "bg-amber-500/14");
+// A soft orb as a plain gradient: a disc of diameter s blurred by b px is, near enough, this bell curve. The blur filter
+// it replaces was re-run by the graphics chip on every frame, sixteen times over.
+const BELL = [1, 0.882, 0.607, 0.325, 0.135, 0.044, 0];
+const orbStyle = (p: (typeof BOKEH)[number]) => {
+  const r = p.s / 2;
+  const spread = Math.sqrt(p.b * p.b + (r * r) / 4);
+  const size = Math.round(spread * 6);
+  // small specks need more strength than large orbs to survive their blur on near-black
+  const [tone, a] = p.s < 16 ? ["amber-400", 36] : p.tone ? ["yellow-600", 10] : ["amber-500", 14];
+  const peak = a * (1 - Math.exp(-(r * r) / (2 * p.b * p.b)));
+  const stops = BELL.map((k, i) => `color-mix(in srgb, var(--color-${tone}) ${(peak * k).toFixed(2)}%, transparent) ${((i / 6) * 100).toFixed(1)}%`);
+  return {
+    left: `calc(${p.x}% + ${r - size / 2}px)`,
+    top: `calc(${p.y}% + ${r - size / 2}px)`,
+    width: size,
+    height: size,
+    background: `radial-gradient(closest-side, ${stops.join(", ")})`,
+  };
+};
 
 /** One depth plane: shifts by `depth` px at the section's edges, opposite to the mouse (mx/my run −1…1, already sprung). */
 function Plane({ mx, my, depth, children }: { mx: MotionValue<number>; my: MotionValue<number>; depth: number; children: ReactNode }) {
@@ -102,14 +119,18 @@ function Plane({ mx, my, depth, children }: { mx: MotionValue<number>; my: Motio
   );
 }
 
-function Ambience({ reduced, mx, my }: { reduced: boolean | null; mx: MotionValue<number>; my: MotionValue<number> }) {
+function Ambience({ mx, my }: { mx: MotionValue<number>; my: MotionValue<number> }) {
   const orb = (p: (typeof BOKEH)[number], i: number) => (
-    <motion.div
+    <span
       key={i}
-      className={`absolute rounded-full ${p.b} ${orbTone(p)}`}
-      style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.s, height: p.s }}
-      animate={reduced ? undefined : { x: [0, p.dx], y: [0, -p.dy] }}
-      transition={{ duration: p.d, ease: "easeInOut", repeat: Infinity, repeatType: "mirror", delay: (i % 5) * 1.2 }}
+      className="edge-orb absolute"
+      style={{
+        ...orbStyle(p),
+        ["--dx" as string]: `${p.dx}px`,
+        ["--dy" as string]: `${-p.dy}px`,
+        animationDuration: `${p.d}s`,
+        animationDelay: `${(i % 5) * 1.2}s`,
+      }}
     />
   );
   // only near the screen: off screen the drifting, blurred orbs and the turning ring would still be restyled and
@@ -126,17 +147,16 @@ function Ambience({ reduced, mx, my }: { reduced: boolean | null; mx: MotionValu
         <>
           {/* arcs (farthest plane): one 2400px square centred on the card's top-right corner (container edge, top of the panel) */}
           <Plane mx={mx} my={my} depth={14}>
-            <motion.svg
+            <svg
               viewBox="-1200 -1200 2400 2400"
-              className="absolute size-[2400px] -translate-x-1/2 -translate-y-1/2 left-[calc(50%+min(600px,46vw))] top-28 sm:top-40"
+              className="fmd-spin absolute size-[2400px] -translate-x-1/2 -translate-y-1/2 left-[calc(50%+min(600px,46vw))] top-28 sm:top-40"
               fill="none"
-              animate={reduced ? undefined : { rotate: 360 }}
-              transition={{ duration: 240, ease: "linear", repeat: Infinity }}
+              style={{ animationDuration: "240s" }}
             >
               {RINGS.map((g) => (
                 <circle key={g.r} r={g.r} stroke={`rgba(218,165,32,${g.o})`} strokeWidth={2} strokeDasharray={g.dash} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               ))}
-            </motion.svg>
+            </svg>
           </Plane>
           {/* far orbs (the small specks) drift a little more, near orbs (large, soft) the most */}
           <Plane mx={mx} my={my} depth={24}>
@@ -221,7 +241,7 @@ export default function Concierge() {
           <MascotArt src="/img/mascots/mascot-edge-1024.webp" sizes={sizes} /> */}
           {/* presenting the service bell: a welcoming bow, the hand towards the bell, its chime, a glint, a few sparkles
               (model/blender/mascots/animate_concierge.py) */}
-          <MascotLoop still="/img/mascots/mascot-concierge-1024.webp" video="/img/mascots/mascot-concierge-action.webm?v=1" sizes={sizes} />
+          <MascotLoop still="/img/mascots/mascot-concierge-1024.webp" video="/img/mascots/mascot-concierge-action.webm?v=2" sizes={sizes} />
         </motion.div>
       </motion.div>
     </div>
@@ -237,7 +257,7 @@ export default function Concierge() {
     >
       {/* data-no-tilt: the site-wide cursor tilt (CursorFx) leaves this whole section still */}
       <Atmosphere scene="edge" />
-      <Ambience reduced={reduced} mx={mx} my={my} />
+      <Ambience mx={mx} my={my} />
       {/* film grain so the black around the lounge isn't perfectly flat; strongest behind the card, dissolving to nothing
           at the section's edges so it never shows as a box */}
       <div

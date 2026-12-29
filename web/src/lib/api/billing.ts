@@ -51,6 +51,10 @@ export const billing = {
   createAccount: (id: string, body: S["PaymentAccountCreate"]) => fmd<Account>(`${c(id)}/payments/account`, { body }),
   refreshAccount: (id: string) => fmd<Account>(`${c(id)}/payments/account/refresh`, { body: {} }),
   pauseAccount: (id: string, paused: boolean) => fmd<Account>(`${c(id)}/payments/account/paused`, { method: "PUT", body: { paused } }),
+  /** one online payment's status: the desk QR polls this to show "paid" */
+  onlineStatus: (id: string, o: string) => fmd<Online>(`${c(id)}/payments/online/${o}`),
+  /** GSTIN and the front desk's discount cap (owner) */
+  setSettings: (id: string, body: S["BillingSettings"]) => fmd<S["BillingSetup"]>(`${c(id)}/billing/settings`, { method: "PUT", body }),
   onlineList: (id: string, q: { status?: string; days?: number } = {}) => fmd<S["OnlinePaymentPage"]>(`${c(id)}/payments/online${qs({ limit: 50, ...q })}`),
   payouts: (id: string) => fmd<S["PayoutRead"][]>(`${c(id)}/payments/payouts${qs({ limit: 30 })}`),
 };
@@ -62,3 +66,6 @@ export const toPaise = (s: string) => {
   const p = Math.round(Number(s) * 100);
   return p > 0 ? p : null;
 };
+
+/** GST on one bill line in paise, as his server works it out: discount off first, then GST, rounded half up. */
+export const lineGstPaise = (feeRupees: number, qty: number, discountRupees: number, rate: number) => Math.floor(((feeRupees * qty - discountRupees) * 100 * rate + 50) / 100);

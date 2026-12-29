@@ -34,7 +34,8 @@ export type Person = {
 
 /** A stable, well-mixed number from a string (murmur3 finaliser), so different tags on one id don't move together. */
 export function hash(s: string) {
-  let h = [...s].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 0x01000193), 0x811c9dc5);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); // a plain loop: a roster needs ~25,000 of these
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return (h ^ (h >>> 16)) >>> 0;
@@ -85,8 +86,9 @@ const DENTIST_REFERRERS = ["Dr. Meenakshi, Ortho Care", "Dr. Farooq, City Smiles
 
 /** A date `offset` days before today, moved off Sundays to the Saturday before. */
 const pastDay = (today: string, offset: number) => {
-  const d = addDays(today, -offset);
-  return new Date(`${d}T00:00:00Z`).getUTCDay() === 0 ? addDays(d, -1) : d;
+  const d = new Date(Date.parse(`${today}T00:00:00Z`) - offset * 86_400_000);
+  if (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
 };
 
 const cache = new Map<string, Person[]>();
@@ -122,12 +124,13 @@ export function roster(branchId: string, today: string): Person[] {
     });
   }
   // a referral names someone who was already a patient at the time (or a dentist elsewhere)
+  const refersOften = people.filter((q) => hash(q.name) % 40 === 0); // once, not once per referral
   for (const p of people) {
     if (p.source === "Patient referral") {
-      const earlier = people.filter((q) => q.first < p.first);
       // ponytail: a handful of loyal patients refer most friends, like real clinics; a referral graph needs real data
-      const loyal = earlier.filter((q) => hash(q.name) % 40 === 0);
-      const pool = loyal.length && hash(`${p.name}-loyal`) % 3 ? loyal : earlier;
+      const before = (q: Person) => q.first < p.first;
+      const loyal = refersOften.filter(before);
+      const pool = loyal.length && hash(`${p.name}-loyal`) % 3 ? loyal : people.filter(before);
       if (pool.length) p.referredBy = pool[hash(`${p.name}-ref`) % pool.length].name;
       else p.source = "Walk-in";
     }

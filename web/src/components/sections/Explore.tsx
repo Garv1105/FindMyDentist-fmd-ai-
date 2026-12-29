@@ -36,7 +36,7 @@ export default function Explore() {
           </Reveal>
 
           {lead && (
-            <Reveal delay={0.06}>
+            <Reveal>
               <article className="relative flex min-h-[360px] flex-col overflow-hidden rounded-[var(--sf-r-lg)] fmd-surface-raised p-7 sm:p-9 lg:pl-[290px]">
                 {/* the reading corner: a lamp-like pool of light over the book; 270px box (lg) → ~227px visible, glasses and pages legible */}
                 <div aria-hidden className="relative mx-auto -mt-2 mb-4 size-[190px] lg:absolute lg:bottom-0 lg:left-4 lg:m-0 lg:size-[270px]">
@@ -57,9 +57,9 @@ export default function Explore() {
             open space, and a quiet hover on the text. Only the lead story is a surface. */}
         {rest.length > 0 && (
           <ul className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-3">
-            {rest.map((i, n) => (
+            {rest.map((i) => (
               <li key={i.id}>
-                <Reveal delay={0.06 * (n + 1)} className="h-full">
+                <Reveal className="h-full">
                   <article className="fmd-divider flex h-full flex-col rounded-[2px] pt-5">
                     <Meta item={i} />
                     <h3 className="type-h3 mt-3">{i.title}</h3>

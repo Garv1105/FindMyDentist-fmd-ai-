@@ -4,8 +4,12 @@ import type { ComponentProps, ReactNode } from "react";
 
 /** Building blocks shared by FMD Clinic and FMD Main. Colours come only from the theme variables. */
 
-export function Panel({ as: Tag = "div", className = "", children }: { as?: "section" | "div"; className?: string; children?: ReactNode }) {
-  return <Tag className={`app-panel ${className}`}>{children}</Tag>;
+export function Panel({ as: Tag = "div", id, className = "", children }: { as?: "section" | "div"; id?: string; className?: string; children?: ReactNode }) {
+  return (
+    <Tag id={id} className={`app-panel ${className}`}>
+      {children}
+    </Tag>
+  );
 }
 
 export type Tone = "ok" | "warn" | "bad" | "accent" | "muted";

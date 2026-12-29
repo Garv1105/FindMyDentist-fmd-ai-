@@ -63,7 +63,8 @@ export type FollowUp = {
 
 export type Notice = { id: string; text: string; at: string; read: boolean; href: string };
 export type Branch = { id: string; name: string; area: string };
-export type Clinic = { id: string; name: string; city: string; branches: Branch[] };
+/** `waiting`: it can only be set up until FMD has verified its dentist */
+export type Clinic = { id: string; name: string; city: string; branches: Branch[]; waiting?: boolean };
 
 export type ClinicHome = {
   date: string;
@@ -449,7 +450,7 @@ export async function getClinic(clinicId: string): Promise<Clinic | null> {
   // the FastAPI backend (GET /clinics/{id}, members only: anyone else gets a 404); one branch until it has branches
   if (process.env.NEXT_PUBLIC_FMD_DEMO === "0")
     return clinics.get(clinicId).then(
-      ({ clinic: c }) => ({ id: c.id, name: c.name, city: c.city, branches: [{ id: "main", name: "Main", area: c.city }] }),
+      ({ clinic: c }) => ({ id: c.id, name: c.name, city: c.city, branches: [{ id: "main", name: "Main", area: c.city }], waiting: c.awaiting_owner }),
       () => null,
     );
   return clinicId === CLINIC.id ? CLINIC : null;

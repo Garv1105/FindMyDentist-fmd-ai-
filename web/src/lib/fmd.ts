@@ -62,7 +62,7 @@ export type Me = User & {
   mfa_method: string | null;
   mfa_methods: string[];
   dentist_profile: DentistProfile | null;
-  workspaces: { clinic_id: string; clinic_name: string; role: "owner" | "dentist" | "receptionist" }[];
+  workspaces: { clinic_id: string; clinic_name: string; role: Role }[];
 };
 
 export type MfaChallenge = { mfa_required: true; challenge_token: string };
@@ -245,7 +245,7 @@ export async function upload<T>(path: string, method: "POST" | "PUT", fields: Re
 
 /* ---------------- clinics and invitations: server/app/schemas/clinic.py ---------------- */
 
-export type Role = "owner" | "dentist" | "receptionist";
+export type Role = "owner" | "manager" | "dentist" | "receptionist";
 export type Clinic = {
   id: string;
   name: string;
@@ -256,28 +256,61 @@ export type Clinic = {
   timezone: string;
   status: string;
   created_at: string;
+  /** set up only: no patients, calendar or bills until its owner is a dentist FMD has verified */
+  awaiting_owner?: boolean;
 };
 export type ClinicWrite = { name: string; city: string; phone: string; email?: string | null; gstin?: string | null };
+export type Engagement = "associate" | "consultant";
+/** one person's link to the clinic: invited (not answered), requested (a dentist asked to join), active, or ended */
 export type Member = {
-  user: { id: string; full_name: string; phone: string; email: string | null };
+  user: { id: string; full_name: string; phone: string | null; email: string | null };
   role: Role;
-  status: "active" | "deactivated";
+  engagement: Engagement | null;
+  status: "invited" | "requested" | "active" | "ended";
   created_at: string;
+  started_at: string | null;
+  ended_at: string | null;
+  end_reason: string | null;
+  note?: string | null;
 };
-export type Invite = { id: string; email: string; role: Role; expires_at: string; created_at: string };
+/** a link invite sent by SMS to a mobile not on FMD yet (old email links still show) */
+export type Invite = {
+  id: string;
+  email: string | null;
+  phone?: string | null;
+  role: Role;
+  engagement?: Engagement | null;
+  expires_at: string;
+  created_at: string;
+  sms_status?: "sent" | "skipped" | "logged" | null;
+  sends?: number;
+  last_sent_at?: string | null;
+};
+export type InviteCreated = Invite & { url: string };
+/** in_app: they're on FMD and see it there (member, status invited); link: a link went to their mobile (invite) */
+export type InviteResult = { channel: "in_app" | "link"; sent_to: string; member: Member | null; invite: InviteCreated | null };
+export type InviteWrite = { phone?: string; dentist_id?: string; role: Role; engagement?: Engagement | null; note?: string | null };
 export type InvitePreview = { clinic_name: string; clinic_city: string; role: Role; email_hint: string; expires_at: string };
 
 /** /clinics/*: a clinic's workspace. Editing it, its members and its invitations is for the owner only. */
 export const clinics = {
-  create: (c: ClinicWrite) => fmd<Clinic>("/clinics", { body: c }),
+  create: (c: ClinicWrite & { role: "owner" | "manager"; clinic_type: string; postal_code: string; state: string; chairs: number }) => fmd<Clinic>("/clinics", { body: c }),
   /** the clinic, and your role in it */
   get: (id: string) => fmd<{ clinic: Clinic; role: Role }>(`/clinics/${id}`),
   update: (id: string, c: Partial<ClinicWrite>) => fmd<Clinic>(`/clinics/${id}`, { method: "PATCH", body: c }),
   members: (id: string) => fmd<Member[]>(`/clinics/${id}/members`),
-  updateMember: (id: string, userId: string, m: { role?: Role; status?: Member["status"] }) =>
+  updateMember: (id: string, userId: string, m: { role?: Role; engagement?: Engagement }) =>
     fmd<Member>(`/clinics/${id}/members/${userId}`, { method: "PATCH", body: m }),
-  invite: (id: string, email: string, role: Role) => fmd<Invite & { url: string }>(`/clinics/${id}/invitations`, { body: { email, role } }),
+  /** the dentist's future visits here, which ending their link cancels */
+  endPreview: (id: string, userId: string) => fmd<{ future_appointments: { id: string; starts_at: string; patient: { full_name: string; phone: string | null } }[] }>(`/clinics/${id}/members/${userId}/end-preview`),
+  endMember: (id: string, userId: string, reason: string) => fmd<Member>(`/clinics/${id}/members/${userId}/end`, { body: { reason } }),
+  restartMember: (id: string, userId: string) => fmd<Member>(`/clinics/${id}/members/${userId}/restart`, { method: "POST" }),
+  approveJoin: (id: string, userId: string, engagement: Engagement) => fmd<Member>(`/clinics/${id}/members/${userId}/approve`, { body: { engagement } }),
+  declineJoin: (id: string, userId: string, reason: string | null) => fmd<void>(`/clinics/${id}/members/${userId}/decline`, { body: { reason } }),
+  cancelMemberInvite: (id: string, userId: string) => fmd<void>(`/clinics/${id}/members/${userId}/invite`, { method: "DELETE" }),
+  invite: (id: string, b: InviteWrite) => fmd<InviteResult>(`/clinics/${id}/invitations`, { body: b }),
   invitations: (id: string) => fmd<Invite[]>(`/clinics/${id}/invitations`),
+  resendInvite: (id: string, inviteId: string) => fmd<InviteCreated>(`/clinics/${id}/invitations/${inviteId}/resend`, { method: "POST" }),
   revokeInvite: (id: string, inviteId: string) => fmd<void>(`/clinics/${id}/invitations/${inviteId}`, { method: "DELETE" }),
 };
 

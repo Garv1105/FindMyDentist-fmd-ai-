@@ -37,9 +37,13 @@ export type ProviderCard = {
   /** null until the backend has practice locations */
   clinic: { id: string; name: string; area: string; city: string } | null;
   distanceKm: number | null;
+  /** backend only: the clinic is open right now */
+  openNow?: boolean;
   fee: { min: number; max: number } | null;
   verification: { status: "unverified" | "pending" | "verified"; checks: string };
   sponsored: { sponsor: string } | null;
+  /** backend only: why this dentist fits the search, best first */
+  reasons?: string[];
   /** epoch ms of the earliest open slot, only from a connected schedule */
   nextAvailable: number | null;
   demo: boolean;
@@ -57,7 +61,8 @@ export type Filters = {
   specialty?: string;
   service?: string;
   language?: string;
-  available?: "today" | "week";
+  /** now: the clinic is open; today / week: a free time by then */
+  available?: "now" | "today" | "week";
   fee_max?: number;
   gender?: "female" | "male";
   sort?: Sort;
@@ -229,7 +234,7 @@ export function search(f: Filters, now = Date.now()): SearchResult {
     if (f.fee_max && (!r.fee || r.fee[0] > f.fee_max)) return null;
     const p = card(r, f, now);
     if (f.within && f.lat !== undefined && (p.distanceKm ?? Infinity) > f.within) return null;
-    if (f.available === "today" && (!p.nextAvailable || istDay(p.nextAvailable) !== istDay(now))) return null;
+    if ((f.available === "today" || f.available === "now") && (!p.nextAvailable || istDay(p.nextAvailable) !== istDay(now))) return null;
     if (f.available === "week" && (!p.nextAvailable || p.nextAvailable - now > 7 * 86_400_000)) return null;
     const verified = r.v === "verified" ? 2 : r.v === "pending" ? 1 : 0;
     const match = q && r.name.toLowerCase().includes(q) ? 3 : direct ? 2 : concern ? 1 : 0;
@@ -371,11 +376,17 @@ const FACILITIES: Record<string, string[]> = {
   skt: ["Wheelchair access", "Card and UPI payments"],
 };
 
+/** one step of a career or a degree: "2017 – 2020", what, where */
+export type CareerLine = { years: string; title: string; place?: string };
 export type ProviderProfile = ProviderCard & {
   qualifications: string[];
+  education: CareerLine[];
+  experience: CareerLine[];
+  /** the dental council registration number, when public */
+  registration: string | null;
   bio: string;
   claimed: boolean;
-  clinicDetails: (Clinic & { facilities: string[]; mapUrl: string }) | null;
+  clinicDetails: (Clinic & { facilities: string[]; mapUrl: string; phone?: string | null }) | null;
   serviceFees: { service: string; min: number; max: number }[];
   /** the wide picture behind their photo (demo: abstract, web/scripts/make-covers.py) */
   cover: string;
@@ -399,6 +410,9 @@ export async function getProvider(id: string, now = Date.now(), from?: { sid: st
   return {
     ...card(r, {}, now),
     qualifications: r.q,
+    education: r.q.map((q) => ({ years: "Degree", title: q, place: q.startsWith("BDS") ? "Bachelor of Dental Surgery" : q.startsWith("MDS") ? "Master of Dental Surgery" : undefined })),
+    experience: [{ years: `${new Date(now).getFullYear() - r.y} – now`, title: r.sp, place: `${c.name}, ${c.city}` }],
+    registration: null,
     bio: bioOf(r),
     // a dentist who hasn't claimed their profile can't have been verified through it
     claimed: r.v !== "unverified",

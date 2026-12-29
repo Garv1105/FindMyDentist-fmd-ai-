@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { rigPath, SLOW_GPU, WEAK } from "@/lib/device";
+import { rigPath, WEAK } from "@/lib/device";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Contain from "./Contain";
@@ -45,18 +45,19 @@ const MODELS: Record<string, Art> = {
 const STILL_V = 3;
 const stillOf = (model: string) => `/models/stills/${model.split("/").pop()!.split("?")[0].replace(".glb", ".webp")}?v=${STILL_V}`;
 /*
- * Phones play each model as a transparent looping video instead (public/models/videos: one exact loop of its motion,
- * rendered from the same scene by model/blender/mascots/encode_videos.sh): no WebGL canvases to juggle, no warm-up.
- * WebM's transparency doesn't show on iOS (all its browsers are Safari underneath), so iPhones and iPads keep the live
- * models until there are HEVC-with-alpha copies. FMD AI's mascot plays one per mood the same way (AssistantMascot).
+ * Every browser that can plays each model as a transparent looping video instead (public/models/videos: one exact loop of
+ * its motion, rendered from the same scene by model/blender/mascots/encode_videos.sh). Live, each box compiled its own
+ * shaders and froze the page mid-scroll (measured 2026-12-29: about 5 s of a full desktop scroll, 13 fps); only the
+ * hero's mascot is live 3D now. WebM's transparency doesn't show in Safari (nor in any iOS browser: all are Safari
+ * underneath), so those keep the live models until there are HEVC-with-alpha copies. FMD AI's mascot plays one per mood the same way (AssistantMascot).
  * Bump VIDEO_V when the videos are re-rendered.
  */
-const VIDEO_V = 1;
+const VIDEO_V = 2;
 const IOS =
   typeof navigator !== "undefined" &&
   (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1));
-// …and so do computers drawing in software (lib/device.ts), where live 3D would freeze the page
-export const VIDEOS = typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || SLOW_GPU) && !IOS;
+const SAFARI = typeof navigator !== "undefined" && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
+export const VIDEOS = typeof window !== "undefined" && !IOS && !SAFARI;
 // served from web/public (not uploaded to Cloudinary, unlike the models)
 const videoOf = (model: string) => `/models/videos/${model.split("/").pop()!.split("?")[0].replace(".glb", ".webm")}?v=${VIDEO_V}`;
 const playsVideo = (url?: string) => VIDEOS && !WEAK && !!url;
@@ -130,7 +131,7 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
   const videos = useSyncExternalStore(noSubscribe, () => playsVideo(url), () => false);
   const vid = useRef<HTMLVideoElement>(null);
 
-  // phones: the video plays while near the screen, from memory (waiting for its fetch if that is still running: never a
+  // the video plays while near the screen, from memory (waiting for its fetch if that is still running: never a
   // second, streamed copy), pauses once scrolled away; the still stays as its poster until the first frame, and for good
   // with reduced motion
   useEffect(() => {

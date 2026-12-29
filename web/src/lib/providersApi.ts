@@ -2,8 +2,7 @@
  * Find a dentist on the FastAPI backend (main-websie: GET /providers, /providers/{public_id}), in the shapes the
  * search and profile screens already use (sample/providers.ts). Used when the demo is off.
  *
- * What the backend doesn't have yet stays empty, and the screens leave it out: clinic and address, fees, distance,
- * next open slot, cover picture. Payment never changes the order there, so nothing is sponsored.
+ * What the backend doesn't have yet stays empty, and the screens leave it out: a cover picture. Clinic, distance, fee and open now come from the nearest clinic that fits the search (CardClinic). Payment never changes the order there, so nothing is sponsored.
  */
 import { fmd } from "./fmd.ts";
 import type { components } from "./api/schema";
@@ -23,6 +22,8 @@ type ApiCard = {
   practice_areas: string[];
   reasons: string[];
   new_on_fmd: boolean;
+  next_available?: string | null;
+  clinic?: { id: string; name: string; locality: string | null; city: string; open_now: boolean; distance_km?: number | null; fee_min?: number | null; fee_max?: number | null } | null;
 };
 type ApiSearch = {
   items: ApiCard[];
@@ -40,16 +41,19 @@ type ApiDetail = Omit<ApiCard, "degrees" | "reasons" | "new_on_fmd"> & {
   registration_no: string | null;
   registration_year: number | null;
   clinics?: { id: string; name: string; locality: string | null; city: string }[];
-  degrees: { degree: "BDS" | "MDS"; specialty: string | null; institute: string; year: number }[];
+  degrees: { degree: "BDS" | "MDS"; specialty: string | null; specialty_name?: string | null; institute: string; year: number }[];
   about: string | null;
   treatments: string[];
+  experience?: { title: string; organisation: string | null; city: string | null; start_year: number | null; end_year: number | null }[];
 };
+
+const DEGREE = { BDS: "BDS, Bachelor of Dental Surgery", MDS: "MDS, Master of Dental Surgery" };
 
 const dr = (name: string) => (/^dr\.?\s/i.test(name) ? name : `Dr. ${name}`);
 const checks = (council: string | null) => (council ? `Registration verified with ${council}` : "Registration verified by FMD");
 
 /** The backend lists verified dentists only. */
-function card(c: Omit<ApiCard, "reasons" | "new_on_fmd" | "degrees">): ProviderCard {
+function card(c: Omit<ApiCard, "reasons" | "new_on_fmd" | "degrees"> & { reasons?: string[] }): ProviderCard {
   return {
     id: c.public_id,
     name: dr(c.name),
@@ -58,12 +62,14 @@ function card(c: Omit<ApiCard, "reasons" | "new_on_fmd" | "degrees">): ProviderC
     experienceYears: c.experience_years,
     languages: c.languages,
     services: c.practice_areas,
-    clinic: null,
-    distanceKm: null,
-    fee: null,
+    clinic: c.clinic ? { id: c.clinic.id, name: c.clinic.name, area: c.clinic.locality ?? "", city: c.clinic.city } : null,
+    openNow: c.clinic?.open_now,
+    distanceKm: c.clinic?.distance_km != null ? Math.round(c.clinic.distance_km * 10) / 10 : null,
+    fee: c.clinic?.fee_min != null ? { min: c.clinic.fee_min, max: c.clinic.fee_max ?? c.clinic.fee_min } : null,
     verification: { status: "verified", checks: checks(c.council_name) },
     sponsored: null,
-    nextAvailable: null,
+    nextAvailable: c.next_available ? Date.parse(c.next_available) : null,
+    reasons: c.reasons,
     demo: false,
   };
 }
@@ -74,7 +80,7 @@ const languageCode = async (name: string) =>
   (await (languages ??= fmd<{ code: string; name: string }[]>("/reference/languages").catch(() => ((languages = null), []))))
     .find((l) => l.name.toLowerCase() === name.toLowerCase())?.code;
 
-const RELAX: Record<string, string> = { q: "your search words", specialty: "the specialty", treatment: "the treatment", language: "the language" };
+const RELAX: Record<string, string> = { q: "your search words", specialty: "the specialty", treatment: "the treatment", language: "the language", open_now: "“open now”", fee_max: "the fee limit", near: "the distance", free_days: "the day" };
 
 export async function searchLive(f: Filters): Promise<SearchResult & { searchId: string | null }> {
   // The backend reads specialties, treatments and concerns out of plain words ("orthodontist", "braces"), so the
@@ -85,6 +91,17 @@ export async function searchLive(f: Filters): Promise<SearchResult & { searchId:
   const lang = f.language ? await languageCode(f.language) : undefined;
   if (lang) params.set("language", lang);
   if (f.page && f.page > 1) params.set("page", String(f.page));
+  // nearby first: with a location the backend filters by distance and can sort by it
+  if (f.lat != null && f.lng != null) {
+    params.set("lat", String(f.lat));
+    params.set("lng", String(f.lng));
+    if (f.within) params.set("within_km", String(f.within));
+    params.set("sort", f.sort ?? "distance");
+  } else if (f.sort === "soonest") params.set("sort", "soonest");
+  if (f.fee_max) params.set("fee_max", String(f.fee_max));
+  if (f.available === "now") params.set("open_now", "true");
+  if (f.available === "today") params.set("free_days", "1");
+  if (f.available === "week") params.set("free_days", "7");
   const r = await fmd<ApiSearch>(`/providers?${params}`);
   const suggestions = [
     ...(r.corrected_query ? [`Searched for “${r.corrected_query}”.`] : []),
@@ -96,7 +113,7 @@ export async function searchLive(f: Filters): Promise<SearchResult & { searchId:
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const hhmm = (t: string) => t.slice(0, 5);
 /** the dentist's first clinic on FMD, as the profile and booking pages show it; null when they list none */
-async function clinicLive(id: string): Promise<ProviderProfile["clinicDetails"]> {
+async function clinicLive(id: string) {
   const c = await fmd<components["schemas"]["PublicClinic"]>(`/public/clinics/${id}`).catch(() => null);
   if (!c) return null;
   const address = [c.address_line1, c.address_line2, c.landmark].filter(Boolean).join(", ");
@@ -115,6 +132,8 @@ async function clinicLive(id: string): Promise<ProviderProfile["clinicDetails"]>
     live: true,
     facilities: c.facilities.map((f) => f.name),
     mapUrl: `https://www.google.com/maps/search/?api=1&query=${q}`,
+    phone: c.phone,
+    treatments: c.treatments,
   };
 }
 
@@ -123,15 +142,29 @@ export async function providerLive(id: string, from?: { sid: string; pos: number
   const qs = from ? `?sid=${encodeURIComponent(from.sid)}&pos=${from.pos}` : "";
   try {
     const d = await fmd<ApiDetail>(`/providers/${encodeURIComponent(id)}${qs}`);
+    const clinic = d.clinics?.[0] ? await clinicLive(d.clinics[0].id) : null;
+    // the clinic's own price list: its consultation fee, then every treatment it gives a price for
+    const fees = (clinic?.treatments ?? []).flatMap((t) => (t.fee_min != null ? [{ code: t.code, service: t.name, min: t.fee_min, max: t.fee_max ?? t.fee_min }] : []));
+    const consult = fees.find((f) => f.code === "consultation");
     return {
       ...card(d),
       // the treatments a dentist lists are what patients search for; areas of practice are broader
-      services: [...new Set([...d.treatments, ...d.practice_areas])],
+      services: [...new Set([...d.treatments, ...d.practice_areas, ...(clinic?.treatments.map((t) => t.name) ?? [])])],
+      fee: consult ? { min: consult.min, max: consult.max } : null,
       qualifications: d.degrees.map((g) => [g.specialty ? `${g.degree} (${g.specialty})` : g.degree, g.institute, g.year].join(", ")),
+      education: [...d.degrees].sort((a, b) => b.year - a.year).map((g) => ({ years: String(g.year), title: g.specialty_name ? `${g.degree}, ${g.specialty_name}` : DEGREE[g.degree], place: g.institute })),
+      experience: [...(d.experience ?? [])]
+        .sort((a, b) => (b.end_year ?? 9999) - (a.end_year ?? 9999) || (b.start_year ?? 0) - (a.start_year ?? 0))
+        .map((e) => ({
+          years: e.start_year ? (e.end_year === e.start_year ? String(e.start_year) : `${e.start_year} – ${e.end_year ?? "now"}`) : e.end_year ? `Until ${e.end_year}` : "Now",
+          title: e.title,
+          place: [e.organisation, e.city].filter(Boolean).join(", ") || undefined,
+        })),
+      registration: d.registration_no,
       bio: d.about ?? "",
       claimed: true,
-      clinicDetails: d.clinics?.[0] ? await clinicLive(d.clinics[0].id) : null,
-      serviceFees: [],
+      clinicDetails: clinic,
+      serviceFees: fees.map(({ service, min, max }) => ({ service, min, max })),
       cover: "",
     };
   } catch (e) {

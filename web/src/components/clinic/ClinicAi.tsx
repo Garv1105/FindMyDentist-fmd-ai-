@@ -4,10 +4,13 @@ import { Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AiMascot } from "@/components/mascot/AiMascot";
 import { feelingOf, moodFor, type Feeling, type Phase } from "@/lib/expression";
-import { ask, type ChatMessage } from "@/sample/manager";
+import { askClinic } from "@/lib/clinicAsk";
+import type { ChatMessage } from "@/sample/manager";
+import { DEMO_MODE } from "@/toggle";
+import { QUESTIONS } from "./ai/AskPanel";
 import { useClinic } from "./Shell";
 
-const STARTERS = ["How many no-shows this week?", "Revenue this month so far?", "How many recalls are overdue?", "Draft reminders for tomorrow"];
+const STARTERS = !DEMO_MODE ? QUESTIONS : ["How many no-shows this week?", "Revenue this month so far?", "How many recalls are overdue?", "Draft reminders for tomorrow"];
 
 /**
  * FMD AI wherever you are in FMD Clinic: a mascot button in the corner that opens a chat about the clinic (its
@@ -55,7 +58,7 @@ export function ClinicAi() {
     setText("");
     setBusy(true);
     try {
-      const reply = await ask(clinic.id, q, { branchId, today: date });
+      const reply = await askClinic(clinic.id, q, { branchId, today: date });
       setMsgs((m) => [...m, reply]);
       setAnswered(true);
     } catch {
@@ -95,7 +98,7 @@ export function ClinicAi() {
             <AiMascot mood={mood} feeling={feeling} className="size-14 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-[length:calc(15.5px*var(--ts))] font-medium text-ink">FMD AI</p>
-              <p className="truncate text-[12.5px] text-ink-3">For {clinic.name} · drafts wait for your approval</p>
+              <p className="truncate text-[12.5px] text-ink-3">For {clinic.name} · {DEMO_MODE ? "drafts wait for your approval" : "from your own figures"}</p>
             </div>
             <button
               type="button"
@@ -110,7 +113,7 @@ export function ClinicAi() {
           <div ref={thread} className="flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
             {msgs.length === 0 ? (
               <div className="grid gap-3">
-                <p className="text-[14.5px] text-ink-2">Ask about your clinic: no-shows, revenue, new patients, recalls and chair use. I can draft reminders for you to approve.</p>
+                <p className="text-[14.5px] text-ink-2">Ask about your clinic: no-shows, revenue, new patients, recalls and chair use.{DEMO_MODE && " I can draft reminders for you to approve."}</p>
                 <div className="flex flex-wrap gap-2">
                   {STARTERS.map((s) => (
                     <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-line bg-[var(--surface-glass)] px-3 py-1.5 text-[13px] text-ink-2 hover:border-line-strong hover:text-ink">

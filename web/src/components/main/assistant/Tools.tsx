@@ -1,61 +1,48 @@
 "use client";
 
-import { ArrowLeft, Bell, Download, FileClock, FileUp, Info, Plus, ShieldCheck, Sparkles, Trash2, Wallet, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bell, FileClock, FileUp, Info, Plus, ShieldCheck, Sparkles, Trash2, X, type LucideIcon } from "lucide-react";
 import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, ButtonLink, Chips, IconButton, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { Notice } from "@/components/Page";
-import { istDate, rupees } from "@/lib/format";
+import { istDate } from "@/lib/format";
 import type { Me } from "@/lib/fmd";
 import { useRequireMe } from "@/lib/me";
 import {
   addReminder,
-  budgetCsv,
   CLAIM_CHECKLIST,
   CONDITIONS,
   deleteHistory,
   deleteReminder,
   EMPTY_HISTORY,
-  getBudget,
   getChecklist,
+  newTreatment,
   getHistory,
   listReminders,
-  newLine,
-  newTreatment,
   POLICY_TERMS,
-  saveBudget,
   saveChecklist,
   saveHistory,
   summarise,
   TEMPLATES,
-  totals,
   updateReminder,
-  type Budget,
   type DentalHistory,
   type Reminder,
   type ReportSummary,
 } from "@/sample/companion";
-import { listJourneys, type Journey } from "@/sample/journeys";
-
-const download = (blob: Blob, name: string) => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-};
+import { INSURANCE_READY } from "@/toggle";
 
 /* ---------------- the frame every tool shares ---------------- */
 
 const TOOL_TABS: [slug: string, label: string, Icon: LucideIcon][] = [
-  ["budget", "Budget", Wallet],
-  ["insurance", "Insurance", ShieldCheck],
+  // the insurance explainer waits for the FMD AI assistant (INSURANCE_READY); the budget planner was dropped, since
+  // every clinic prices differently and FMD doesn't hold their fee lists yet
+  ...(INSURANCE_READY ? ([["insurance", "Insurance", ShieldCheck]] as [string, string, LucideIcon][]) : []),
   ["reminders", "Reminders", Bell],
   ["history", "Dental history", FileClock],
 ];
-const BLUE = "bg-sky-600 text-white hover:bg-sky-500";
+const BLUE = "bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)]";
 const input = `${fieldCls} h-11`;
 
 /** a tool page: back to FMD AI, the title, a switcher between the tools, and the tool's honest-limits note */
@@ -78,7 +65,7 @@ function Frame({ tool, title, intro, label, children }: { tool: string; title: s
             key={slug}
             href={`/assistant/tools/${slug}`}
             aria-current={tool === slug ? "page" : undefined}
-            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${tool === slug ? "bg-sky-500/20 text-sky-300" : "bg-ink/[0.06] text-ink-2 hover:bg-ink/[0.1] hover:text-ink"}`}
+            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${tool === slug ? "bg-[rgb(var(--accent-rgb)/0.2)] text-[var(--accent)]" : "bg-ink/[0.06] text-ink-2 hover:bg-ink/[0.1] hover:text-ink"}`}
           >
             <Icon className="size-4" strokeWidth={1.75} /> {l}
           </Link>
@@ -113,7 +100,7 @@ function AddButton({ onClick, children, disabled = false }: { onClick: () => voi
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-sky-500/60 hover:text-ink disabled:opacity-40"
+      className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-[rgb(var(--accent-rgb)/0.6)] hover:text-ink disabled:opacity-40"
     >
       <Plus className="size-4" strokeWidth={1.75} /> {children}
     </button>
@@ -134,8 +121,7 @@ export function ToolPage() {
   const { tool } = useParams<{ tool: string }>();
   const me = useRequireMe();
   if (!me) return <div className="app-panel h-48 animate-pulse" aria-busy />;
-  if (tool === "budget") return <BudgetTool me={me} />;
-  if (tool === "insurance") return <InsuranceTool me={me} />;
+  if (tool === "insurance" && INSURANCE_READY) return <InsuranceTool me={me} />;
   if (tool === "reminders") return <RemindersTool me={me} />;
   if (tool === "history") return <HistoryTool me={me} />;
   return (
@@ -145,119 +131,6 @@ export function ToolPage() {
         FMD AI
       </ButtonLink>
     </Panel>
-  );
-}
-
-/* ---------------- treatment budget ---------------- */
-
-function BudgetTool({ me }: { me: Me }) {
-  const [b, setB] = useState<Budget | null>(null);
-  const [journeys, setJourneys] = useState<Journey[]>([]);
-  const [msg, setMsg] = useState<{ kind: "error" | "success"; text: string } | null>(null);
-  useEffect(() => {
-    getBudget(me.id).then(setB);
-    listJourneys(me.id).then(setJourneys);
-  }, [me.id]);
-  if (!b) return <div className="app-panel h-48 animate-pulse" aria-busy />;
-  const t = totals(b);
-  const edit = (patch: Partial<Budget>) => (setMsg(null), setB({ ...b, ...patch }));
-  const line = (id: string, patch: Partial<Budget["lines"][number]>) => edit({ lines: b.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
-  const fromPlan = (j: Journey) => {
-    const p = j.plans.at(-1)!;
-    edit({ lines: p.items.map((x) => newLine(x.label, x.amount)), source: `Plan version ${p.version} from ${j.clinic.name}` });
-  };
-  const save = async () => {
-    try {
-      await saveBudget(me.id, b);
-      setMsg({ kind: "success", text: "Budget saved." });
-    } catch (e) {
-      setMsg({ kind: "error", text: (e as Error).message });
-    }
-  };
-  return (
-    <Frame tool="budget" title="Treatment budget" intro="Add up what a treatment might cost, from your own figures or your clinic's estimate." label="Estimate, not a quote. Your dentist and insurer confirm the real amounts.">
-      {journeys.some((j) => j.plans.length) && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/[0.07] p-3.5">
-          <Sparkles className="size-4 text-sky-400" strokeWidth={1.75} />
-          <span className="text-[14px] text-ink-2">Start from your clinic&apos;s plan:</span>
-          {journeys
-            .filter((j) => j.status === "in_progress")
-            .map((j) => (
-              <button key={j.id} type="button" onClick={() => fromPlan(j)} className="h-8 rounded-full bg-ink/[0.08] px-3.5 text-[13px] font-semibold text-ink hover:bg-ink/[0.14]">
-                {j.title.split(",")[0]}
-              </button>
-            ))}
-        </div>
-      )}
-
-      <Card title="Items" note={b.source ? `From: ${b.source}` : `${b.lines.length} ${b.lines.length === 1 ? "item" : "items"}`}>
-        {b.lines.length === 0 && <p className="text-[14px] text-ink-3">No items yet.</p>}
-        {b.lines.map((l) => (
-          <div key={l.id} className="grid items-end gap-2 rounded-xl border border-line bg-ink/[0.02] p-3 sm:grid-cols-[1fr_80px_130px_auto]">
-            <Field label="Item">
-              <input className={input} value={l.label} onChange={(e) => line(l.id, { label: e.target.value })} maxLength={120} />
-            </Field>
-            <Field label="Qty">
-              <input className={input} type="number" min={1} value={l.qty} onChange={(e) => line(l.id, { qty: Number(e.target.value) })} />
-            </Field>
-            <Field label="Each (₹)">
-              <input className={input} type="number" min={0} value={l.amount} onChange={(e) => line(l.id, { amount: Number(e.target.value) })} />
-            </Field>
-            <IconButton label={`Remove ${l.label || "item"}`} onClick={() => edit({ lines: b.lines.filter((x) => x.id !== l.id) })}>
-              <X className="size-4" strokeWidth={1.75} />
-            </IconButton>
-          </div>
-        ))}
-        <AddButton onClick={() => edit({ lines: [...b.lines, newLine()] })}>Add an item</AddButton>
-      </Card>
-
-      <Card title="Discounts and insurance">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Discount from the clinic (₹)">
-            <input className={input} type="number" min={0} value={b.discount} onChange={(e) => edit({ discount: Number(e.target.value) })} />
-          </Field>
-          <Field label="Expected from insurance (₹)" hint="Only an amount your insurer has confirmed.">
-            <input className={input} type="number" min={0} value={b.insurance} onChange={(e) => edit({ insurance: Number(e.target.value) })} />
-          </Field>
-        </div>
-      </Card>
-
-      {/* the receipt */}
-      <section aria-label="Total" className="overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-500/[0.12] via-[var(--surface)] to-[var(--surface)]">
-        <dl className="grid gap-2 p-4 text-[14.5px] sm:p-5">
-          {(
-            [
-              ["Subtotal", rupees(t.subtotal)],
-              ["Discount", `− ${rupees(t.discount)}`],
-              ["Expected from insurance", `− ${rupees(t.insurance)}`],
-            ] as [string, string][]
-          ).map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-2">
-              <dt className="text-ink-3">{k}</dt>
-              <dd className="text-ink">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="flex items-baseline justify-between gap-2 border-t border-dashed border-line-strong px-4 py-4 sm:px-5">
-          <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">You may pay (estimate)</span>
-          <span className="text-[length:calc(26px*var(--hs))] font-bold tracking-[-0.01em] text-ink">{rupees(t.you)}</span>
-        </div>
-      </section>
-
-      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-      <SaveBar>
-        <button
-          type="button"
-          onClick={() => download(new Blob([budgetCsv(b)], { type: "text/csv" }), `fmd-budget-${istDate(Date.now())}.csv`)}
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-ink-2 hover:bg-ink/[0.06] hover:text-ink"
-        >
-          <Download className="size-4" strokeWidth={1.75} /> Download<span className="hidden sm:inline">&nbsp;(CSV)</span>
-        </button>
-        <button type="button" onClick={save} className={`ml-auto h-10 rounded-lg px-6 text-[14.5px] font-semibold ${BLUE}`}>
-          Save budget
-        </button>
-      </SaveBar>
-    </Frame>
   );
 }
 
@@ -279,8 +152,8 @@ function InsuranceTool({ me }: { me: Me }) {
   return (
     <Frame tool="insurance" title="Insurance explainer" intro="Understand the words in a dental policy, and get your claim papers together." label="We can't confirm cover or approval. Your insurer decides.">
       <Card title="Your policy or claim document">
-        <label className="grid cursor-pointer justify-items-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 py-7 text-center hover:border-sky-500/60 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
-          <span className="grid size-12 place-items-center rounded-full bg-sky-500/15 text-sky-400">
+        <label className="grid cursor-pointer justify-items-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 py-7 text-center hover:border-[rgb(var(--accent-rgb)/0.6)] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
+          <span className="grid size-12 place-items-center rounded-full bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]">
             <FileUp className="size-6" strokeWidth={1.75} />
           </span>
           <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">{file ? "Choose another file" : "Choose a file"}</span>
@@ -307,14 +180,14 @@ function InsuranceTool({ me }: { me: Me }) {
 
       <Card title="What a claim usually needs" note={`${ready} of ${CLAIM_CHECKLIST.length} ready`}>
         <span className="block h-2 overflow-hidden rounded-full bg-ink/[0.08]" role="progressbar" aria-valuemin={0} aria-valuemax={CLAIM_CHECKLIST.length} aria-valuenow={ready} aria-label="Claim papers ready">
-          <span className="block h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-[width] duration-500" style={{ width: `${(ready / CLAIM_CHECKLIST.length) * 100}%` }} />
+          <span className="block h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-emerald-400 transition-[width] duration-500" style={{ width: `${(ready / CLAIM_CHECKLIST.length) * 100}%` }} />
         </span>
         <p className="-mt-1 text-[13.5px] text-ink-3">General guidance. Your insurer&apos;s own list always wins. Ticks are saved for you.</p>
         <ul className="grid gap-1">
           {CLAIM_CHECKLIST.map((c, i) => (
             <li key={c}>
               <label className={`flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-[14.5px] transition-colors hover:bg-ink/[0.04] ${ticks[i] ? "text-ink-3 line-through decoration-ink-3/60" : "text-ink"}`}>
-                <input type="checkbox" checked={ticks[i]} onChange={(e) => tick(i, e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-sky-500" />
+                <input type="checkbox" checked={ticks[i]} onChange={(e) => tick(i, e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-[var(--accent)]" />
                 {c}
               </label>
             </li>
@@ -322,7 +195,7 @@ function InsuranceTool({ me }: { me: Me }) {
         </ul>
         <p className="text-[13.5px] text-ink-2">
           {ready} of {CLAIM_CHECKLIST.length} ready.{" "}
-          <Link href="/records" className="font-semibold text-sky-400 hover:underline">
+          <Link href="/records" className="font-semibold text-[var(--accent)] hover:underline">
             Your invoices and reports are in Records.
           </Link>
         </p>
@@ -340,7 +213,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   return (
     <label className="relative inline-flex shrink-0 cursor-pointer items-center">
       <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} aria-label={label} className="peer sr-only" />
-      <span className="h-7 w-12 rounded-full bg-ink/[0.15] transition-colors peer-checked:bg-sky-500 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)]" />
+      <span className="h-7 w-12 rounded-full bg-ink/[0.15] transition-colors peer-checked:bg-[var(--accent)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)]" />
       <span className="absolute left-0.5 top-0.5 size-6 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
     </label>
   );
@@ -381,7 +254,7 @@ function RemindersTool({ me }: { me: Me }) {
           <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-line">
             {list.map((r) => (
               <li key={r.id} className="flex items-center gap-3 px-4 py-3">
-                <span className={`grid size-10 shrink-0 place-items-center rounded-full ${r.on ? "bg-sky-500/15 text-sky-400" : "bg-ink/[0.06] text-ink-3"}`}>
+                <span className={`grid size-10 shrink-0 place-items-center rounded-full ${r.on ? "bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]" : "bg-ink/[0.06] text-ink-3"}`}>
                   <Bell className="size-5" strokeWidth={1.75} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -466,7 +339,7 @@ function HistoryTool({ me }: { me: Me }) {
   if (h === null)
     return frame(
       <section className="grid justify-items-center gap-4 rounded-2xl border border-line bg-[var(--surface)] px-6 py-10 text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-sky-500/15 text-sky-400">
+        <span className="grid size-16 place-items-center rounded-full bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]">
           <FileClock className="size-8" strokeWidth={1.5} />
         </span>
         <p className="max-w-[48ch] text-[14.5px] text-ink-2">

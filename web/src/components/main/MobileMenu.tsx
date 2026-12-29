@@ -133,7 +133,7 @@ export function MobileMenu({
           tabIndex={-1}
           aria-label="Close menu"
           onClick={close}
-          className={`fixed inset-0 z-[70] bg-black/60 backdrop-blur-[2px] transition-opacity duration-500 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          className={`fixed inset-0 z-[70] bg-black/60 transition-[opacity,visibility] duration-500 ${open ? "opacity-100 backdrop-blur-[2px]" : "invisible opacity-0"}`}
         />
         <nav
           aria-label="Menu"

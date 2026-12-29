@@ -79,6 +79,7 @@ export function AcceptInvite() {
           >
             {busy ? "Joining…" : `Join as ${ROLE_LABEL[invite.role].toLowerCase()}`}
           </Button>
+          {invite.role === "owner" && <p className="text-[14px] text-ink-2">You&apos;re joining as the dentist who owns this clinic. If FMD hasn&apos;t verified you as a dentist yet, that&apos;s the next step.</p>}
           <p className="text-center text-[13px] text-ink-3">Signed in as {me.full_name}. Not you? Log out from your account menu first.</p>
         </div>
       ) : (

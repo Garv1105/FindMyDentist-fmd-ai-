@@ -2670,6 +2670,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clinics/{clinic_id}/insights/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home */
+        get: operations["home_api_v1_clinics__clinic_id__insights_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clinics/{clinic_id}/insights/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Day Report
+         * @description Daily operations: the day's counts and what to clear before closing.
+         */
+        get: operations["day_report_api_v1_clinics__clinic_id__insights_day_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clinics/{clinic_id}/insights/reports/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report */
+        get: operations["report_api_v1_clinics__clinic_id__insights_reports__report__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clinics/{clinic_id}/insights/figures/{figure}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Figure
+         * @description One number, for the AI manager's answers: the same one the reports show.
+         */
+        get: operations["figure_api_v1_clinics__clinic_id__insights_figures__figure__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clinics/{clinic_id}/insights/rows/{figure}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rows
+         * @description The visits or plan lines behind a number; empty for numbers that have none.
+         */
+        get: operations["rows_api_v1_clinics__clinic_id__insights_rows__figure__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clinics/{clinic_id}/tests/catalog": {
         parameters: {
             query?: never;
@@ -6650,6 +6744,11 @@ export interface components {
              */
             other_cases: components["schemas"]["OtherCase"][];
             /**
+             * Clinic Cases
+             * @default []
+             */
+            clinic_cases: components["schemas"]["DentistClinicCase"][];
+            /**
              * Can Revoke
              * @default false
              */
@@ -7199,6 +7298,12 @@ export interface components {
          *     street address and map pin come in the next step.
          */
         ClinicCreate: {
+            /**
+             * Role
+             * @default owner
+             * @enum {string}
+             */
+            role: "owner" | "manager";
             /** Name */
             name: string;
             /** Postal Code */
@@ -7417,6 +7522,10 @@ export interface components {
             email_verified: boolean;
             /** Is Verified Dentist */
             is_verified_dentist: boolean;
+            /** Dentist Case Id */
+            dentist_case_id?: string | null;
+            /** Dentist Case Status */
+            dentist_case_status?: string | null;
             identity_check?: components["schemas"]["IdentityCheckRef"] | null;
         };
         /**
@@ -7488,6 +7597,11 @@ export interface components {
             timezone: string;
             /** Status */
             status: string;
+            /**
+             * Awaiting Owner
+             * @default false
+             */
+            awaiting_owner: boolean;
             /**
              * Created At
              * Format: date-time
@@ -7656,6 +7770,14 @@ export interface components {
             requirements: components["schemas"]["app__schemas__clinic_verification__Requirement"][];
             /** Owner Is Verified Dentist */
             owner_is_verified_dentist: boolean;
+            /** Owner Name */
+            owner_name?: string | null;
+            /**
+             * Owner Status
+             * @default none
+             * @enum {string}
+             */
+            owner_status: "none" | "unverified" | "pending" | "verified" | "rejected";
             /** Profile Ready */
             profile_ready: boolean;
             /** Missing Steps */
@@ -8077,6 +8199,21 @@ export interface components {
             cases: components["schemas"]["OtherCase"][];
             /** Moderation */
             moderation: components["schemas"]["HistoryItem"][];
+        };
+        /**
+         * DentistClinicCase
+         * @description A clinic this dentist owns that FMD is checking too.
+         */
+        DentistClinicCase: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Clinic Name */
+            clinic_name: string;
+            /** Status */
+            status: string;
         };
         /** DentistDegreeRead */
         DentistDegreeRead: {
@@ -8741,7 +8878,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
         };
         /**
          * InviteCreate
@@ -8762,7 +8899,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
             /** Engagement */
             engagement?: ("associate" | "consultant") | null;
             /** Note */
@@ -8783,7 +8920,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
             /** Engagement */
             engagement?: ("associate" | "consultant") | null;
             /**
@@ -8818,7 +8955,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
             /** Email Hint */
             email_hint: string;
             /**
@@ -8842,7 +8979,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
             /** Engagement */
             engagement?: ("associate" | "consultant") | null;
             /**
@@ -9197,7 +9334,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
             /** Engagement */
             engagement: ("associate" | "consultant") | null;
             /**
@@ -9225,7 +9362,7 @@ export interface components {
          */
         MemberUpdate: {
             /** Role */
-            role?: ("owner" | "dentist" | "receptionist") | null;
+            role?: ("owner" | "manager" | "dentist" | "receptionist") | null;
             /** Engagement */
             engagement?: ("associate" | "consultant") | null;
         };
@@ -9394,7 +9531,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
             /** Engagement */
             engagement: ("associate" | "consultant") | null;
             /**
@@ -9565,7 +9702,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
             /** Engagement */
             engagement?: ("associate" | "consultant") | null;
             /** Started At */
@@ -11227,6 +11364,8 @@ export interface components {
              */
             new_on_fmd: boolean;
             clinic?: components["schemas"]["CardClinic"] | null;
+            /** Next Available */
+            next_available?: string | null;
         };
         /** ProviderDetail */
         ProviderDetail: {
@@ -11599,7 +11738,7 @@ export interface components {
              * Drop
              * @enum {string}
              */
-            drop: "q" | "specialty" | "treatment" | "language" | "open_now" | "fee_max" | "near";
+            drop: "q" | "specialty" | "treatment" | "language" | "open_now" | "fee_max" | "near" | "free_days";
             /** Total */
             total: number;
         };
@@ -13258,7 +13397,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "dentist" | "receptionist";
+            role: "owner" | "manager" | "dentist" | "receptionist";
         };
         /**
          * HoursWrite
@@ -16033,10 +16172,12 @@ export interface operations {
                 treatment?: string | null;
                 /** @description ISO 639 language code */
                 language?: string | null;
-                sort?: "relevance" | "experience" | "name" | "distance";
+                sort?: "relevance" | "experience" | "name" | "distance" | "soonest";
                 page?: number;
                 /** @description Works at a clinic open right now */
                 open_now?: boolean;
+                /** @description Has a free time within this many days (1 is today) */
+                free_days?: number | null;
                 /** @description Consultation fee up to (rupees) */
                 fee_max?: number | null;
                 lat?: number | null;
@@ -18371,6 +18512,196 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    home_api_v1_clinics__clinic_id__insights_home_get: {
+        parameters: {
+            query?: {
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                clinic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    day_report_api_v1_clinics__clinic_id__insights_day_get: {
+        parameters: {
+            query: {
+                day: string;
+            };
+            header?: never;
+            path: {
+                clinic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_api_v1_clinics__clinic_id__insights_reports__report__get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                dentist_id?: string | null;
+                chair_id?: string | null;
+                category?: string | null;
+            };
+            header?: never;
+            path: {
+                report: "pulse" | "util" | "noshow" | "base" | "source" | "recall" | "accept" | "pending" | "mix" | "revenue" | "gst";
+                clinic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    figure_api_v1_clinics__clinic_id__insights_figures__figure__get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                dentist_id?: string | null;
+                chair_id?: string | null;
+                category?: string | null;
+            };
+            header?: never;
+            path: {
+                figure: "netRevenue" | "noShowRate" | "newPatients" | "recallOverdue" | "chairUtilisation" | "caseAcceptance" | "pendingValue";
+                clinic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rows_api_v1_clinics__clinic_id__insights_rows__figure__get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                dentist_id?: string | null;
+                chair_id?: string | null;
+                category?: string | null;
+            };
+            header?: never;
+            path: {
+                figure: string;
+                clinic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
             /** @description Validation Error */

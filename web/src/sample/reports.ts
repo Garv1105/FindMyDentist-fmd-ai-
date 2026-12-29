@@ -260,7 +260,7 @@ export const CATEGORIES = [...new Set(GROUPS.map(([, g]) => g))];
 /* ---------------- periods ---------------- */
 
 export type Period = { from: string; to: string };
-export type Filters = Period & { branchId: string; dentist?: string; category?: string; now?: Date };
+export type Filters = Period & { branchId: string; dentist?: string; category?: string; /** live: the chair's id */ chair?: string; now?: Date };
 
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const days = ({ from, to }: Period) => {

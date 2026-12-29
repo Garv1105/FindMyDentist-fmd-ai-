@@ -18,6 +18,7 @@ import { ICONS } from "@/components/main/onboarding/roles";
 import { track } from "@/lib/analytics";
 import { ACCOUNT_TYPES, type AccountType } from "@/sample/onboarding";
 import { DEMO_MODE } from "@/toggle";
+import { DevLogins } from "./DevLogins";
 
 /* ---------------- shared parts ---------------- */
 
@@ -634,6 +635,7 @@ export function LoginForm() {
                     <Sparkles className="size-4" strokeWidth={1.75} /> Try a demo?
                   </button>
                 )}
+                {!DEMO_MODE && <DevLogins />}
               </div>
             </Step>
           )}

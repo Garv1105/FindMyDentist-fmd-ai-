@@ -1,11 +1,12 @@
 "use client";
 
-import { FileImage, FileText, Upload } from "lucide-react";
+import { FileImage, FileText, PenLine, Upload } from "lucide-react";
 import { useState } from "react";
 import { Button, Empty, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { patients, shortDate, type Doc, type DocKind } from "@/lib/api/patients";
 import { ErrorLine, h3, row, useLoad, useRun } from "./ui";
+import { XrayMarkup } from "./XrayMarkup";
 
 export const KIND: Record<DocKind, string> = {
   xray: "X-ray",
@@ -25,6 +26,12 @@ export function FilesTab({ clinicId, patientId, say }: { clinicId: string; patie
   const docs = useLoad(() => patients.docs(clinicId, patientId));
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Doc | null>(null);
+  const [marking, setMarking] = useState<Doc | null>(null);
+  const share = (d: Doc) =>
+    patients.updatePhoto(clinicId, patientId, d.id, { shared_with_patient: !d.shared_with_patient }).then(
+      (n) => (docs.setData((l) => l?.map((x) => (x.id === n.id ? n : x)) ?? null), say(n.shared_with_patient ? "The patient can now see this in their FMD records." : "Hidden from the patient's FMD records.")),
+      (e: Error) => say(e.message),
+    );
   const [kind, setKind] = useState<DocKind | "">("");
 
   if (!docs.data) return docs.err ? <ErrorLine>{docs.err}</ErrorLine> : <Panel className="h-[220px] motion-safe:animate-pulse" />;
@@ -64,8 +71,21 @@ export function FilesTab({ clinicId, patientId, say }: { clinicId: string; patie
                     </span>
                   </span>
                 </a>
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center justify-end gap-2">
+                  {d.annotated && <Tag tone="accent">Marked up</Tag>}
                   <Tag tone="muted">{KIND[d.kind]}</Tag>
+                  {d.content_type.startsWith("image/") && (
+                    <button type="button" onClick={() => setMarking(d)} className="inline-flex items-center gap-1 text-[13.5px] text-ink-3 hover:text-ink">
+                      <PenLine className="size-3.5" strokeWidth={1.75} /> Mark up
+                    </button>
+                  )}
+                  {/* his rule: X-rays always show in the patient's FMD records; clinical photos only when shared */}
+                  {d.kind === "xray" && <span className="text-[13px] text-ink-3">In patient&apos;s records</span>}
+                  {d.kind === "photo" && (
+                    <label className="inline-flex items-center gap-1.5 text-[13.5px] text-ink-3">
+                      <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={d.shared_with_patient} onChange={() => void share(d)} /> Patient sees it
+                    </label>
+                  )}
                   {d.can_remove && (
                     <button type="button" onClick={() => setRemoving(d)} className="text-[13.5px] text-ink-3 hover:text-ink">
                       Remove
@@ -77,6 +97,19 @@ export function FilesTab({ clinicId, patientId, say }: { clinicId: string; patie
           </ul>
         )}
       </Panel>
+      {marking && (
+        <XrayMarkup
+          src={patients.docUrl(clinicId, patientId, marking.id)}
+          title={marking.title}
+          path={patients.annotationsPath(clinicId, patientId, marking.id)}
+          onClose={() => setMarking(null)}
+          onSaved={() => {
+            docs.setData((l) => l?.map((x) => (x.id === marking.id ? { ...x, annotated: true } : x)) ?? null);
+            setMarking(null);
+            say("Markup saved. The image itself is unchanged.");
+          }}
+        />
+      )}
       {adding && (
         <UploadSheet
           onClose={() => setAdding(false)}

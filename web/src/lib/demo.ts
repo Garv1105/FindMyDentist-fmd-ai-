@@ -3,7 +3,7 @@
  * Kept free of React so it can be tested with node --test; the hook lives in useDemoUser.ts.
  */
 
-export type DemoRole = "patient" | "dentist" | "clinic_owner" | "clinic_front_desk" | "student";
+export type DemoRole = "patient" | "dentist" | "clinic_owner" | "clinic_manager" | "clinic_front_desk" | "student";
 
 export type DemoUser = {
   id: string;

@@ -294,7 +294,7 @@ export function PostCard({ p, viewer, onChange, full = false, first = false, onT
         <p className="flex items-center justify-between gap-3 text-[14px] font-bold text-ink">
           {count(p.likes)} appreciations
           {p.comments > 0 && (
-            <button type="button" onClick={() => (onTalk ? onTalk() : setTalking(true))} className="text-[13.5px] font-normal text-ink-3 hover:text-ink">
+            <button type="button" onClick={() => (onTalk ? onTalk() : setTalking(true))} className="tap text-[13.5px] font-normal text-ink-3 hover:text-ink">
               View all {p.comments} comments
             </button>
           )}

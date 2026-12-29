@@ -51,6 +51,10 @@ export const patients = {
 
   docs: (c: string, p: string) => fmd<Doc[]>(`${base(c, p)}/documents`),
   docUrl: (c: string, p: string, d: string) => `/api/v1${base(c, p)}/documents/${d}`,
+  /** a photo's view, stage, pairing and sharing with the patient (only the fields sent change) */
+  updatePhoto: (c: string, p: string, d: string, body: S["PhotoUpdate"]) => fmd<Doc>(`${base(c, p)}/documents/${d}/photo`, { method: "PATCH", body }),
+  /** the drawing layer over an X-ray or photo */
+  annotationsPath: (c: string, p: string, d: string) => `${base(c, p)}/documents/${d}/annotations`,
   addDoc: (c: string, p: string, f: { kind: DocKind; file: File; title?: string; teeth?: string }) =>
     upload<Doc>(`${base(c, p)}/documents`, "POST", { kind: f.kind, file: f.file, ...(f.title ? { title: f.title } : {}), ...(f.teeth ? { teeth: f.teeth } : {}) }),
   removeDoc: (c: string, p: string, d: string, reason: string) => fmd<void>(`${base(c, p)}/documents/${d}/remove`, { body: { reason } }),
@@ -80,6 +84,8 @@ export const patients = {
   rxList: (c: string, p: string) => fmd<Rx[]>(`/clinics/${c}/patients/${p}/prescriptions`),
   rxGet: (c: string, p: string, rx: string, print = false) => fmd<Rx>(`/clinics/${c}/patients/${p}/prescriptions/${rx}${print ? "?print=true" : ""}`),
   rxCreate: (c: string, p: string, body: S["RxCreate"]) => fmd<Rx>(`/clinics/${c}/patients/${p}/prescriptions`, { body }),
+  rxTemplateSave: (c: string, body: S["RxTemplateWrite"], id?: string) => fmd<S["RxTemplateRead"]>(`/clinics/${c}/rx-templates${id ? `/${id}` : ""}`, { method: id ? "PUT" : "POST", body }),
+  rxTemplateRemove: (c: string, id: string) => fmd<void>(`/clinics/${c}/rx-templates/${id}`, { method: "DELETE" }),
   rxSign: (c: string, p: string, rx: string) => fmd<S["RxSignStart"]>(`/clinics/${c}/patients/${p}/prescriptions/${rx}/sign`, { body: {} }),
   drugs: (c: string, q: string) => fmd<S["DrugRead"][]>(`/clinics/${c}/drugs?q=${encodeURIComponent(q)}`),
 

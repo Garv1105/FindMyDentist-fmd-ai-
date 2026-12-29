@@ -5,10 +5,10 @@ import { useDeferredValue, useEffect, useState } from "react";
 import { Button, IconButton } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { ErrorLine, useLoad, useRun } from "@/components/clinic/patients/live/ui";
-import { billing, MODE, toPaise, type Bill, type Mode } from "@/lib/api/billing";
-import { inr, patients, shortDate, type PatientListItem, type S } from "@/lib/api/patients";
+import { billing, lineGstPaise, MODE, toPaise, type Bill, type Mode } from "@/lib/api/billing";
+import { inr, inrPaise, patients, shortDate, type PatientListItem, type S } from "@/lib/api/patients";
 
-type Line = { key: string; label: string; fee: number; qty: number; discount: number; write: S["BillLineWrite"] };
+type Line = { key: string; label: string; fee: number; qty: number; discount: number; gst: number; write: S["BillLineWrite"] };
 const DISCOUNTS = ["returning", "family", "senior", "staff", "camp", "plan_package", "goodwill", "other"] as const;
 const DISCOUNT_LABEL: Record<(typeof DISCOUNTS)[number], string> = { returning: "Returning patient", family: "Family", senior: "Senior citizen", staff: "Staff", camp: "Dental camp", plan_package: "Plan package", goodwill: "Goodwill", other: "Other" };
 
@@ -24,7 +24,7 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
   const [price, setPrice] = useState("");
   const [reason, setReason] = useState<(typeof DISCOUNTS)[number] | "">("");
   const [payNow, setPayNow] = useState(true);
-  const [mode, setMode] = useState<Mode>("upi");
+  const [mode, setMode] = useState<Mode | null>(null); // tapped every time, so cash is never filed as UPI
   const [paid, setPaid] = useState("");
   const { busy, err, setErr, run } = useRun();
 
@@ -37,6 +37,10 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
 
   const gross = lines.reduce((n, l) => n + l.fee * l.qty, 0);
   const discount = lines.reduce((n, l) => n + l.discount, 0);
+  const gst = lines.reduce((n, l) => n + lineGstPaise(l.fee, l.qty, l.discount, l.gst), 0);
+  const total = (gross - discount) * 100 + gst;
+  // ponytail: plan work takes the GST rate of the price-list item with the same name; his server matches by treatment code
+  const rateFor = (name: string) => setup.data?.prices.find((p) => p.name.toLowerCase() === name.toLowerCase())?.gst_rate ?? 0;
   const add = (l: Line) => setLines((x) => (x.some((y) => y.key === l.key) ? x : [...x, l]));
   const set = (k: string, patch: Partial<Line>) => setLines((x) => x.map((l) => (l.key === k ? { ...l, ...patch } : l)));
 
@@ -47,20 +51,21 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
     // an amount typed in: taken with the bill; left empty: the whole bill, GST included, once the backend has priced it
     const payment = payNow && paid.trim() ? toPaise(paid) : null;
     if (payNow && paid.trim() && !payment) return setErr("Enter the amount paid now in rupees.");
+    if (payNow && !mode) return setErr("Choose how the patient paid.");
     void run(async () => {
       let bill = await billing.create(clinicId, {
         patient_id: patient.id,
         lines: lines.map((l) => ({ ...l.write, qty: l.qty, discount: l.discount })),
         discount_reason: discount > 0 ? (reason as (typeof DISCOUNTS)[number]) : null,
-        payment: payment ? { amount_paise: payment, mode } : null,
+        payment: payment && mode ? { amount_paise: payment, mode } : null,
       });
-      if (payNow && !payment && bill.balance_paise > 0) bill = await billing.pay(clinicId, bill.id, { amount_paise: bill.balance_paise, mode });
+      if (payNow && mode && !payment && bill.balance_paise > 0) bill = await billing.pay(clinicId, bill.id, { amount_paise: bill.balance_paise, mode });
       onSaved(bill);
     });
   };
 
   return (
-    <Sheet title={patient ? `New bill · ${patient.full_name}` : "New bill"} onClose={onClose} wide>
+    <Sheet title={patient ? `New bill · ${patient.full_name}` : "New bill"} onClose={onClose} wide dirty={lines.length > 0 || !!paid}>
       <div className="flex flex-col gap-3.5">
         {!fixed && <PatientPick clinicId={clinicId} value={patient} onChange={(p) => (setPatient(p), setLines([]))} />}
 
@@ -72,7 +77,7 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
                 <button
                   key={b.plan_item_id}
                   type="button"
-                  onClick={() => add({ key: `plan-${b.plan_item_id}`, label: `${b.treatment}${b.tooth ? ` · ${b.tooth}` : ""}`, fee: b.fee, qty: b.qty, discount: b.discount ?? 0, write: { plan_item_id: b.plan_item_id, qty: b.qty, discount: 0 } })}
+                  onClick={() => add({ key: `plan-${b.plan_item_id}`, label: `${b.treatment}${b.tooth ? ` · ${b.tooth}` : ""}`, fee: b.fee, qty: b.qty, discount: b.discount ?? 0, gst: rateFor(b.treatment), write: { plan_item_id: b.plan_item_id, qty: b.qty, discount: 0 } })}
                   disabled={lines.some((l) => l.key === `plan-${b.plan_item_id}`)}
                   className="rounded-full border border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[var(--accent-soft)] px-3 py-1.5 text-[13.5px] text-ink disabled:opacity-40"
                 >
@@ -105,7 +110,7 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
               disabled={!price}
               onClick={() => {
                 const p = setup.data?.prices.find((x) => x.id === price);
-                if (p) add({ key: `price-${p.id}-${Date.now()}`, label: p.name, fee: p.fee, qty: 1, discount: 0, write: { price_id: p.id, qty: 1, discount: 0 } });
+                if (p) add({ key: `price-${p.id}-${Date.now()}`, label: p.name, fee: p.fee, qty: 1, discount: 0, gst: p.gst_rate ?? 0, write: { price_id: p.id, qty: 1, discount: 0 } });
                 setPrice("");
               }}
             >
@@ -113,7 +118,7 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
             </Button>
           </div>
         )}
-        {patient && canOneOff && <OneOff onAdd={(label, fee) => add({ key: `one-${Date.now()}`, label, fee, qty: 1, discount: 0, write: { description: label, fee, qty: 1, discount: 0 } })} />}
+        {patient && canOneOff && <OneOff onAdd={(label, fee) => add({ key: `one-${Date.now()}`, label, fee, qty: 1, discount: 0, gst: 0, write: { description: label, fee, qty: 1, discount: 0 } })} />}
 
         {lines.length > 0 && (
           <ul className="flex flex-col gap-2">
@@ -147,9 +152,18 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
         )}
 
         {lines.length > 0 && (
-          <div className="flex items-baseline justify-between rounded-2xl border border-line bg-[var(--surface-glass)] px-4 py-3">
-            <span className="text-[14px] text-ink-3">Before GST{discount ? `, after ${inr(discount)} off` : ""}</span>
-            <span className="text-[length:calc(20px*var(--hs))] font-semibold tabular-nums text-ink">{inr(gross - discount)}</span>
+          <div className="flex items-baseline justify-between gap-3 rounded-2xl border border-line bg-[var(--surface-glass)] px-4 py-3">
+            <span className="min-w-0">
+              <span className="block text-[14.5px] font-medium text-ink">Patient pays</span>
+              {(gst > 0 || discount > 0) && (
+                <span className="block text-[13px] tabular-nums text-ink-3">
+                  {inr(gross - discount)}
+                  {gst ? ` + ${inrPaise(gst)} GST` : ""}
+                  {discount ? ` · after ${inr(discount)} off` : ""}
+                </span>
+              )}
+            </span>
+            <span className="text-[length:calc(22px*var(--hs))] font-semibold tabular-nums text-ink">{inrPaise(total)}</span>
           </div>
         )}
 
@@ -160,7 +174,7 @@ export function NewBill({ clinicId, patient: fixed, canOneOff, onClose, onSaved 
             </label>
             {payNow && (
               <div className="flex flex-wrap items-end gap-2">
-                <Field label="Amount (₹)" hint="GST is added on the bill; leave empty to take the full amount">
+                <Field label="Amount (₹)" hint={`Leave empty to take the full ${inrPaise(total)}`}>
                   <input className={`${fieldCls} w-40 tabular-nums`} inputMode="decimal" value={paid} onChange={(e) => setPaid(e.target.value)} placeholder="Full amount" />
                 </Field>
                 <div className="flex flex-wrap gap-1.5 pb-1" role="group" aria-label="Paid by">

@@ -1,7 +1,7 @@
 "use client";
 
 import { Ban, Link2, Printer, QrCode, ReceiptText, Undo2, Wallet } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { ErrorLine, ReasonSheet, useLoad, useRun } from "@/components/clinic/patients/live/ui";
@@ -168,7 +168,7 @@ export function BillPanel({ clinicId, bill, canVoid, canCollectOnline, onChange,
 
 function PaySheet({ bill, onClose, onSave }: { bill: Bill; onClose: () => void; onSave: (b: { amount_paise: number; mode: Mode; reference: string | null }) => Promise<void> }) {
   const [amount, setAmount] = useState(String(bill.balance_paise / 100));
-  const [mode, setMode] = useState<Mode>("upi");
+  const [mode, setMode] = useState<Mode | null>(null); // tapped every time, so cash is never filed as UPI
   const [ref, setRef] = useState("");
   const { busy, err, setErr, run } = useRun();
   return (
@@ -180,6 +180,7 @@ function PaySheet({ bill, onClose, onSave }: { bill: Bill; onClose: () => void; 
           const p = toPaise(amount);
           if (!p) return setErr("Enter an amount in rupees.");
           if (p > bill.balance_paise) return setErr(`The balance is ${inrPaise(bill.balance_paise)}.`);
+          if (!mode) return setErr("Choose how the patient paid.");
           void run(() => onSave({ amount_paise: p, mode, reference: ref.trim() || null }));
         }}
       >
@@ -193,7 +194,7 @@ function PaySheet({ bill, onClose, onSave }: { bill: Bill; onClose: () => void; 
             </button>
           ))}
         </div>
-        {mode !== "cash" && mode !== "advance" && (
+        {mode && mode !== "cash" && mode !== "advance" && (
           <Field label="Reference (optional)" hint="UPI, card or bank transaction ID">
             <input className={fieldCls} value={ref} onChange={(e) => setRef(e.target.value)} />
           </Field>
@@ -277,6 +278,21 @@ function OnlineSheet({ clinicId, bill, onClose, say }: { clinicId: string; bill:
   const list = useLoad(() => billing.online(clinicId, bill.id));
   const [qr, setQr] = useState<Online | null>(null);
   const { busy, err, run } = useRun();
+  // while the patient scans, check every few seconds so "Paid" shows on screen
+  const waiting = qr?.status === "created" ? qr.id : null;
+  const reload = list.reload;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => {
+      billing.onlineStatus(clinicId, waiting).then((o) => {
+        if (o.status === "created") return;
+        setQr(o);
+        void reload();
+        if (o.status === "paid") say(`Received ${inrPaise(o.amount_paise)} by UPI.`);
+      }, () => {});
+    }, 4000);
+    return () => clearInterval(t);
+  }, [waiting, clinicId, reload, say]);
   return (
     <Sheet title={`Pay online · ${inrPaise(bill.balance_paise)}`} onClose={onClose}>
       <div className="flex flex-col gap-3.5">
@@ -288,7 +304,12 @@ function OnlineSheet({ clinicId, bill, onClose, say }: { clinicId: string; bill:
             <QrCode className="size-4" strokeWidth={1.75} /> Show QR
           </Button>
         </div>
-        {qr?.url && (
+        {qr && qr.status !== "created" && (
+          <p role="status" className="rounded-2xl border border-line px-4 py-3 text-center text-[14.5px] text-ink">
+            {qr.status === "paid" ? `Paid ${inrPaise(qr.amount_paise)}. The bill is updated.` : `This QR is ${ONLINE[qr.status][0].toLowerCase()}. Show a new one to try again.`}
+          </p>
+        )}
+        {qr?.url && qr.status === "created" && (
           <div className="grid place-items-center gap-2 rounded-2xl border border-line bg-white p-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- Razorpay's QR image, shown as is */}
             <img src={qr.url} alt={`UPI QR for ${inrPaise(qr.amount_paise)}`} className="size-56" />

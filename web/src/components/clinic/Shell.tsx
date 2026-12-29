@@ -12,6 +12,7 @@ import { useParams, usePathname, useRouter, useSearchParams } from "next/navigat
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ButtonLink, IconButton, Panel } from "@/components/app/kit";
 import { type DemoUser } from "@/lib/demo";
+import { fmd } from "@/lib/fmd";
 import { logout, useMe } from "@/lib/me";
 import { clinicPerson } from "@/lib/workspaces";
 import { useDemoUser } from "@/lib/useDemoUser";
@@ -58,17 +59,17 @@ export function useClinic() {
 
 /* ---------------- navigation ---------------- */
 
-type NavKey = "calendar" | "tasks" | "ai";
+type NavKey = "calendar" | "tasks" | "ai" | "billing" | "team" | "settings";
 const NAV: [slug: string, label: string, Icon: LucideIcon, count?: NavKey][] = [
   ["", "Home", House],
   ["calendar", "Calendar", CalendarDays, "calendar"],
   ["patients", "Patients", UsersRound],
-  ["billing", "Billing", CreditCard],
+  ["billing", "Billing", CreditCard, "billing"],
   ["tasks", "Tasks", ListChecks, "tasks"],
   ["reports", "Reports", BarChart3],
   ["ai", "AI manager", Sparkles, "ai"],
-  ["team", "Team", Users],
-  ["settings", "Settings", Settings],
+  ["team", "Team", Users, "team"],
+  ["settings", "Settings", Settings, "settings"],
 ];
 /** Links out to FMD Main from the clinic sidebar. */
 const MAIN_LINKS: [href: string, label: string, Icon: LucideIcon][] = [
@@ -77,10 +78,17 @@ const MAIN_LINKS: [href: string, label: string, Icon: LucideIcon][] = [
   ["/messages", "Chats", MessageCircle],
 ];
 
-export const SECTION_TITLES = Object.fromEntries(NAV.map(([slug, label]) => [slug, label]));
+export const SECTION_TITLES: Record<string, string> = { ...Object.fromEntries(NAV.map(([slug, label]) => [slug, label])), setup: "Clinic setup" };
 /** An associate dentist works from their own schedule, patients and tasks, and keeps their profile in Settings. */
 const DENTIST_SECTIONS = new Set(["", "calendar", "patients", "tasks", "settings"]);
-const navFor = (role: string) => (role === "dentist" ? NAV.filter(([slug]) => DENTIST_SECTIONS.has(slug)) : NAV);
+/** The front desk runs the day: appointments, patients, bills and follow-ups; no revenue, team or clinic settings. */
+const DESK_SECTIONS = new Set(["", "calendar", "patients", "billing", "tasks"]);
+/** A manager runs the clinic for its owner: the desk's work plus the team and settings. */
+const MANAGER_SECTIONS = new Set([...DESK_SECTIONS, "team", "settings", "setup"]);
+/** Until FMD has verified the clinic's dentist it can only be set up; the backend refuses the rest too. */
+const WAITING_SECTIONS = new Set(["", "team", "settings", "setup"]);
+const ROLE_SECTIONS: Record<string, Set<string>> = { dentist: DENTIST_SECTIONS, clinic_manager: MANAGER_SECTIONS, clinic_front_desk: DESK_SECTIONS };
+const navFor = (role: string, waiting?: boolean) => NAV.filter(([slug]) => (ROLE_SECTIONS[role]?.has(slug) ?? true) && (!waiting || WAITING_SECTIONS.has(slug)));
 
 function SideNav({ ctx, section, counts, onPick }: { ctx: ClinicCtx; section: string; counts: Partial<Record<NavKey, number>>; onPick?: () => void }) {
   const { clinic, user, base, branchId, date } = ctx;
@@ -105,18 +113,11 @@ function SideNav({ ctx, section, counts, onPick }: { ctx: ClinicCtx; section: st
       {/* on a short window the links scroll, so the person and sign-out below always stay inside the column */}
       <nav aria-label="Clinic sections" className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1">
 
-        {navFor(user.role).map(([slug, label, Icon, key]) => {
+        {navFor(user.role, clinic.waiting).map(([slug, label, Icon, key]) => {
           const on = section === slug;
           const n = key ? counts[key] : undefined;
           const href = sectionHref(base, slug);
-          if (!href)
-            return (
-              <span key={slug} aria-disabled className="flex cursor-default items-center gap-3 rounded-xl px-3 py-2.5 text-[14.5px] text-ink-4">
-                <Icon className="size-[18px] shrink-0" strokeWidth={1.5} />
-                {label}
-                <span className="ml-auto rounded-full border border-line px-2 text-[11px] text-ink-3">Soon</span>
-              </span>
-            );
+          if (!href) return null; // not built on this backend yet: left out rather than shown as "Soon"
           return (
             <Link
               key={slug}
@@ -264,7 +265,7 @@ function TopBar({ ctx, section, onMenu, menuBtn }: { ctx: ClinicCtx; section: st
         }))}
       />
       <ThemeToggle />
-      {DEMO_MODE && <Notifications clinicId={clinic.id} base={base} />}
+      <Notifications clinicId={clinic.id} base={base} />
     </header>
   );
 }
@@ -346,7 +347,17 @@ export function ClinicShell({ seedUser, seedClinic, children }: { seedUser: Demo
   const allowed = Boolean(user);
   const branchId = clinic ? cleanBranch(params.get("branch"), clinic) : "main";
   useEffect(() => {
-    if (!clinic || !allowed || !DEMO_MODE) return; // the backend has no schedule or tasks to count yet
+    if (!clinic || !allowed) return;
+    if (!DEMO_MODE) {
+      // GET /clinics/{id}/shell/counts: null where this person can't open that part
+      type C = Partial<Record<"calendar" | "requests" | "billing" | "follow_ups" | "privacy" | "staff", number | null>>;
+      const n = (...v: (number | null | undefined)[]) => v.reduce<number>((a, b) => a + (b ?? 0), 0) || undefined;
+      fmd<C>(`/clinics/${clinic.id}/shell/counts`).then(
+        (c) => setCounts({ calendar: n(c.calendar, c.requests), billing: n(c.billing), tasks: n(c.follow_ups), team: n(c.staff), settings: n(c.privacy) }),
+        () => setCounts({}),
+      );
+      return;
+    }
     getClinicHome(clinic.id, { date: todayIst(), branchId }).then((h) =>
       setCounts({
         calendar: h.counts.total,
@@ -384,12 +395,32 @@ export function ClinicShell({ seedUser, seedClinic, children }: { seedUser: Demo
           </aside>
           <div className="flex min-w-0 flex-col gap-4">
             <TopBar ctx={ctx} section={section} onMenu={() => setMenu(true)} menuBtn={menuBtn} />
-            <main className="min-w-0">{children}</main>
+            <main className="min-w-0">
+              {clinic.waiting && !WAITING_SECTIONS.has(section) ? (
+                <Panel className="p-6 text-center">
+                  <h2 className="text-[17px] font-medium text-ink">{SECTION_TITLES[section] ?? "This page"} opens once your dentist is verified</h2>
+                  <p className="mt-1 text-[14px] text-ink-3">FMD checks the dentist who owns the clinic first. Until then you can set the clinic up and invite your team.</p>
+                  <ButtonLink href={base} variant="secondary" size="sm" className="mt-4">
+                    See where it stands
+                  </ButtonLink>
+                </Panel>
+              ) : (user.role === "clinic_front_desk" && !DESK_SECTIONS.has(section)) || (user.role === "clinic_manager" && !MANAGER_SECTIONS.has(section)) ? (
+                <Panel className="p-6 text-center">
+                  <h2 className="text-[17px] font-medium text-ink">This page is for the clinic owner</h2>
+                  <p className="mt-1 text-[14px] text-ink-3">Ask the owner if you need something from here.</p>
+                  <ButtonLink href={base} variant="secondary" size="sm" className="mt-4">
+                    Back to today
+                  </ButtonLink>
+                </Panel>
+              ) : (
+                children
+              )}
+            </main>
           </div>
         </div>
       </div>
-      {/* FMD AI, on every page of the clinic (demo: it reads the demo clinic's data) */}
-      {DEMO_MODE && <ClinicAi />}
+      {/* FMD AI, on every page of the clinic. Live, its answers are report figures, so only the owner has it, and not over the page that is the same chat */}
+      {(DEMO_MODE || (user.role === "clinic_owner" && !clinic.waiting && section !== "ai")) && <ClinicAi />}
       {menu && (
         <div className="lg:hidden">
           <div className="fixed inset-0 z-40 bg-black/60" aria-hidden />

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** A post's square cover: one of a few soft gradients, picked by topic so a topic always looks the same. */
 const COVERS = [
-  "from-sky-500/35 via-indigo-500/20",
+  "from-[rgb(var(--accent-rgb)/0.35)] via-indigo-500/20",
   "from-emerald-500/30 via-teal-500/15",
   "from-amber-500/30 via-rose-500/15",
   "from-fuchsia-500/30 via-violet-500/15",

@@ -78,3 +78,12 @@ test("listings saved by an older version are ignored, not a crash", async () => 
   write("fmd-demo:jobs:old-user", [{ id: "job-old", title: "Old", employer: { name: "X" }, status: "active" }]);
   assert.deepEqual(await myJobs("old-user"), []);
 });
+
+test("hours, pay basis and equipment: saved as typed, a share needs its percent, and a share alone hides the salary", async () => {
+  assert.match(checkJob({ ...input, pay_basis: "share" })!, /share of treatment fees/);
+  assert.equal(checkJob({ ...input, pay_basis: "both", share: 15 }), null);
+  const j = await postJob("j2", { ...input, hours: " Mon to Sat ", pay_basis: "share", share: 40, equipment: ["rotary", "own_kit"] }, null, NOW);
+  assert.deepEqual([j.hours, j.share, j.salary, j.equipment], ["Mon to Sat", 40, null, ["rotary", "own_kit"]]);
+  const plain = await postJob("j2", input, null, NOW);
+  assert.ok(!("hours" in plain) && !("pay_basis" in plain) && !("equipment" in plain), "left empty stays empty");
+});

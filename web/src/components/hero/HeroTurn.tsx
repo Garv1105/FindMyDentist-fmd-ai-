@@ -5,13 +5,13 @@ import { useMotionValueEvent, type MotionValue } from "motion/react";
 import { WEAK } from "@/lib/device";
 
 /**
- * Touch devices: the hero's rising mascot as one full turn of frames, drawn into a plain 2D canvas and picked by the same
- * scroll-driven angle that turns the live model (Mascot3D's rotY). The frames are the full-quality model in Mascot3D's own
+ * Every device: the hero's rising mascot as one full turn of frames, drawn into a plain 2D canvas and picked by the same
+ * scroll-driven angle that turns the live model once did. The frames are the full-quality model in its own
  * studio and framing, supersampled (model/blender/tripo/render_hero_turn.cjs, cropped and encoded by hero_turn.py):
- * sharper than a phone's live canvas, no WebGL, and the same on iPhones. Bump V when the frames are re-rendered.
+ * no WebGL, so nothing to compile mid-scroll, and the same everywhere. Bump V when the frames are re-rendered.
  */
 const STEPS = 120; // one every 3°
-const V = 1;
+const V = 2;
 // where the cropped frames sit in the 1.7 : 1 canvas (hero_turn.py prints it), and the canvas width that draws them 1:1
 const CROP = { l: 408 / 1836, t: 26 / 1080, w: 1021 / 1836, h: 1054 / 1080 };
 const MAX_W = 1836;
@@ -19,8 +19,8 @@ const url = (i: number) => `/models/hero-turn/${String(i).padStart(3, "0")}.webp
 const frameOf = (deg: number) => Math.round((((deg % 360) + 360) % 360) / (360 / STEPS)) % STEPS;
 const gap = (a: number, b: number) => Math.min(Math.abs(a - b), STEPS - Math.abs(a - b));
 
-// Every frame, compressed (~7 MB): frame 0 first (the pose it starts and ends in), then coarse to fine, so any angle
-// soon has one near it. Loaded once per page, by the loading screen (preloadModels) or the first HeroTurn; the first
+// Every frame, compressed (~4 MB): frame 0 first (the pose it starts and ends in), then coarse to fine, so any angle
+// soon has one near it. Loaded once per page, by the first HeroTurn; the first
 // frames of the rise are decoded too, so it starts without a decode.
 const blobs: (Blob | undefined)[] = [];
 const arrived = new Set<() => void>();

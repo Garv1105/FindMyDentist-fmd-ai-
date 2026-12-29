@@ -1,12 +1,10 @@
 import { BriefcaseBusiness, Clock3, MapPin, type LucideIcon } from "lucide-react";
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { Verified } from "@/components/main/explore/icons";
+import { hy } from "../ProfileHybrid";
 import { QUALIFICATIONS, TYPES, type Employer, type Job } from "@/sample/jobs";
 
-export const rupees = (n: number) => `₹${n >= 100000 ? `${(n / 100000).toFixed(n % 100000 ? 1 : 0)}L` : `${Math.round(n / 1000)}k`}`;
-export const pay = (j: Pick<Job, "salary" | "role">) =>
-  j.salary ? `${rupees(j.salary.min)}–${rupees(j.salary.max)}${j.role === "locum" ? " a day" : " a month"}` : "Pay discussed at interview";
 export const postedAgo = (iso: string) => {
   const d = Math.round((Date.now() - Date.parse(iso)) / 86_400_000);
   return d < 1 ? "Today" : d === 1 ? "Yesterday" : `${d} days ago`;
@@ -25,27 +23,24 @@ export function EmployerLogo({ e, size = 52, dark = false }: { e: Pick<Employer,
   );
 }
 
-/** "₹50,000 to ₹75,000" + "a month": the number leads. */
-export const payParts = (j: Pick<Job, "salary" | "role">): [string, string] =>
-  j.salary ? [`₹${j.salary.min.toLocaleString("en-IN")} to ₹${j.salary.max.toLocaleString("en-IN")}`, j.role === "locum" ? "a day" : "a month"] : ["Pay at interview", ""];
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** "₹50,000 to ₹75,000" + "a month, plus 10% of fees": the number leads. */
+export const payParts = (j: Pick<Job, "salary" | "role" | "pay_basis" | "share">): [string, string] => {
+  const share = j.pay_basis && j.pay_basis !== "fixed" && j.share ? `${j.share}%` : null;
+  if (!j.salary) return share ? [share, "of treatment fees"] : ["Pay not shared", ""];
+  const { min, max } = j.salary;
+  return [min === max ? inr(min) : `${inr(min)} to ${inr(max)}`, `${j.role === "locum" ? "a day" : "a month"}${share ? `, plus ${share} of fees` : ""}`];
+};
+export const payText = (j: Parameters<typeof payParts>[0]) => payParts(j).join(" ").trim();
+export const experience = (j: Pick<Job, "min_years">) => (j.min_years ? `${j.min_years}+ years` : "Freshers welcome");
 
-/**
- * A listing: who, how much, and the facts that decide a click. `onPick`: beside a split view, a plain click on a laptop
- * opens the job there instead of on its own page.
- */
-export function JobCard({ j, active, onPick }: { j: Job; active?: boolean; onPick?: () => void }) {
+/** A listing as a card: who, how much, and the facts that decide a click. */
+export function JobCard({ j }: { j: Job }) {
   const [amount, per] = payParts(j);
-  const pick = (e: MouseEvent) => {
-    if (!onPick || e.metaKey || e.ctrlKey || e.shiftKey || !matchMedia("(min-width: 1024px)").matches) return;
-    e.preventDefault();
-    onPick();
-  };
   return (
     <Link
       href={`/jobs/${j.id}`}
-      onClick={pick}
-      aria-current={active ? "true" : undefined}
-      className={`card flex w-full flex-col gap-3 p-5 transition-shadow duration-300 hover:shadow-[var(--shadow-lift)] ${active ? "lg:outline lg:outline-2 lg:outline-[var(--accent)]" : ""}`}
+      className={`${hy.card} flex w-full flex-col gap-3 transition-colors hover:border-line-strong`}
     >
       <span className="flex items-center gap-3">
         <EmployerLogo e={j.employer} size={48} dark />
@@ -58,14 +53,14 @@ export function JobCard({ j, active, onPick }: { j: Job; active?: boolean; onPic
         </span>
       </span>
       <span className="text-[length:calc(21px*var(--hs))] font-bold leading-tight tracking-[-0.015em] text-ink">
-        {amount} {per && <span className="whitespace-nowrap text-[14px] font-normal tracking-normal text-ink-3">{per}</span>}
+        {amount} {per && <span className="text-[14px] font-normal tracking-normal text-ink-3">{per}</span>}
       </span>
       <span className="flex flex-wrap gap-x-4 gap-y-1.5 text-[14px] text-ink-2">
-        <Fact icon={MapPin}>{j.area}, {j.city}</Fact>
+        <Fact icon={MapPin}>{[j.area, j.city].filter(Boolean).join(", ")}</Fact>
         <Fact icon={BriefcaseBusiness}>{TYPES[j.type]}</Fact>
-        <Fact icon={Clock3}>{j.min_years ? `${j.min_years}+ years` : "Freshers welcome"}</Fact>
+        <Fact icon={Clock3}>{experience(j)}</Fact>
       </span>
-      <span className="mt-auto flex flex-wrap justify-between gap-x-3 text-[13px] text-ink-3">
+      <span className="mt-auto flex flex-wrap justify-between gap-x-3 text-[14px] text-ink-3">
         <span>{j.specialization ?? QUALIFICATIONS[j.qualification]}</span>
         <span>{postedAgo(j.posted_at)}</span>
       </span>

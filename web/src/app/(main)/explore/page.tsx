@@ -5,6 +5,8 @@ import { feed } from "@/sample/content";
 import { storyRail } from "@/sample/stories";
 import { ExplorePage } from "@/components/main/explore/Explore";
 import { ExploreSkeleton } from "@/components/main/Skeletons";
+import { LiveFeed } from "@/components/main/explore/live/LiveExplore";
+import { DEMO_MODE } from "@/toggle";
 
 export const metadata: Metadata = { title: "Explore · FMD", robots: { index: false, follow: false } };
 
@@ -15,6 +17,7 @@ async function First() {
 }
 
 export default function Page() {
+  if (!DEMO_MODE) return <LiveFeed />;
   return (
     <Suspense fallback={<ExploreSkeleton />}>
       <First />

@@ -7,7 +7,9 @@ import { Button, Tag, type Tone } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { ErrorLine, ReasonSheet, useRun } from "@/components/clinic/patients/live/ui";
 import { calendar, clock, minutesOf, type Action, type Appt, type ApptStatus, type CalendarData, type Visit } from "@/lib/api/calendar";
-import { fmtPhone } from "@/lib/fmd";
+import { fmtPhone, fmd } from "@/lib/fmd";
+import type { S } from "@/lib/api/patients";
+import { VisitReportSheet } from "@/components/app/VisitReport";
 
 export const STATUS: Record<ApptStatus, [Tone, string]> = {
   requested: ["warn", "Requested"],
@@ -33,6 +35,9 @@ export function ApptSheet({ clinicId, appt: first, cal, base, onClose, onChanged
   const chair = cal.chairs.find((c) => c.id === a.chair_id)?.name;
   const [opened] = useState(() => Date.now());
   const started = Date.parse(a.starts_at) <= opened;
+  // check-in is for someone at the desk today, not a future booking
+  const day = (t: number | string) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz });
+  const today = day(a.starts_at) === day(opened);
   const [tone, label] = STATUS[a.status];
   const step = STEP[a.status];
 
@@ -138,7 +143,7 @@ export function ApptSheet({ clinicId, appt: first, cal, base, onClose, onChanged
             Mark confirmed
           </Button>
         )}
-        {(a.status === "booked" || a.status === "confirmed") && (
+        {(a.status === "booked" || a.status === "confirmed") && today && (
           <Button variant={a.status === "confirmed" ? "primary" : "secondary"} disabled={busy} onClick={checkIn}>
             Check in
           </Button>
@@ -153,7 +158,8 @@ export function ApptSheet({ clinicId, appt: first, cal, base, onClose, onChanged
             Reopen
           </Button>
         )}
-        {["booked", "confirmed", "checked_in"].includes(a.status) && (
+        {/* not once they're in the chair: finish the visit instead */}
+        {["booked", "confirmed"].includes(a.status) && (
           <Button variant="secondary" disabled={busy} onClick={() => setAsk("cancel")}>
             Cancel appointment
           </Button>
@@ -251,6 +257,7 @@ const DOT = {
 function VisitPanel({ clinicId, apptId, onFinished }: { clinicId: string; apptId: string; onFinished: () => void }) {
   const [v, setV] = useState<Visit | null>(null);
   const [waiving, setWaiving] = useState(false);
+  const [report, setReport] = useState(false);
   const { busy, err, run } = useRun();
   useEffect(() => {
     let live = true;
@@ -312,6 +319,11 @@ function VisitPanel({ clinicId, apptId, onFinished }: { clinicId: string; apptId
         <p className="mt-3 flex items-center gap-1.5 text-[14px] text-[var(--tone-ok)]">
           <Check className="size-4" strokeWidth={2.25} /> Visit finished
           {v.next_visit ? ` · next: ${new Date(v.next_visit.starts_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, ${v.next_visit.treatment ?? "visit"}` : ""}
+          {v.can_see_clinical && (
+            <Button size="sm" variant="secondary" className="ml-auto" onClick={() => setReport(true)}>
+              Visit report
+            </Button>
+          )}
         </p>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -326,6 +338,8 @@ function VisitPanel({ clinicId, apptId, onFinished }: { clinicId: string; apptId
           {v.finish_blocker && <span className="text-[13.5px] text-ink-3">{v.finish_blocker}</span>}
         </div>
       )}
+      {/* the write-up for the patient, to print and hand over; dentists and the owner only (it carries the diagnosis) */}
+      {report && <VisitReportSheet load={() => fmd<S["VisitReport"]>(`/clinics/${clinicId}/visits/${apptId}/report`)} onClose={() => setReport(false)} />}
       {waiving && (
         <ReasonSheet
           title="No bill for this visit?"

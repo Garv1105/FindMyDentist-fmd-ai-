@@ -32,3 +32,6 @@ export const REFERRALS = false;
  * staging site, previews, localhost) keeps the whole app. Empty the list once the rest of the app is live.
  */
 export const LIVE_HOSTS = ["findmydentist.io", "www.findmydentist.io"];
+
+/** The FMD AI insurance explainer: off until the FMD AI assistant can explain dental policies. */
+export const INSURANCE_READY = false;

@@ -6,6 +6,7 @@ export type Workspace = { href: string; title: string; detail: string; kind: "cl
 
 const ROLE = {
   owner: ["clinic_owner", "Owner"],
+  manager: ["clinic_manager", "Manager"],
   dentist: ["dentist", "Dentist"],
   receptionist: ["clinic_front_desk", "Front desk"],
 } as const;

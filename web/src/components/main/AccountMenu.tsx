@@ -35,7 +35,7 @@ export function AccountMenu({ loginClassName = "", sections = [] }: { loginClass
     return (
       <Link
         href={path === "/" ? "/login" : `/login?next=${encodeURIComponent(path)}`}
-        className={`h-10 items-center rounded-full border border-line bg-[var(--surface-glass)] px-4 text-[13.5px] font-medium text-ink hover:border-line-strong ${loginClassName || "inline-flex"}`}
+        className={`h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-[var(--surface-glass)] px-4 text-[13.5px] font-medium text-ink hover:border-line-strong ${loginClassName || "inline-flex"}`}
       >
         {t("menu.login")}
       </Link>

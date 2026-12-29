@@ -31,7 +31,9 @@ import {
   type ExportJob,
   type Kind,
 } from "@/sample/privacy";
+import { DEMO_MODE } from "@/toggle";
 import { Section } from "./Dentist";
+import { LiveDeleteAccount } from "./LiveDeletion";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const ALL = Object.keys(CHANNELS) as Channel[];
@@ -65,7 +67,7 @@ export function PrivacyPage() {
       {/* remounts when marketing changes: withdrawing it switches offers off */}
       <Messages key={String(marketing)} me={me} marketing={marketing} />
       <DataExport me={me} />
-      <DeleteAccount me={me} />
+      {DEMO_MODE ? <DeleteAccount me={me} /> : <LiveDeleteAccount me={me} />}
     </div>
   );
 }

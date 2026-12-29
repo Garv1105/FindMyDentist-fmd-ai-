@@ -1,36 +1,29 @@
 "use client";
 
-import { Building2, CalendarClock, Clock3, GraduationCap, Info, Languages, LayoutGrid, MapPin, Star } from "lucide-react";
+import { Building2, LayoutGrid, Star, UserRound } from "lucide-react";
 import Link from "@/components/Link";
 import { useId, useState, type FormEvent } from "react";
 import { Button, ButtonLink, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { Notice } from "@/components/Page";
-import { Verification } from "@/components/providers";
-import { SponsoredBadge } from "@/components/badges";
 import { dayLabel, istDate, noonOf, timeLabel } from "@/lib/format";
 import type { Me } from "@/lib/fmd";
-import { submitClaim, type Availability, type Claim, type ProviderProfile } from "@/sample/providers";
-import { coverOf } from "../../explore/bits";
+import { submitClaim, type Claim, type ProviderProfile } from "@/sample/providers";
+import { hy } from "../../ProfileHybrid";
 import type { DentistView } from "./useDentistProfile";
 
 /** The pieces of /dentists/[id] its layout uses. */
 
-export type ProfileTab = "posts" | "about" | "reviews" | "book" | "clinic";
+export type ProfileTab = "overview" | "posts" | "reviews" | "clinic";
 export const PROFILE_TABS: [ProfileTab, string, typeof LayoutGrid][] = [
+  ["overview", "Overview", UserRound],
   ["posts", "Posts", LayoutGrid],
-  ["about", "About", Info],
   ["reviews", "Ratings", Star],
-  ["book", "Book", CalendarClock],
   ["clinic", "Clinic", Building2],
 ];
 
-/** "Root Canal Treatment" → "RC", for a treatment's round badge */
-export const short = (x: string) => x.split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
-
 /** cards and buttons */
 export const fbCard = "rounded-xl border border-line bg-[var(--surface)] p-4";
-export const fbGrey = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-ink/[0.1] px-3 text-[14.5px] font-semibold text-ink hover:bg-ink/[0.15]";
 
 /* ---------------- by the name and under it ---------------- */
 
@@ -38,7 +31,7 @@ export const fbGrey = "inline-flex h-9 items-center justify-center gap-1.5 round
 export function ClaimNote({ v }: { v: DentistView }) {
   if (v.p.claimed) return null;
   return (
-    <div className="rounded-2xl border border-line px-4 py-3 text-[14px] text-ink-2">
+    <div className="rounded-2xl border border-line px-5 py-4 text-[15px] leading-relaxed text-ink-2">
       Listed by FMD from public information; this dentist hasn&apos;t joined FMD yet.{" "}
       {v.claim ? (
         <Tag tone="accent">Your claim is being reviewed</Tag>
@@ -51,21 +44,6 @@ export function ClaimNote({ v }: { v: DentistView }) {
   );
 }
 
-/** what FMD checked, and any sponsorship */
-export function Trust({ p }: { p: ProviderProfile }) {
-  return (
-    <>
-      <div className="flex flex-wrap gap-1.5">
-        <Verification v={p.verification} />
-        {p.sponsored && <SponsoredBadge />}
-      </div>
-      {/* say what was checked, not just "verified" (PDR §4.8) */}
-      <p className="text-[12.5px] text-ink-3">{p.verification.checks}</p>
-      {p.sponsored && <p className="text-[12.5px] text-ink-3">Sponsored by {p.sponsored.sponsor}: a paid placement, not a clinical endorsement.</p>}
-    </>
-  );
-}
-
 export function NoPosts({ name }: { name: string }) {
   return (
     <div className="grid justify-items-center gap-3 py-14 text-center">
@@ -73,111 +51,31 @@ export function NoPosts({ name }: { name: string }) {
         <LayoutGrid className="size-7" strokeWidth={1.5} />
       </span>
       <p className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">No posts yet</p>
-      <p className="text-[14px] text-ink-3">When {name} shares dental tips on FMD, they&apos;ll show up here.</p>
+      <p className="max-w-[44ch] text-[15px] leading-relaxed text-ink-3">When {name} shares dental tips on FMD, they&apos;ll show up here.</p>
     </div>
-  );
-}
-
-/* ---------------- the side column: Intro ---------------- */
-
-/** `bio` off where the header already shows it */
-export function Intro({ v, bio = true }: { v: DentistView; bio?: boolean }) {
-  const { p, c } = v;
-  return (
-    <section className={`grid gap-3 ${fbCard}`}>
-      <h2 className="text-[length:calc(20px*var(--hs))] font-bold text-ink">Intro</h2>
-      {bio && <p className="text-center text-[length:calc(15px*var(--ts))] text-ink">{p.bio}</p>}
-      <ul className="grid gap-3 text-[length:calc(15px*var(--ts))] text-ink-2">
-        {c && (
-          <li className="flex items-center gap-3">
-            <Building2 className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
-            <span>
-              Works at{" "}
-              <Link href={`/clinics/${c.id}`} className="font-semibold text-ink hover:underline">
-                {c.name}
-              </Link>
-            </span>
-          </li>
-        )}
-        <li className="flex items-center gap-3">
-          <GraduationCap className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Studied <b className="font-semibold text-ink">{p.qualifications.join(", ")}</b></span>
-        </li>
-        {c && (
-          <li className="flex items-center gap-3">
-            <MapPin className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Practises in <b className="font-semibold text-ink">{c.city}</b></span>
-          </li>
-        )}
-        <li className="flex items-center gap-3">
-          <Languages className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> Speaks {p.languages.join(", ")}
-        </li>
-        {p.experienceYears && (
-          <li className="flex items-center gap-3">
-            <Clock3 className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> {p.experienceYears} years&apos; experience
-          </li>
-        )}
-      </ul>
-      <div className="grid gap-1.5">
-        <Trust p={p} />
-      </div>
-    </section>
-  );
-}
-
-export function Treatments({ v }: { v: DentistView }) {
-  const { p, pickTab } = v;
-  if (!p.serviceFees.length) return null;
-  return (
-    <section className={`grid gap-3 ${fbCard}`}>
-      <div className="flex items-center justify-between">
-        <h2 className="text-[length:calc(20px*var(--hs))] font-bold text-ink">Treatments</h2>
-        <button type="button" onClick={() => pickTab("book")} className="rounded-md px-2 py-1 text-[length:calc(15px*var(--ts))] text-[#4599ff] hover:bg-ink/[0.06]">
-          Book
-        </button>
-      </div>
-      <ul className="grid grid-cols-3 gap-2">
-        {p.serviceFees.map((f) => (
-          <li key={f.service}>
-            <button type="button" onClick={() => pickTab("book")} className="grid w-full gap-1 text-left text-[13px] font-semibold leading-tight text-ink hover:underline">
-              <span className={`grid aspect-square place-items-center rounded-lg bg-gradient-to-br ${coverOf(f.service)} to-[var(--surface-elevated)] text-[length:calc(20px*var(--hs))]`}>{short(f.service)}</span>
-              <span className="line-clamp-2">{f.service}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
 /* ---------------- open times and claiming ---------------- */
 
-/** A few open times to tap straight into booking, or how a clinic without a connected calendar works. */
-export function Times({ p, avail }: { p: ProviderProfile; avail: Availability }) {
-  if (avail.mode === "request")
-    return (
-      <>
-        <p className="text-[14px] text-ink-2">This clinic hasn&apos;t connected its calendar. Ask for a day and part of the day, and the clinic confirms an exact time, usually within a day.</p>
-        <ButtonLink href={`/book/${p.id}`} variant="secondary">
-          Request an appointment
-        </ButtonLink>
-      </>
-    );
-  if (!avail.slots.length) return <p className="text-[14px] text-ink-2">No open times this week. Check back soon, or ask FMD Edge to help.</p>;
-  const days = [...new Set(avail.slots.map(istDate))].slice(0, 3);
+/** The next two days that have open times, to tap straight into booking. */
+export function Times({ p, slots }: { p: ProviderProfile; slots: number[] }) {
+  const days = [...new Set(slots.map(istDate))].slice(0, 2);
   return (
-    <>
+    <div className="grid gap-4">
       {days.map((d) => (
-        <div key={d}>
-          <p className="mb-1.5 text-[13px] text-ink-3">{dayLabel(noonOf(d))}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {avail.slots
+        <div key={d} className="grid gap-2">
+          <h3 className="text-[15px] text-ink-2">{dayLabel(noonOf(d))}</h3>
+          <div className="grid grid-cols-3 gap-2">
+            {slots
               .filter((t) => istDate(t) === d)
               .slice(0, 6)
               .map((t) => (
                 <Link
                   key={t}
                   href={`/book/${p.id}?slot=${t}`}
-                  className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-[13.5px] text-ink hover:border-[var(--accent)]"
-                  aria-label={`Book ${dayLabel(t)} at ${timeLabel(t)}`}
+                  className={`inline-flex min-h-11 items-center justify-center rounded-xl border border-line text-[15px] font-medium tabular-nums text-ink transition-colors hover:border-[var(--accent)] hover:bg-[rgb(var(--accent-rgb)/0.12)] ${hy.focus}`}
+                  aria-label={`Request ${dayLabel(t)} at ${timeLabel(t)}`}
                 >
                   {timeLabel(t)}
                 </Link>
@@ -185,13 +83,7 @@ export function Times({ p, avail }: { p: ProviderProfile; avail: Availability })
           </div>
         </div>
       ))}
-      <p className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
-        <CalendarClock className="size-3.5" strokeWidth={1.75} /> Live from the clinic&apos;s calendar (demo)
-      </p>
-      <ButtonLink href={`/book/${p.id}`} variant="secondary">
-        See all times
-      </ButtonLink>
-    </>
+    </div>
   );
 }
 

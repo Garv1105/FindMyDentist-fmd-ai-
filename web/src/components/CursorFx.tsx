@@ -129,20 +129,19 @@ export default function CursorFx() {
       }
       if (hot) aim(hot);
     };
-    // the page moved under a still pointer: once a frame at most, see what is under it now and re-measure that
-    let scrollQueued = false;
-    let alive = true;
+    // while the page scrolls nothing is measured or tilted; once it rests, see what is under the pointer
+    let rest = 0;
     const onScroll = () => {
-      if (!seen || scrollQueued) return;
-      scrollQueued = true;
-      requestAnimationFrame(() => {
-        scrollQueued = false;
-        if (!alive) return;
-        const el = targetFor(document.elementFromPoint(to.x, to.y));
-        if (el && el === hot?.el) hot.rect = el.getBoundingClientRect();
-        hover(el);
+      if (!seen) return;
+      clearTimeout(rest);
+      if (hot) {
+        hover(null);
         kick();
-      });
+      }
+      rest = window.setTimeout(() => {
+        hover(targetFor(document.elementFromPoint(to.x, to.y)));
+        kick();
+      }, 140);
     };
     const leave = () => {
       orb.style.opacity = "0";
@@ -156,7 +155,7 @@ export default function CursorFx() {
     addEventListener("scroll", onScroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
-      alive = false;
+      clearTimeout(rest);
       removeEventListener("pointermove", move);
       removeEventListener("scroll", onScroll);
       document.documentElement.removeEventListener("pointerleave", leave);

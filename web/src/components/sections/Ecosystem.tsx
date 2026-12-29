@@ -6,7 +6,7 @@ import { Container, MOTION, Reveal } from "../ui";
 import { Atmosphere } from "./LowerWorld";
 
 // Three apps and the modules that live inside each. Only Edge has a homepage target.
-const APPS = [
+export const APPS = [
   {
     icon: HeartPulse,
     tag: "For patients",
@@ -40,7 +40,7 @@ const LINES = ["M 150 0 C 150 70, 50 50, 50 120", "M 150 0 L 150 120", "M 150 0 
 export default function Ecosystem() {
   const reduced = useReducedMotion();
   return (
-    <section id="ecosystem" className="relative isolate scroll-mt-24 pt-6">
+    <section id="ecosystem" className="relative isolate scroll-mt-24 pt-6 max-md:hidden">
       <Atmosphere scene="os" />
       <Container>
         <h2 className="sr-only">The FMD ecosystem</h2>
@@ -71,8 +71,8 @@ export default function Ecosystem() {
         <div aria-hidden className="mx-auto h-16 w-px bg-gradient-to-b from-transparent to-[#b9ccf5]/70 md:hidden" />
 
         <div className="grid gap-4 md:grid-cols-3">
-          {APPS.map(({ icon: Icon, tag, name, body, modules }, i) => (
-            <Reveal key={name} delay={0.3 + i * 0.06} className="h-full">
+          {APPS.map(({ icon: Icon, tag, name, body, modules }) => (
+            <Reveal key={name} className="h-full">
               <article className="relative flex h-full flex-col overflow-hidden rounded-[var(--sf-r-lg)] p-7 fmd-surface">
                 {/* where the trail lands */}
                 <span aria-hidden className="pointer-events-none absolute inset-x-[20%] -top-12 hidden h-24 rounded-full bg-[radial-gradient(closest-side,var(--fmd-glow-strong),transparent)] md:block" />

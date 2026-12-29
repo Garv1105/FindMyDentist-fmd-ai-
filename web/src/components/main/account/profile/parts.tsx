@@ -28,7 +28,7 @@ export const HIGHLIGHTS: Story[] = [
     photo: "/img/tx-cleaning.png",
     slides: [
       { image: "/img/tx-cleaning.png", fit: "inset", tone: "from-emerald-500/40 via-teal-500/20", eyebrow: "March 2026", title: "Six-monthly check-up", text: "Scaling and polish at Demo Dental Studio. All clear, next visit in September. (Demo)" },
-      { tone: "from-sky-500/40 via-indigo-500/20", eyebrow: "Tip from my dentist", title: "Floss once a day", text: "Brushing misses the gaps between teeth. Gentle flossing or interdental brushes reach them.", link: { href: "/explore", label: "More tips in Explore" } },
+      { tone: "from-[rgb(var(--accent-rgb)/0.4)] via-indigo-500/20", eyebrow: "Tip from my dentist", title: "Floss once a day", text: "Brushing misses the gaps between teeth. Gentle flossing or interdental brushes reach them.", link: { href: "/explore", label: "More tips in Explore" } },
     ],
   },
   {
@@ -36,7 +36,7 @@ export const HIGHLIGHTS: Story[] = [
     name: "Aligners",
     photo: "/img/tx-aligners.png",
     slides: [
-      { image: "/img/tx-aligners.png", fit: "inset", tone: "from-sky-500/40 via-blue-500/20", eyebrow: "Week 1", title: "First set of trays", text: "A bit tight for two days, then fine. 22 hours a day! (Demo)" },
+      { image: "/img/tx-aligners.png", fit: "inset", tone: "from-[rgb(var(--accent-rgb)/0.4)] via-blue-500/20", eyebrow: "Week 1", title: "First set of trays", text: "A bit tight for two days, then fine. 22 hours a day! (Demo)" },
       { image: "/img/tx-aligners.png", fit: "inset", tone: "from-violet-500/40 via-indigo-500/20", eyebrow: "Week 12", title: "Halfway there", text: "The gap at the front is nearly closed.", link: { href: "/dentists?specialty=Orthodontist", label: "Find orthodontists" } },
     ],
   },
@@ -53,7 +53,7 @@ export const HIGHLIGHTS: Story[] = [
     name: "Implants",
     photo: "/img/tx-implants.png",
     slides: [
-      { image: "/img/tx-implants.png", fit: "inset", tone: "from-cyan-500/40 via-sky-500/20", eyebrow: "Reading up", title: "How implants work", text: "Assessment, placing the implant, healing, then the crown. It takes a few months. (Demo)", link: { href: "/dentists?service=Dental+Implants", label: "Find implant dentists" } },
+      { image: "/img/tx-implants.png", fit: "inset", tone: "from-cyan-500/40 via-[rgb(var(--accent-rgb)/0.2)]", eyebrow: "Reading up", title: "How implants work", text: "Assessment, placing the implant, healing, then the crown. It takes a few months. (Demo)", link: { href: "/dentists?service=Dental+Implants", label: "Find implant dentists" } },
     ],
   },
   {

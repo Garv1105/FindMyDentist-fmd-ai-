@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { BadgeCheck, BarChart3, Fingerprint, History, Orbit, Timer, UserCheck, type LucideIcon } from "lucide-react";
 import { MascotLoop } from "@/components/MascotLoop";
 // import MascotArt from "@/components/MascotArt"; // the live 3D / video mascot, off for now (see below)
@@ -36,7 +35,6 @@ const PILLARS = [
  * honest numbers flank him. Its own look (indigo arc of light, pedestal, no orbit lines) so the two never read as one.
  */
 export default function Trust() {
-  const reduced = useReducedMotion();
 
   return (
     <section id="trust" className="relative isolate scroll-mt-24 overflow-x-clip pt-28 sm:pt-40">
@@ -84,8 +82,9 @@ export default function Trust() {
 
           {/* a mirrored 2 × 3 grid: the guide spans both rows in the centre; each row's left and right card share one top and one
               height, so the two flanks match exactly. Below lg: the guide first, then the cards in order */}
-          <div className="mt-14 grid gap-x-8 gap-y-14 sm:max-lg:grid-cols-2 sm:max-lg:gap-x-6 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto]">
-            <Guardian reduced={reduced} />
+          <div className="mt-14 grid gap-x-8 gap-y-10 md:gap-y-14 sm:max-lg:grid-cols-2 sm:max-lg:gap-x-6 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto]">
+            <Guardian />
+            <div className="no-scrollbar max-md:-mx-4 max-md:[&_[data-reveal]]:!opacity-100 max-md:[&_[data-reveal]]:![transform:none] max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:px-4 max-md:pb-2 max-md:gap-4 md:contents">
             <Card n={1} icon={PILLARS[0].icon} side="left" className="lg:col-start-1 lg:row-start-1">
               <Pillar {...PILLARS[0]} />
             </Card>
@@ -127,6 +126,7 @@ export default function Trust() {
               </dl>
               <p className="mt-5 border-t border-white/[0.07] pt-4 text-center text-[11px] text-ink-4">Platform counts are published at launch, from live data only.</p>
             </Card>
+            </div>
           </div>
         </div>
       </Container>
@@ -147,8 +147,8 @@ function Pillar({ title, body }: { title: string; body: string }) {
 function Card({ n, icon: Icon, side, className = "", children }: { n: number; icon: LucideIcon; side: "left" | "right"; className?: string; children: ReactNode }) {
   const inner = side === "left" ? "right" : "left";
   return (
-    <Reveal delay={(n - 1) * 0.08} className={className}>
-      <article className="group relative flex h-full flex-col justify-center rounded-3xl border border-white/10 bg-white/[0.02] p-7 pt-12 shadow-2xl backdrop-blur-xl transition-[border-color,box-shadow] duration-300 hover:border-indigo-400/40 hover:shadow-[0_0_0_1px_rgb(129_140_248/0.2),0_0_50px_-10px_rgb(99_102_241/0.55),0_25px_50px_-12px_rgb(0_0_0/0.6)] sm:p-8 sm:pt-12">
+    <Reveal className={`max-md:w-[84%] max-md:shrink-0 max-md:snap-center ${className}`}>
+      <article className="group relative flex h-full flex-col justify-center rounded-3xl border border-white/10 bg-[rgb(20_20_38/0.85)] p-7 pt-12 shadow-2xl transition-[border-color,box-shadow] duration-300 hover:border-indigo-400/40 hover:shadow-[0_0_0_1px_rgb(129_140_248/0.2),0_0_50px_-10px_rgb(99_102_241/0.55),0_25px_50px_-12px_rgb(0_0_0/0.6)] sm:p-8 sm:pt-12">
         {/* connector (lg): a hairline from the card's inner edge toward the guide, ending in a lit node; mirrored on each side */}
         <span
           aria-hidden
@@ -178,8 +178,9 @@ function Card({ n, icon: Icon, side, className = "", children }: { n: number; ic
 }
 
 /** The guide on a holographic pedestal: a slow breath, a radar sweep across the disc, light rising from it. */
-function Guardian({ reduced }: { reduced: boolean | null }) {
+function Guardian() {
   const [playing, setPlaying] = useState(false);
+  const [floating, setFloating] = useState(true);
   return (
     <div aria-hidden className="relative mx-auto aspect-[5/6] w-full max-w-[440px] self-center max-lg:max-w-[340px] sm:max-lg:col-span-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
       {/* glow behind (and, below lg, standing in for the arc) */}
@@ -190,26 +191,25 @@ function Guardian({ reduced }: { reduced: boolean | null }) {
         <div className="absolute inset-0 rounded-full border-2 border-cyan-300/50 bg-[radial-gradient(circle,rgb(56_189_248/0.22),rgb(15_23_42/0.92)_70%)] shadow-[0_0_60px_rgb(56_189_248/0.45),inset_0_0_40px_rgb(56_189_248/0.3)]" />
         <div className="absolute inset-[13%] rounded-full border border-cyan-300/35" />
         <div className="absolute inset-[28%] rounded-full border border-dashed border-cyan-200/30" />
-        <motion.div
-          className="absolute inset-[3%] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgb(103_232_249/0.35)_36deg,transparent_80deg)]"
-          animate={reduced ? undefined : { rotate: 360 }}
-          transition={{ duration: 6, ease: "linear", repeat: Infinity }}
-        />
+        <div className="fmd-sweep absolute inset-[3%] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgb(103_232_249/0.35)_36deg,transparent_80deg)]" />
       </div>
       {/* light rising from the disc */}
       <div className="absolute bottom-[12%] left-1/2 h-[46%] w-[58%] -translate-x-1/2 bg-[linear-gradient(0deg,rgb(103_232_249/0.16),transparent)] [mask-image:linear-gradient(90deg,transparent,#000_25%,#000_75%,transparent)]" />
 
       {/* the guide, hand on heart; his feet (4% up in the art) on the disc's centre, breathing slowly */}
-      <motion.div
-        className="absolute bottom-[12%] left-1/2 aspect-square w-[86%] -translate-x-1/2 translate-y-[4%]"
-        animate={reduced ? undefined : playing ? { y: 0 } : { y: [0, -8, 0] }} // the video breathes on its own: settle
-        transition={playing ? { duration: 0.8, ease: "easeOut" } : { duration: 5, ease: "easeInOut", repeat: Infinity }}
-      >
+      <div className="absolute bottom-[12%] left-1/2 aspect-square w-[86%] -translate-x-1/2 translate-y-[4%]">
+        {/* the video breathes on its own: once it plays, the float stops where it ends, at rest */}
+        <div
+          className={`size-full ${floating ? "fmd-bob" : ""}`}
+          style={{ ["--bob" as string]: "-8px", animationDuration: "5s" }}
+          onAnimationIteration={(e) => playing && e.target === e.currentTarget && setFloating(false)}
+        >
         {/* the live 3D mascot (videos on phones), off for now: the still artwork everywhere instead
         <MascotArt src="/img/mascots/mascot-shield-1024.webp" sizes="(min-width:1024px) 380px, 300px" /> */}
         {/* his calm loop (breathing, a small head tilt, two pats on the heart, a slow blink): model/blender/mascots/animate_shield.py */}
-        <MascotLoop still="/img/mascots/mascot-shield-1024.webp" video="/img/mascots/mascot-shield-action.webm?v=1" sizes="(min-width:1024px) 380px, 300px" onPlaying={setPlaying} />
-      </motion.div>
+        <MascotLoop still="/img/mascots/mascot-shield-1024.webp" video="/img/mascots/mascot-shield-action.webm?v=2" sizes="(min-width:1024px) 380px, 300px" onPlaying={setPlaying} />
+        </div>
+      </div>
     </div>
   );
 }

@@ -206,6 +206,17 @@ export default function ComingSoon() {
             <g transform={`rotate(${ORBIT.tilt} ${ORBIT.cx} ${ORBIT.cy})`}>
               <ellipse cx={ORBIT.cx} cy={ORBIT.cy} rx={ORBIT.rx} ry={ORBIT.ry} stroke={`url(#${id}-orbit)`} strokeWidth={6} opacity={0.35} className="blur-[6px]" />
               <ellipse cx={ORBIT.cx} cy={ORBIT.cy} rx={ORBIT.rx} ry={ORBIT.ry} stroke={`url(#${id}-orbit)`} strokeWidth={1.4} />
+            </g>
+            {NODES.map((n, i) => (
+              <g key={i}>
+                <circle cx={n.x} cy={n.y} r={n.big ? 16 : 10} fill={`url(#${id}-node)`} />
+                <circle cx={n.x} cy={n.y} r={n.big ? 2.6 : 1.8} fill="#ffffff" />
+              </g>
+            ))}
+          </svg>
+          {/* the glint moves every frame, so it has a layer to itself: the glowing orbit behind it is painted once */}
+          <svg viewBox="0 0 1280 520" className="fmd-lift absolute inset-0 size-full overflow-visible" fill="none">
+            <g transform={`rotate(${ORBIT.tilt} ${ORBIT.cx} ${ORBIT.cy})`}>
               <ellipse
                 cx={ORBIT.cx}
                 cy={ORBIT.cy}
@@ -219,12 +230,6 @@ export default function ComingSoon() {
                 className="cs-orbit-glint"
               />
             </g>
-            {NODES.map((n, i) => (
-              <g key={i}>
-                <circle cx={n.x} cy={n.y} r={n.big ? 16 : 10} fill={`url(#${id}-node)`} />
-                <circle cx={n.x} cy={n.y} r={n.big ? 2.6 : 1.8} fill="#ffffff" />
-              </g>
-            ))}
           </svg>
         </div>
 
@@ -242,7 +247,7 @@ export default function ComingSoon() {
           </p>
         </Reveal>
 
-        <Reveal delay={0.12} className="w-full max-w-[820px]">
+        <Reveal className="w-full max-w-[820px]">
           <form onSubmit={onSubmit} noValidate className="mt-9 text-left">
             <label htmlFor={`${id}-email`} className="sr-only">
               Email address
@@ -426,7 +431,7 @@ export default function ComingSoon() {
           </form>
         </Reveal>
 
-        <Reveal delay={0.2}>
+        <Reveal className="max-md:hidden">
           <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-[14px] text-[#d3daf0] sm:gap-x-5">
             {PERKS.map(({ icon: Icon, label }, i) => (
               <Fragment key={label}>
@@ -443,12 +448,14 @@ export default function ComingSoon() {
         </Reveal>
       </div>
 
-      <div aria-hidden className="relative -z-10 mt-2 md:mt-0">
+      <div aria-hidden className="relative -z-10 mt-2 max-md:hidden md:mt-0">
         <div className="absolute inset-x-0 bottom-full h-48 bg-[#0b1626] [mask-image:linear-gradient(180deg,transparent,#000)] md:bg-[linear-gradient(90deg,#03040a_0%,#01050b_5%,#03050f_10%,#050a16_15%,#040b19_20%,#040b19_25%,#050d19_30%,#060d1b_35%,#091322_40%,#091526_45%,#0b1526_50%,#0b1828_55%,#0a1727_60%,#091626_65%,#0a1727_70%,#0a1526_75%,#0b1728_80%,#091525_85%,#081525_90%,#081323_95%,#07101f_100%)]" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/img/coming-soon-scene.webp"
           alt=""
+          width={2792}
+          height={599} // known before it loads, so the page doesn't grow under the reader
           loading="lazy"
           className="relative h-[240px] w-full object-cover object-[50%_100%] [mask-image:linear-gradient(180deg,#000_74%,transparent)] sm:h-[300px] md:h-auto"
         />

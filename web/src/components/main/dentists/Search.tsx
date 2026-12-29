@@ -1,6 +1,6 @@
 "use client";
 
-import { Baby, BadgeCheck, CalendarCheck, CalendarClock, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Grid2x2, HeartPulse, Languages, LoaderCircle, LocateFixed, MapPin, Maximize2, Search as SearchIcon, ShieldQuestion, SlidersHorizontal, Smile, Sparkles, Stethoscope, X } from "lucide-react";
+import { Baby, BadgeCheck, CalendarClock, ChevronDown, Clock3, Grid2x2, HeartPulse, Languages, LoaderCircle, LocateFixed, MapPin, Maximize2, Search as SearchIcon, ShieldQuestion, SlidersHorizontal, Smile, Sparkles, Stethoscope, X } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,7 +10,7 @@ import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { Notice } from "@/components/Page";
 import { SponsoredBadge } from "@/components/badges";
 import { LANGUAGES, SERVICES, SPECIALTIES } from "@/lib/catalog";
-import { feeRange, when } from "@/lib/format";
+import { dayLabel, feeRange, timeLabel, when } from "@/lib/format";
 import { parseFilters } from "@/lib/dentistFilters";
 import { isUpcoming, listBookings, type Booking } from "@/sample/bookings";
 import { noteSearch } from "@/sample/content";
@@ -19,9 +19,11 @@ import { DentistCardsSkeleton } from "../Skeletons";
 import { getProvider, PLACES, searchProviders, type ProviderCard, type ProviderProfile, type SearchResult } from "@/sample/providers";
 import { track } from "@/lib/analytics";
 import { DEMO_MODE } from "@/toggle";
+import { guideFor, SHOW_GUIDES } from "@/lib/treatmentGuide";
+import { hy } from "../ProfileHybrid";
+import { Ask, ASKED, TreatmentGuide } from "./Ask";
 import { SuggestInput } from "./Suggest";
 import { coverOf } from "../explore/bits";
-
 
 /* ---------------- URL ⇄ filters (every filter lives in the URL, so results can be shared and Back works) ---------------- */
 
@@ -30,24 +32,19 @@ const any = (label = "Any"): Opt => ["", label];
 const FILTERS: { key: string; label: string; options: Opt[]; needsLocation?: boolean }[] = [
   { key: "specialty", label: "Specialty", options: [any(), ...SPECIALTIES.map((s): Opt => [s, s])] },
   { key: "service", label: "Treatment", options: [any(), ...SERVICES.map((s): Opt => [s, s])] },
-  { key: "available", label: "Available", options: [any("Any time"), ["today", "Today"], ["week", "This week"]] },
+  { key: "available", label: "Available", options: [any("Any day"), ["now", "Open now"], ["today", "Today"], ["week", "This week"]] },
   { key: "language", label: "Language", options: [any(), ...LANGUAGES.map((s): Opt => [s, s])] },
-  { key: "fee", label: "Consultation fee", options: [any(), ["500", "Up to ₹500"], ["750", "Up to ₹750"], ["1000", "Up to ₹1,000"]] },
-  { key: "gender", label: "Dentist", options: [any("Any dentist"), ["female", "Woman"], ["male", "Man"]] },
+  { key: "fee", label: "Consultation fee", options: [any(), ["300", "Up to ₹300"], ["500", "Up to ₹500"], ["1000", "Up to ₹1,000"]] },
+  // the backend has no gender filter
+  ...(DEMO_MODE ? [{ key: "gender", label: "Dentist", options: [any("Any dentist"), ["female", "Woman"], ["male", "Man"]] as Opt[] }] : []),
   { key: "within", label: "Distance", options: [any(), ["5", "Within 5 km"], ["10", "Within 10 km"], ["25", "Within 25 km"]], needsLocation: true },
   { key: "sort", label: "Sort by", options: [["", "Recommended"], ["distance", "Nearest"], ["soonest", "Earliest available"]] },
 ];
 
-/* ---------------- layout pieces (a food-delivery-style directory: search bar, tabs, circles, chips, photo cards) ---------------- */
+/** what the left panel doesn't ask */
+const MORE = FILTERS.filter((x) => !ASKED.includes(x.key));
 
-/** The tabs under the search bar: when you want to be seen (the `available` filter) */
-const WHEN_TABS: [value: string, label: string, Icon: typeof Stethoscope][] = [
-  ["", "All dentists", Stethoscope],
-  ["today", "Available today", CalendarCheck],
-  ["week", "This week", CalendarDays],
-];
-
-/** Treatment circles: a photo where the demo has one, otherwise a soft gradient with an icon */
+/** The clinic page's treatment circles: a photo where the demo has one, otherwise a soft gradient with an icon */
 export const TREATMENT_ART: Partial<Record<string, string>> = {
   "Clear Aligners": "/img/tx-aligners.png",
   "Teeth Cleaning": "/img/tx-cleaning.png",
@@ -62,16 +59,8 @@ export const TREATMENT_ICON: Partial<Record<string, typeof Stethoscope>> = {
   "Gum Treatment": HeartPulse,
   Braces: Grid2x2,
 };
-const TREATMENTS = SERVICES.filter((s) => s !== "Consultation");
 
-/** One-tap filters, shown as chips before the drop-down ones */
-const QUICK: [key: string, value: string, label: string][] = [
-  ["available", "today", "Available today"],
-  ["gender", "female", "Woman dentist"],
-  ["fee", "500", "Up to ₹500"],
-];
-
-export const chip = "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[13.5px] shadow-sm";
+export const chip = "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-[10px] border px-3.5 text-[15px]";
 export const chipOff = "border-line bg-[var(--surface-elevated)] text-ink-2 hover:text-ink";
 export const chipOn = "border-[rgb(var(--accent-rgb)/0.6)] bg-[rgb(var(--accent-rgb)/0.15)] text-ink";
 
@@ -120,7 +109,6 @@ export function DentistSearch({ first }: { first: Results | null }) {
     window.addEventListener("resize", narrow);
     return () => (window.removeEventListener("keydown", esc), window.removeEventListener("resize", narrow));
   }, [preview]);
-  const circles = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -195,11 +183,14 @@ export function DentistSearch({ first }: { first: Results | null }) {
   const active = FILTERS.filter((x) => params.get(x.key) && x.key !== "sort");
   const where = f.loc ? ` in ${f.loc}` : hasLocation ? " near you" : "";
   const places = PLACES.filter((p) => p.toLowerCase().includes(loc.trim().toLowerCase())).slice(0, 8);
-  const tabLabel = WHEN_TABS.find(([v]) => v === (f.available ?? ""))?.[1] ?? "All dentists";
+
+  const search = f.q ?? f.service;
+  const guide = SHOW_GUIDES && guideFor(search) ? <TreatmentGuide search={search} onUrgent={() => set({ available: "now" })} /> : null;
+  const why = [f.fee_max ? "within your budget" : "", f.language ? `speaks ${f.language}` : ""].filter(Boolean).join(", ");
 
   const fields = (
     <div className="grid gap-3 sm:grid-cols-2">
-      {FILTERS.map((x) => {
+      {MORE.map((x) => {
         const off = x.needsLocation && !hasLocation;
         return (
           <Field key={x.key} label={x.label} hint={off ? "Use your location first" : undefined}>
@@ -230,11 +221,11 @@ export function DentistSearch({ first }: { first: Results | null }) {
         {/* clipped by its own box: the list of places may hang below the panel */}
         <div aria-hidden className="light-only pointer-events-none absolute inset-0 hidden overflow-hidden rounded-[28px] lg:block">
           {/* eslint-disable-next-line @next/next/no-img-element -- already sized, optimised WebP */}
-          <img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="jewel-mascot absolute -right-[92px] bottom-0 h-[230px] w-auto max-w-none" />
+          <img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="jewel-mascot absolute bottom-0 right-0 h-full max-h-[230px] w-auto max-w-none" />
         </div>
         <div className="relative">
           <h1 className="text-[length:calc(clamp(28px,4vw,48px)*var(--hs))] font-medium leading-[1.06] tracking-[-0.035em] text-ink">Find a dentist</h1>
-          <p className="mt-1 text-[14.5px] text-ink-3">Search by problem, treatment, dentist or clinic. Suggestions are based on what you search for; they are not a diagnosis.</p>
+          <p className="mt-1 text-[15px] text-ink-3">Search by problem, treatment, dentist or clinic. Suggestions are based on what you search for; they are not a diagnosis.</p>
         </div>
 
         {/* one bar: where | what */}
@@ -265,7 +256,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
                 aria-autocomplete="list"
               />
             </label>
-            <button type="button" onClick={() => setLocOpen((o) => !o)} aria-label="Show places" className="text-ink-3 hover:text-ink">
+            <button type="button" onClick={() => setLocOpen((o) => !o)} aria-label="Show places" className="tap text-ink-3 hover:text-ink">
               <ChevronDown className={`size-5 transition-transform ${locOpen ? "rotate-180" : ""}`} strokeWidth={1.75} />
             </button>
             {locOpen && (
@@ -319,8 +310,8 @@ export function DentistSearch({ first }: { first: Results | null }) {
         </form>
         {geoErr && <Notice kind="error">{geoErr}</Notice>}
         {hasLocation && (
-          <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-3">
-            <LocateFixed className="size-3.5" strokeWidth={1.75} /> Showing dentists near your location.
+          <p className="flex flex-wrap items-center gap-2 text-[15px] text-ink-3">
+            <LocateFixed className="size-4" strokeWidth={1.75} /> Showing dentists near your location.
             <button type="button" onClick={stopLocation} className="font-medium text-ink underline underline-offset-4">
               Stop using it
             </button>
@@ -330,134 +321,58 @@ export function DentistSearch({ first }: { first: Results | null }) {
       <NextVisit userId={me?.id} />
       </div>
 
-      {/* tabs */}
-      <div role="tablist" aria-label="When" className="flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none] sm:gap-10">
-        {WHEN_TABS.map(([v, label, Icon]) => {
-          const on = (f.available ?? "") === v;
-          return (
-            <button key={label} role="tab" aria-selected={on} onClick={() => set({ available: v || null })} className={`-mb-px flex shrink-0 items-center gap-3 border-b-2 pb-3 pt-1 ${on ? "border-[var(--accent)]" : "border-transparent"}`}>
-              <span className={`grid size-12 place-items-center rounded-full transition-colors sm:size-14 ${on ? "bg-[rgb(var(--accent-rgb)/0.2)] text-[var(--accent)]" : "bg-[var(--surface-glass)] text-ink-3"}`}>
-                <Icon className="size-6" strokeWidth={1.5} />
-              </span>
-              <span className={`text-[length:calc(16px*var(--ts))] sm:text-[length:calc(18px*var(--hs))] ${on ? "font-semibold text-[var(--accent)]" : "text-ink-3"}`}>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8 min-[115rem]:grid-cols-[minmax(0,1fr)]">
-        {/* treatments: a row of big circles on smaller screens, a sidebar on desktop, and on very wide screens a sidebar in the empty left margin */}
-        <aside aria-label="Find by treatment" className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-110px)] lg:gap-3 lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:none] min-[115rem]:fixed min-[115rem]:left-5 min-[115rem]:w-[250px]">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink sm:text-[length:calc(26px*var(--hs))] lg:text-[length:calc(18px*var(--hs))]">Find by treatment</h2>
-            <div className="hidden gap-2 sm:flex lg:hidden">
-              {([-1, 1] as const).map((d) => (
-                <button key={d} type="button" aria-label={d < 0 ? "Scroll left" : "Scroll right"} onClick={() => circles.current?.scrollBy({ left: d * 480, behavior: "smooth" })} className="grid size-9 place-items-center rounded-full border border-line bg-[var(--surface-elevated)] text-ink hover:bg-[var(--surface-glass)]">
-                  {d < 0 ? <ChevronLeft className="size-5" strokeWidth={1.75} /> : <ChevronRight className="size-5" strokeWidth={1.75} />}
-                </button>
-              ))}
-            </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[304px_minmax(0,1fr)]">
+        {/* laptops: the questions, then what to expect. Taller than the screen, so it scrolls with the page and stays once its end is in view */}
+        <aside aria-label="Help me choose" className="hidden gap-4 self-end lg:sticky lg:bottom-5 lg:grid">
+          <div className={hy.card}>
+            <Ask params={params} set={set} />
           </div>
-          <ul ref={circles} className="-mx-3 flex snap-x scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:gap-8 sm:px-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:py-0">
-            {[null, ...TREATMENTS].map((t) => {
-              const on = (f.service ?? null) === t;
-              const art = t && TREATMENT_ART[t];
-              const Icon = t ? (TREATMENT_ICON[t] ?? Sparkles) : Stethoscope;
-              return (
-                <li key={t ?? "all"} className="shrink-0 snap-start">
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => set({ service: t && !on ? t : null })}
-                    className={`group grid w-[84px] justify-items-center gap-2 text-center sm:w-36 sm:gap-2.5 lg:flex lg:w-full lg:items-center lg:gap-3 lg:rounded-xl lg:px-2 lg:py-1.5 lg:text-left ${on ? "lg:bg-[rgb(var(--accent-rgb)/0.15)]" : "lg:hover:bg-[var(--surface-glass)]"}`}
-                  >
-                    <span
-                      className={`relative grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br ${coverOf(t ?? "All")} to-[var(--surface-elevated)] ring-offset-[3px] ring-offset-[var(--background)] transition-shadow sm:ring-offset-4 sm:size-36 lg:size-11 lg:ring-offset-2 ${on ? "ring-2 ring-[var(--accent)]" : ""}`}
-                    >
-                      {art ? (
-                        <Image src={art} alt="" fill sizes="(min-width: 1024px) 44px, 144px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
-                      ) : (
-                        <Icon className="size-8 text-ink transition-transform duration-500 group-hover:scale-110 sm:size-12 lg:size-5" strokeWidth={1.5} />
-                      )}
-                    </span>
-                    <span className={`text-[12.5px] leading-tight sm:text-[length:calc(16px*var(--ts))] sm:leading-normal lg:text-[14.5px] ${on ? "font-semibold text-[var(--accent)]" : "font-medium text-ink-2 group-hover:text-ink"}`}>{t ?? "All treatments"}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {guide && <div className={hy.card}>{guide}</div>}
         </aside>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-          {/* chips: every filter, one tap away */}
-          <div className="sticky top-[84px] z-20 -mx-3 bg-[color-mix(in_srgb,var(--background)_85%,transparent)] px-3 py-2 backdrop-blur sm:-mx-5 sm:px-5 lg:mx-0 lg:px-0">
-            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]">
-              <button type="button" onClick={() => setSheet(true)} className={`${chip} ${active.length ? chipOn : chipOff}`}>
-                <SlidersHorizontal className="size-4" strokeWidth={1.75} /> Filters
-                {active.length > 0 && <span className="grid size-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[11px] font-semibold text-white">{active.length}</span>}
-              </button>
-              <button type="button" onClick={hasLocation ? stopLocation : locate} disabled={locating} aria-pressed={hasLocation} className={`${chip} ${hasLocation ? chipOn : chipOff}`}>
-                {locating ? <LoaderCircle className="size-4 animate-spin" strokeWidth={1.75} /> : <LocateFixed className="size-4" strokeWidth={1.75} />} Near me
-                {hasLocation && <X className="size-3.5" strokeWidth={2} />}
-              </button>
-              {QUICK.map(([k, v, label]) => {
-                const on = params.get(k) === v;
-                return (
-                  <button key={k + v} type="button" aria-pressed={on} onClick={() => set({ [k]: on ? null : v })} className={`${chip} ${on ? chipOn : chipOff}`}>
-                    {label}
-                    {on && <X className="size-3.5" strokeWidth={2} />}
-                  </button>
-                );
-              })}
-              {FILTERS.map((x) => {
-                const v = params.get(x.key) ?? "";
-                if (QUICK.some(([k, qv]) => k === x.key && qv === v && v)) return null; // already shown as a quick chip
-                const off = x.needsLocation && !hasLocation;
-                const shown = x.options.find(([o]) => o === v)?.[1];
-                return (
-                  <span key={x.key} className={`${chip} relative ${v ? chipOn : chipOff} ${off ? "opacity-50" : ""}`}>
-                    {v && x.key !== "sort" ? shown : x.key === "sort" ? `Sort: ${shown ?? "Recommended"}` : x.label}
-                    <ChevronDown className="size-3.5" strokeWidth={2} />
-                    {/* the real control: a native select over the chip, so it works with keyboards and screen readers */}
-                    <select aria-label={x.label} value={v} disabled={off} onChange={(e) => set({ [x.key]: e.target.value || null })} className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed [&>option]:bg-[var(--surface)]">
-                      {x.options.map(([o, l]) => (
-                        <option key={o} value={o} disabled={o === "distance" && !hasLocation}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                );
-              })}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="flex flex-wrap items-center gap-x-4">
+              <h2 aria-live="polite" className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">
+                {res && !loading ? `${res.r.total} ${res.r.total === 1 ? "dentist" : "dentists"}${where}` : "Searching…"}
+              </h2>
               {(active.length > 0 || f.q || f.loc || hasLocation) && (
-                <button type="button" onClick={() => router.replace("/dentists", { scroll: false })} className="shrink-0 px-2 text-[13.5px] font-medium text-[var(--accent)] hover:text-[var(--headline-accent)]">
-                  Clear all
+                <button type="button" onClick={() => router.replace("/dentists", { scroll: false })} className={`min-h-10 rounded-lg px-1 text-[15px] font-medium text-[var(--headline-accent)] hover:underline ${hy.focus}`}>
+                  Clear all answers
                 </button>
               )}
             </div>
-            {active.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {active.map((x) => (
-                  <button key={x.key} type="button" onClick={() => set({ [x.key]: null })} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[rgb(var(--accent-rgb)/0.5)] bg-[var(--accent-soft)] px-3 text-[12.5px] text-ink">
-                    {x.options.find(([v]) => v === params.get(x.key))?.[1] ?? params.get(x.key)}
-                    <X className="size-3.5" strokeWidth={2} />
-                    <span className="sr-only">Remove filter</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => setSheet(true)} className={`${chip} lg:hidden ${active.length ? chipOn : chipOff}`}>
+                <SlidersHorizontal aria-hidden className="size-4" strokeWidth={1.75} /> Help me choose
+              </button>
+              <button type="button" onClick={hasLocation ? stopLocation : locate} disabled={locating} aria-pressed={hasLocation} className={`${chip} ${hasLocation ? chipOn : chipOff}`}>
+                {locating ? <LoaderCircle aria-hidden className="size-4 animate-spin" strokeWidth={1.75} /> : <LocateFixed aria-hidden className="size-4" strokeWidth={1.75} />} Near me
+                {hasLocation && <X aria-hidden className="size-3.5" strokeWidth={2} />}
+              </button>
+              <button type="button" onClick={() => setSheet(true)} className={`${chip} max-lg:hidden ${active.some((x) => MORE.includes(x)) ? chipOn : chipOff}`}>
+                <SlidersHorizontal aria-hidden className="size-4" strokeWidth={1.75} /> More filters
+              </button>
+            </div>
           </div>
+          {active.length > 0 && (
+            <div className={`flex flex-wrap items-center gap-2 ${active.some((x) => MORE.includes(x)) ? "" : "lg:hidden"}`}>
+              {active.map((x) => (
+                <button key={x.key} type="button" onClick={() => set({ [x.key]: null })} className={`${chip} ${chipOn} ${ASKED.includes(x.key) ? "lg:hidden" : ""}`}>
+                  {x.options.find(([v]) => v === params.get(x.key))?.[1] ?? params.get(x.key)}
+                  <X aria-hidden className="size-3.5" strokeWidth={2} />
+                  <span className="sr-only">Remove filter</span>
+                </button>
+              ))}
+            </div>
+          )}
 
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink sm:text-[length:calc(26px*var(--hs))]">
-              {tabLabel === "All dentists" ? "Dentists" : `Dentists ${tabLabel.toLowerCase()}`}
-              {where}
-            </h2>
-            <p aria-live="polite" className="text-[13.5px] text-ink-3">
-              {res && !loading ? `${res.r.total} ${res.r.total === 1 ? "dentist" : "dentists"}${where}` : "Searching…"}
-            </p>
-          </div>
-
+          {guide && (
+            <details className={`lg:hidden ${hy.card}`}>
+              <summary className="cursor-pointer text-[length:calc(16px*var(--ts))] font-medium text-ink">What to expect</summary>
+              <div className="pt-4">{guide}</div>
+            </details>
+          )}
           {err && <Notice kind="error">{err}</Notice>}
 
           {loading && !err ? (
@@ -484,33 +399,34 @@ export function DentistSearch({ first }: { first: Results | null }) {
               <div key={key} className="fmd-enter grid grid-cols-[minmax(0,1fr)] gap-6">
                 {res.r.sponsored.length > 0 && (
                   <section aria-label="Sponsored" className="grid grid-cols-[minmax(0,1fr)] gap-2">
-                    <p className="text-[12px] uppercase tracking-[0.14em] text-ink-3">Sponsored</p>
-                    <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
+                    <p className="text-[15px] text-ink-3">Sponsored</p>
+                    <div className="grid gap-3">
                       {res.r.sponsored.map((p) => (
-                        <DentistCard key={p.id} p={p} selected={preview === p.id} onSelect={toggle} />
+                        <DentistRow key={p.id} p={p} why={why} selected={preview === p.id} onSelect={toggle} />
                       ))}
                     </div>
                   </section>
                 )}
-                <section aria-label="Results" className="grid gap-x-4 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
+                <section aria-label="Results" className="grid gap-3">
                   {res.items.map((p, i) => (
-                    <DentistCard
+                    <DentistRow
                       key={p.id}
                       p={p}
+                      why={why}
                       selected={preview === p.id}
                       onSelect={toggle}
                       href={res.r.searchId ? `/dentists/${p.id}?sid=${res.r.searchId}&pos=${i + 1}` : undefined}
                     />
                   ))}
                 </section>
-                <div className="flex flex-wrap items-center justify-center gap-3 text-[13.5px] text-ink-3">
+                <div className="flex flex-wrap items-center justify-center gap-3 text-[15px] text-ink-3">
                   <span>
                     Showing {res.items.length} of {res.r.total}
                   </span>
                   {res.items.length < res.r.total && (
-                    <Button variant="secondary" size="sm" onClick={more}>
+                    <button type="button" onClick={more} className={hy.secondary}>
                       Show more
-                    </Button>
+                    </button>
                   )}
                 </div>
               </div>
@@ -518,12 +434,12 @@ export function DentistSearch({ first }: { first: Results | null }) {
           )}
 
           {DEMO_MODE ? (
-            <p className="text-[12.5px] text-ink-3">
+            <p className="text-[14px] text-ink-3">
               Sponsored results are paid placements and are always labelled. Other results are ordered by how well they match your search and whether FMD has verified the
               dentist. All profiles here are demo profiles, not real practitioners.
             </p>
           ) : (
-            <p className="text-[12.5px] text-ink-3">
+            <p className="text-[14px] text-ink-3">
               No dentist can pay to appear higher.{" "}
               <Link href="/dentists/how-results-work" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
                 How FMD orders results
@@ -534,8 +450,11 @@ export function DentistSearch({ first }: { first: Results | null }) {
       </div>
 
       {sheet && (
-        <Sheet title="Filters" onClose={() => setSheet(false)}>
-          <div className="grid gap-4">
+        <Sheet title="Help me choose" onClose={() => setSheet(false)}>
+          <div className="grid gap-5">
+            <div className="lg:hidden">
+              <Ask params={params} set={set} />
+            </div>
             {fields}
             <Button onClick={() => setSheet(false)}>{res && !loading ? `Show ${res.r.total} ${res.r.total === 1 ? "dentist" : "dentists"}` : "Show results"}</Button>
           </div>
@@ -937,6 +856,98 @@ export const DentistCard = memo(function DentistCard({
             View profile ›
           </span>
         </div>
+      </div>
+    </section>
+  );
+});
+
+/** "Today, 4:30 pm", "Tomorrow, 10:00 am" or "Thu 2 Jan, 11:00 am" */
+const nextLabel = (t: number) => {
+  const day = (x: number) => new Date(x).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const today = Date.now();
+  const d = day(t) === day(today) ? "Today" : day(t) === day(today + 86_400_000) ? "Tomorrow" : dayLabel(t);
+  return `${d}, ${timeLabel(t)}`;
+};
+const initials = (name: string) => name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("");
+
+/** One result as a row: who and where on the left, when and what it costs on the right. Verified is a small tick by
+ *  the name, never a line of its own. The row opens the profile (a preview on very wide screens and phones, like
+ *  DentistCard); the button goes straight to asking for a time. `why`: the answers this dentist fits. */
+export const DentistRow = memo(function DentistRow({
+  p,
+  why = "",
+  selected = false,
+  onSelect,
+  href = `/dentists/${p.id}`,
+}: {
+  p: ProviderCard;
+  why?: string;
+  selected?: boolean;
+  onSelect?: (id: string) => void;
+  href?: string;
+}) {
+  const router = useRouter();
+  const extra = p.services.filter((s) => s !== "Consultation");
+  const reasons = [p.reasons?.[0], why].filter(Boolean).join(", ");
+  const open = (e: React.MouseEvent) => {
+    if (onSelect && (matchMedia(WIDE).matches || matchMedia(PHONE).matches)) {
+      e.preventDefault();
+      onSelect(p.id);
+    }
+  };
+  return (
+    <section
+      className={`group relative grid min-w-0 grid-cols-[64px_minmax(0,1fr)] gap-x-4 gap-y-4 rounded-2xl border p-4 transition-colors duration-200 sm:grid-cols-[84px_minmax(0,1fr)] sm:gap-x-5 sm:p-5 xl:grid-cols-[84px_minmax(0,1fr)_232px] ${
+        selected ? "border-[var(--accent)] bg-[var(--surface-elevated)]" : "border-line bg-[var(--surface)] hover:border-line-strong"
+      }`}
+    >
+      <div className="relative size-16 overflow-hidden rounded-xl bg-[var(--surface-elevated)] sm:size-[84px]">
+        {p.photo ? (
+          <Image src={p.photo} unoptimized={p.photo.startsWith("/api/")} alt={`${p.name}${p.demo ? " (demo profile)" : ""}`} fill sizes="84px" className="object-cover object-[center_22%]" />
+        ) : (
+          <span className="grid size-full place-items-center text-[20px] font-medium text-ink-2">{initials(p.name)}</span>
+        )}
+      </div>
+
+      <div className="grid min-w-0 content-start gap-1 text-[15px] leading-relaxed text-ink-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 className="min-w-0 text-[length:calc(18px*var(--ts))] font-semibold leading-snug text-ink">
+            <Link href={href} onClick={open} onDoubleClick={() => onSelect && router.push(href)} aria-label={`View profile: ${p.name}`} aria-pressed={onSelect ? selected : undefined} className="after:absolute after:inset-0 after:rounded-2xl after:content-['']">
+              {p.name}
+            </Link>
+          </h3>
+          {p.verification.status === "verified" && (
+            <BadgeCheck className="size-[18px] shrink-0 text-[var(--accent)]" strokeWidth={2} aria-label="Verified by FMD">
+              <title>{p.verification.checks || "Verified by FMD"}</title>
+            </BadgeCheck>
+          )}
+          {p.sponsored && <SponsoredBadge />}
+          {p.demo && <span className="text-[14px] text-ink-3">Demo</span>}
+        </div>
+        <p className="text-ink">{p.specialty}</p>
+        {p.clinic && (
+          <p>
+            {[p.clinic.name, p.clinic.area || p.clinic.city].filter(Boolean).join(", ")}
+            {p.distanceKm !== null && `, ${p.distanceKm} km`}
+            {p.openNow && <span className="text-[var(--tone-ok)]">, open now</span>}
+          </p>
+        )}
+        <p className="text-ink-3">{[p.experienceYears ? `${p.experienceYears} years` : "", p.languages.length ? `speaks ${p.languages.join(", ")}` : ""].filter(Boolean).join(", ").replace(/^s/, "S")}</p>
+        {reasons ? <p className="text-[var(--headline-accent)]">{reasons[0]!.toUpperCase() + reasons.slice(1)}</p> : extra.length > 0 && <p className="line-clamp-1 text-ink-3">{extra.slice(0, 4).join(", ")}</p>}
+      </div>
+
+      <div className="col-span-2 grid content-start gap-1 border-t border-line pt-4 text-[15px] sm:max-xl:grid-cols-[1fr_1fr_auto] sm:max-xl:items-center sm:max-xl:gap-5 xl:col-span-1 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+        <p className="text-ink-3">
+          Next appointment
+          <span className={`block text-[length:calc(16px*var(--ts))] font-medium text-ink`}>{p.nextAvailable ? nextLabel(p.nextAvailable) : "On request"}</span>
+        </p>
+        <p className="text-ink-2">
+          <span className="text-ink-3">Consultation </span>
+          {p.fee ? feeRange(p.fee) : "set by the clinic"}
+        </p>
+        <Link href={`/book/${p.id}${p.nextAvailable ? `?slot=${p.nextAvailable}` : ""}`} className={`${hy.primary} relative z-10 mt-2 sm:max-xl:mt-0`}>
+          {p.nextAvailable ? "Request this time" : "Request a visit"}
+        </Link>
       </div>
     </section>
   );

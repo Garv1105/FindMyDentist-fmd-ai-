@@ -32,7 +32,7 @@ const STATUS = [
 
 /** FMD Clinic billing on the FastAPI backend: bills with GST, payments, credit notes, cash close, follow-ups, online. */
 export function LiveBilling() {
-  const { clinic, base } = useClinic();
+  const { clinic, base, user } = useClinic();
   const params = useSearchParams();
   const path = usePathname();
   const router = useRouter();
@@ -47,7 +47,8 @@ export function LiveBilling() {
   const [say, toast] = useSay();
 
   const month = todayIst().slice(0, 8) + "01";
-  const summary = useLoad(() => billing.summary(clinic.id, month, todayIst()));
+  // totals are the owner's (his API refuses them to the front desk)
+  const summary = useLoad(() => (user.role === "clinic_owner" ? billing.summary(clinic.id, month, todayIst()) : Promise.resolve(null)));
   const setup = useLoad(() => billing.setup(clinic.id));
   const acct = useLoad(() => billing.account(clinic.id));
   const [q, setQ] = useState("");
@@ -206,6 +207,8 @@ export function LiveBilling() {
         <PriceList
           clinicId={clinic.id}
           prices={setup.data.prices}
+          settings={setup.data.settings}
+          onSettings={(next) => setup.setData(next)}
           onClose={() => setPricing(false)}
           onSaved={(next) => {
             setup.setData(next);

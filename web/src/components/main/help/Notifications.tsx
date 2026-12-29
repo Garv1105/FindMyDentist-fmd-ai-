@@ -6,13 +6,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, IconButton, Tag } from "@/components/app/kit";
 import { useDismiss } from "@/components/clinic/dismiss";
 import { when } from "@/lib/format";
+import { fmd } from "@/lib/fmd";
 import { useMe, useRequireMe } from "@/lib/me";
+import { DEMO_MODE } from "@/toggle";
 import type { Kind, Notification } from "@/sample/notifications";
 
 const ICON: Record<Kind, typeof Bell> = { booking: CalendarDays, reminder: CalendarDays, edge: Sparkles, payment: CreditCard, security: ShieldCheck, post: Megaphone };
 /** a few demo events happen on a timer, so the bell checks again now and then */
-const REFRESH_MS = 10_000;
+const REFRESH_MS = DEMO_MODE ? 10_000 : 60_000;
 const CHANGED = "fmd:notifications";
+
+type Live = { items: { id: string; kind: string; title: string; body: string; link: string; created_at: string; read_at: string | null }[]; unread: number };
+/** Keshav's kinds are free text; pick the icon by what it's about */
+const kindOf = (k: string): Kind =>
+  /pay|bill|refund|deposit|settle|credit/.test(k) ? "payment" : /appoint|visit|book|remind/.test(k) ? "booking" : /post|comment|like|follow|collab|repost/.test(k) ? "post" : /secur|login|account|erasure/.test(k) ? "security" : "reminder";
+/** live mode: GET /me/notifications, POST /me/notifications/read {ids} */
+const live = {
+  list: () => fmd<Live>("/me/notifications?limit=30").then((p) => p.items.map((n): Notification => ({ id: n.id, kind: kindOf(n.kind), title: n.title, body: n.body, at: n.created_at, href: n.link, read: !!n.read_at }))),
+  read: (ids: string[]) => fmd<number>("/me/notifications/read", { body: { ids } }),
+};
 
 function useNotifications() {
   const me = useMe();
@@ -20,6 +32,7 @@ function useNotifications() {
   const userId = me?.id;
   const signedUp = me?.created_at;
   const load = useCallback(() => {
+    if (userId && !DEMO_MODE) return void live.list().then(setList, () => setList((l) => l ?? []));
     if (userId && signedUp) import("@/sample/notifications").then((m) => m.listNotifications(userId, signedUp)).then(setList);
   }, [userId, signedUp]);
   useEffect(() => {
@@ -29,7 +42,8 @@ function useNotifications() {
     return () => (clearInterval(t), window.removeEventListener(CHANGED, load));
   }, [load]);
   const read = async (ids: string[]) => {
-    if (userId) await (await import("@/sample/notifications")).markRead(userId, ids);
+    if (userId && !DEMO_MODE) await live.read(ids).catch(() => 0);
+    else if (userId) await (await import("@/sample/notifications")).markRead(userId, ids);
     window.dispatchEvent(new Event(CHANGED));
   };
   return { me, list, read };

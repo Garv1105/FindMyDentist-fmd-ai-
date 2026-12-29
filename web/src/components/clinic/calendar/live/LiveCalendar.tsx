@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, UserRoundPlus } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Empty, Panel, Tag } from "@/components/app/kit";
@@ -47,7 +47,7 @@ export function LiveCalendar() {
   const [version, setVersion] = useState(0);
   const [now] = useState(() => Date.now());
   const [open, setOpen] = useState<Appt | null>(null);
-  const [booking, setBooking] = useState<{ patient?: { id: string; full_name: string } | null } | null>(null);
+  const [booking, setBooking] = useState<{ patient?: { id: string; full_name: string } | null; walkIn?: boolean } | null>(null);
   const refresh = () => setVersion((v) => v + 1);
 
   useEffect(() => {
@@ -129,7 +129,11 @@ export function LiveCalendar() {
             </option>
           ))}
         </select>
-        <Button className="ml-auto" onClick={() => setBooking({})} disabled={!cal}>
+        <Button variant="secondary" className="ml-auto" onClick={() => setBooking({ walkIn: true })} disabled={!cal}>
+          <UserRoundPlus className="size-4" strokeWidth={1.75} />
+          Walk-in
+        </Button>
+        <Button onClick={() => setBooking({})} disabled={!cal}>
           <Plus className="size-4" strokeWidth={2.25} />
           Book
         </Button>
@@ -180,13 +184,14 @@ export function LiveCalendar() {
           date={date < todayIst() ? todayIst() : date}
           me={user.id}
           patient={booking.patient}
+          walkIn={booking.walkIn}
           onClose={() => setBooking(null)}
           onBooked={(a) => {
             setBooking(null);
             const d = dayOf(a.starts_at, tz);
             if (d !== date) setDate(d);
             refresh();
-            say(`Booked ${a.patient.full_name} at ${clock(a.starts_at, tz)} with ${nameOf(a.dentist_id)}.`);
+            say(a.source === "walk_in" ? `${a.patient.full_name} is checked in with ${nameOf(a.dentist_id)}.` : `Booked ${a.patient.full_name} at ${clock(a.starts_at, tz)} with ${nameOf(a.dentist_id)}.`);
           }}
         />
       )}

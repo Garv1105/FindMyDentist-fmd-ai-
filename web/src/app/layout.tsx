@@ -100,8 +100,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
-        {/* weak devices: mark the page before paint (lib/device.ts WEAK, globals.css [data-lite]) */}
-        <script dangerouslySetInnerHTML={{ __html: `try{(function(n){var c=n.connection||{};if((n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=4||c.saveData||/2g/.test(c.effectiveType||"")||+localStorage.getItem("fmd-slow")>Date.now())document.documentElement.dataset.lite=""})(navigator)}catch(e){}` }} />
+        {/* weak devices: mark the page before paint (lib/device.ts WEAK, globals.css [data-lite]). The value says why:
+            forced, memory, cores, data-saver, slow-network, slow-fps (SlowCheck) or old-gpu (a phone GPU from before ~2019).
+            ?lite=1 forces the light version and ?lite=0 turns it off, for testing on a given phone. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{(function(n,h){var q=location.search,c=n.connection||{},r="";if(/[?&]lite=0/.test(q))return;if(/[?&]lite=1/.test(q))r="forced";else if((n.deviceMemory||8)<=4)r="memory";else if((n.hardwareConcurrency||8)<=4)r="cores";else if(c.saveData)r="data-saver";else if(/2g/.test(c.effectiveType||""))r="slow-network";else if(+localStorage.getItem("fmd-slow")>Date.now())r="slow-fps";else if(matchMedia("(pointer: coarse)").matches){var g=document.createElement("canvas").getContext("webgl"),i=g&&g.getExtension("WEBGL_debug_renderer_info"),s=g?String(g.getParameter(i?i.UNMASKED_RENDERER_WEBGL:g.RENDERER)):"";if(!g||/Mali-(4\\d\\d|T\\d|G3\\d)|Adreno[^0-9]*([1-4]\\d\\d|50\\d)\\b|PowerVR (SGX|Rogue G)|Vivante|VideoCore|Tegra [234]/i.test(s))r="old-gpu";var x=g&&g.getExtension("WEBGL_lose_context");x&&x.loseContext()}if(r)h.dataset.lite=r})(navigator,document.documentElement)}catch(e){}` }} />
         {/* Samsung Internet's dark mode darkens gradients, including the ones gradient text shows through: see globals.css */}
         <script dangerouslySetInnerHTML={{ __html: `if(/SamsungBrowser/.test(navigator.userAgent))document.documentElement.dataset.samsung=""` }} />
         {/* production: mark the page so the staging-only parts (data-staging) hide before paint, and drop any old demo sign-in */}

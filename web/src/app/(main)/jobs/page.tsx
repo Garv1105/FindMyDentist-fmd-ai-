@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { JobsLanding } from "@/components/main/jobs/Board";
+import { JobsLanding } from "@/components/main/jobs/Landing";
 
 export const metadata: Metadata = { title: "Dental jobs · FMD" };
 

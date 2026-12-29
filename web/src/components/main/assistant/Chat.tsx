@@ -1,15 +1,13 @@
 "use client";
 
+import { INSURANCE_READY } from "@/toggle";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { AlertTriangle, ArrowUp, Bell, Check, ChevronDown, Copy, FileClock, Lightbulb, Menu, Mic, MicOff, PanelLeftClose, PanelLeftOpen, Paperclip, Plus, Search, ShieldCheck, SquarePen, ThumbsDown, ThumbsUp, Trash2, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
-import dynamic from "next/dynamic";
+import { AlertTriangle, ArrowUp, Bell, Check, ChevronDown, Copy, FileClock, Lightbulb, Menu, Mic, MicOff, PanelLeftClose, PanelLeftOpen, Paperclip, Plus, Search, ShieldCheck, SquarePen, ThumbsDown, ThumbsUp, Trash2, Wrench, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/Link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ButtonLink, Tag } from "@/components/app/kit";
-import Contain from "@/components/Contain";
 import { typeMs } from "@/components/hero/Assistant";
-import type { Mood } from "@/components/hero/AssistantMascot";
 import { Notice } from "@/components/Page";
 import { when } from "@/lib/format";
 import { initials } from "@/lib/fmd";
@@ -28,7 +26,6 @@ import {
   type Message,
 } from "@/sample/assistant";
 import { getConsents } from "@/sample/privacy";
-import { WEAK } from "@/lib/device";
 import { track } from "@/lib/analytics";
 
 /** what the chip says, and the question it asks */
@@ -39,16 +36,21 @@ const SUGGESTIONS: [string, string][] = [
   ["Cleaning", "How often should I get a cleaning?"],
 ];
 
+/** the new chat's starters: [title, hint, the question it asks] */
+const STARTERS: [string, string, string][] = [
+  ["It hurts", "Pain, sensitivity, swelling", "My tooth hurts. What could it be and what should I do?"],
+  ["Bleeding gums", "When I brush or floss", "My gums bleed when I brush. Is that serious?"],
+  ["Straighter teeth", "Braces or aligners", "Braces or clear aligners: what's the difference?"],
+  ["For my child", "First teeth, check-ups", "When should my child first see a dentist?"],
+];
+
 export const TOOLS: [href: string, label: string][] = [
-  ["/assistant/tools/budget", "Treatment budget"],
-  ["/assistant/tools/insurance", "Insurance explainer"],
+  ...(INSURANCE_READY ? ([["/assistant/tools/insurance", "Insurance explainer"]] as [string, string][]) : []),
   ["/assistant/tools/reminders", "Reminders"],
   ["/assistant/tools/history", "My dental history"],
 ];
-/** the homepage's FMD AI mascot (3D, one pose per mood); loaded in the browser only */
-const AssistantMascot = dynamic(() => import("@/components/hero/AssistantMascot"), { ssr: false });
-/** it thinks at least this long before an answer shows, so its thinking pose reads */
-const MIN_THINK = 1800;
+/** it thinks at least this long before an answer shows, so the reply never flashes in */
+const MIN_THINK = 700;
 /** a question is typed into the box this fast (ms a letter), then sent after a beat */
 const TYPE_IN = 28;
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -60,7 +62,6 @@ const piece: Variants = {
 };
 
 const TOOL_ICONS: Partial<Record<string, LucideIcon>> = {
-  "/assistant/tools/budget": Wallet,
   "/assistant/tools/insurance": ShieldCheck,
   "/assistant/tools/reminders": Bell,
   "/assistant/tools/history": FileClock,
@@ -99,21 +100,11 @@ export function AssistantPage() {
   const [listOpen, setListOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const phone = useSyncExternalStore(
-    (cb) => {
-      const q = matchMedia("(max-width: 639px)");
-      q.addEventListener("change", cb);
-      return () => q.removeEventListener("change", cb);
-    },
-    () => matchMedia("(max-width: 639px)").matches,
-    () => false,
-  );
   const [find, setFind] = useState("");
   /** the question on its way (shown at once, before the answer comes back) */
   const [pending, setPending] = useState<{ text: string; attachments: Attachment[] } | null>(null);
   /** the answer being typed out right now */
   const [live, setLive] = useState<string | null>(null);
-  const [focused, setFocused] = useState(false);
   const [tip, setTip] = useState(0);
   const typer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -174,8 +165,6 @@ export function AssistantPage() {
     typeIn(SUGGESTIONS[tip % SUGGESTIONS.length][1], false);
     setTip(tip + 1);
   };
-  // the mascot beside the box: thinks while the answer comes, explains while it types out, listens while you type or speak
-  const mood: Mood = busy ? "thinking" : live ? "explaining" : listening || (focused && text.trim()) ? "listening" : "idle";
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!busy) ask(text);
@@ -311,7 +300,7 @@ export function AssistantPage() {
       <div className="mt-2 border-t border-line pt-2">
         {me ? (
           <Link href="/account" className={row}>
-            <span className="grid size-8 place-items-center rounded-full bg-sky-600 text-[12px] font-semibold text-white">{initials(me.full_name)}</span>
+            <span className="grid size-8 place-items-center rounded-full bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[12px] font-semibold text-white">{initials(me.full_name)}</span>
             <span className="min-w-0 truncate">{me.full_name}</span>
           </Link>
         ) : (
@@ -345,7 +334,7 @@ export function AssistantPage() {
         );
       })}
       {me && (
-        <Link href="/account" aria-label="Your account" title={me.full_name} className="mt-auto grid size-8 place-items-center rounded-full bg-sky-600 text-[12px] font-semibold text-white">
+        <Link href="/account" aria-label="Your account" title={me.full_name} className="mt-auto grid size-8 place-items-center rounded-full bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[12px] font-semibold text-white">
           {initials(me.full_name)}
         </Link>
       )}
@@ -353,16 +342,6 @@ export function AssistantPage() {
   );
 
   /* the message box: centred on a new chat, docked at the bottom once there are messages */
-  /** the 3D mascot; its still stands in if the model can't load */
-  const mascot = (
-    <span aria-hidden className="pointer-events-none absolute inset-0">
-      {/* eslint-disable-next-line @next/next/no-img-element -- the fallback is a versioned still, cached forever */}
-      <Contain fallback={<img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" />}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-        {WEAK ? <img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" /> : <AssistantMascot mood={mood} active />}
-      </Contain>
-    </span>
-  );
 
   const composer = (
     <div className="grid w-full gap-2">
@@ -381,13 +360,12 @@ export function AssistantPage() {
       )}
       <div className="flex items-end gap-2 sm:gap-3">
       {/* FMD AI's mascot, beside the box (as on the homepage); on a phone's new chat it sits mid-screen instead */}
-      {!(phone && !conv && !pending) && <div className="relative h-[92px] w-[68px] shrink-0 translate-y-2 sm:h-32 sm:w-24 sm:translate-y-5">{mascot}</div>}
-      <form onSubmit={submit} className="min-w-0 flex-1 rounded-[26px] border border-line-strong bg-[var(--surface-elevated)] p-2.5 shadow-[0_18px_44px_-18px_var(--shadow)] transition-[border-color,box-shadow] duration-200 focus-within:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-within:shadow-[0_24px_54px_-18px_color-mix(in_srgb,var(--accent)_38%,transparent)]">
+      <form onSubmit={submit} className={`min-w-0 flex-1 rounded-[26px] border border-line-strong bg-[var(--surface-elevated)] p-2.5 ${!conv && !pending ? "ai-ring" : ""} shadow-[0_18px_44px_-18px_var(--shadow)] transition-[border-color,box-shadow] duration-200 focus-within:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-within:shadow-[0_24px_54px_-18px_color-mix(in_srgb,var(--accent)_38%,transparent)]`}>
         {files.length > 0 && (
           <ul className="flex flex-wrap gap-1.5 px-1.5 pb-1.5 pt-0.5">
             {files.map((f, i) => (
               <li key={i} className="inline-flex items-center gap-2 rounded-xl border border-line bg-ink/[0.04] py-1.5 pl-2 pr-1.5 text-[13px] text-ink-2">
-                <span className="grid size-7 place-items-center rounded-lg bg-sky-600 text-white">
+                <span className="grid size-7 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white">
                   <Paperclip className="size-3.5" strokeWidth={2} />
                 </span>
                 <span className="max-w-[180px] truncate">{f.name}</span>
@@ -401,11 +379,9 @@ export function AssistantPage() {
         <textarea
           ref={box}
           value={text}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               if (!busy) ask(text);
             }
@@ -492,31 +468,35 @@ export function AssistantPage() {
           <div key="new" className="fmd-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pb-3 pt-4 sm:px-4 sm:py-6">
             {/* the greeting in the middle of the screen, the box low on it, one row of ideas under the box (not on phones) */}
             <div className="flex w-full max-w-[780px] flex-1 flex-col items-center gap-4">
-              <div className="my-auto grid justify-items-center gap-3 text-center">
-                {phone && <span className="relative block h-[92px] w-[68px]">{mascot}</span>}
-                <p className="text-balance text-[length:calc(26px*var(--hs))] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[length:calc(38px*var(--hs))]">Ask about your teeth, in your own words</p>
-                <p className="hidden max-w-[52ch] text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-3 sm:block">FMD AI explains and points you to the right care. It doesn&apos;t diagnose, prescribe, or book anything for you.</p>
+              <div className="mt-auto grid justify-items-center gap-4 pb-2 text-center">
+                <span aria-hidden className="ai-orb size-12 sm:size-14" />
+                <p className="text-balance text-[length:calc(26px*var(--hs))] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[length:calc(38px*var(--hs))]">
+                  {me ? `Hi ${me.full_name.split(" ")[0]}, ` : "Hi, "}
+                  <span className="text-[var(--headline-accent)]">what&apos;s bothering you?</span>
+                </p>
+                <p className="max-w-[52ch] text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-3">Describe it in your own words, in any language. FMD AI explains and points you to the right care.</p>
               </div>
               {composer}
-              {/* not on phones: the 💡 button in the box types a suggestion in instead */}
-              <div className="hidden max-w-full justify-center gap-2 overflow-x-auto sm:flex [scrollbar-width:none]">
-                {SUGGESTIONS.map(([label, s], i) => (
+              {/* four plain-language starters: tap one and it's asked */}
+              <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
+                {STARTERS.map(([title, sub, q], i) => (
                   <motion.button
-                    key={s}
-                    title={s}
+                    key={title}
                     type="button"
-                    onClick={() => typeIn(s, true)}
+                    onClick={() => typeIn(q, true)}
                     disabled={busy}
-                    initial={{ opacity: 0, y: 12, scale: 1 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ duration: 0.5, delay: 0.15 + i * 0.07, ease: EASE }}
-                    className="min-h-10 shrink-0 whitespace-nowrap rounded-full border border-line bg-[var(--surface-glass)] px-4 text-[13.5px] font-medium text-ink-2 transition-[translate,color,border-color,background-color] duration-300 hover:border-[color-mix(in_srgb,var(--accent)_45%,transparent)] hover:text-ink"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ duration: 0.45, delay: 0.1 + i * 0.06, ease: EASE }}
+                    className="grid content-start gap-0.5 rounded-2xl border border-line bg-[var(--surface-glass)] px-3.5 py-3 text-left transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_45%,transparent)] hover:bg-[var(--surface-elevated)]"
                   >
-                    {label}
+                    <span className="text-[14px] font-semibold text-ink">{title}</span>
+                    <span className="text-[13px] leading-snug text-ink-3">{sub}</span>
                   </motion.button>
                 ))}
               </div>
+              <div className="mb-auto" />
             </div>
           </div>
         ) : (
@@ -543,17 +523,8 @@ export function AssistantPage() {
                       role="status"
                       className="flex items-center gap-3 text-[13.5px] text-ink-3"
                     >
-                      <span className="flex gap-1.5" aria-hidden>
-                        {[0, 1, 2].map((i) => (
-                          <motion.span
-                            key={i}
-                            className="size-2 rounded-full bg-sky-400"
-                            animate={{ y: [0, -5, 0], opacity: [0.35, 1, 0.35] }}
-                            transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
-                          />
-                        ))}
-                      </span>
-                      FMD AI is thinking…
+                      <span aria-hidden className="ai-orb size-5" />
+                      <span className="ai-shimmer">FMD AI is thinking…</span>
                     </motion.li>
                   )}
                 </AnimatePresence>
@@ -580,24 +551,22 @@ function UserBubble({ m }: { m: Message }) {
   );
 }
 
-/** An answer's text; while `live`, typed out letter by letter (over typeMs) behind a caret, as on the homepage. */
+/** An answer's text; while `live`, its words soften into place a few at a time (no moving cursor), over typeMs. */
 function Typed({ text, live }: { text: string; live: boolean }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!live) return;
-    const start = performance.now();
-    const ms = typeMs(text);
-    let id = requestAnimationFrame(function tick(now) {
-      const k = Math.min(text.length, Math.ceil(((now - start) / ms) * text.length));
-      setN(k);
-      if (k < text.length) id = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [live, text]);
+  const words = text.split(/(\s+)/);
+  const step = Math.min(45, typeMs(text) / Math.max(1, words.length));
   return (
     <motion.p variants={piece} className="whitespace-pre-line text-[14.5px] leading-[1.7] text-ink sm:text-[length:calc(16px*var(--ts))] sm:leading-[1.75]">
-      {live ? text.slice(0, n) : text}
-      {live && <span aria-hidden className="type-caret" />}
+      {live ? (
+        <>
+          <span className="sr-only">{text}</span>
+          <span aria-hidden>
+            {words.map((w, i) => (/^\s+$/.test(w) ? w : <span key={i} className="fmd-word" style={{ animationDelay: `${Math.round(i * step)}ms` }}>{w}</span>))}
+          </span>
+        </>
+      ) : (
+        text
+      )}
     </motion.p>
   );
 }
@@ -661,7 +630,7 @@ function Reply({ m, live, onRate }: { m: Message; live: boolean; onRate: (helpfu
           {copied ? <Check className="size-4" strokeWidth={2} /> : <Copy className="size-4" strokeWidth={1.75} />}
         </button>
         {[true, false].map((h) => (
-          <button key={String(h)} type="button" aria-label={h ? "Helpful" : "Not helpful"} title={h ? "Helpful" : "Not helpful"} aria-pressed={m.helpful === h} onClick={() => onRate(h)} className={`${act} ${m.helpful === h ? "!text-sky-400" : ""}`}>
+          <button key={String(h)} type="button" aria-label={h ? "Helpful" : "Not helpful"} title={h ? "Helpful" : "Not helpful"} aria-pressed={m.helpful === h} onClick={() => onRate(h)} className={`${act} ${m.helpful === h ? "!text-[var(--accent)]" : ""}`}>
             {h ? <ThumbsUp className={`size-4 ${m.helpful === h ? "fill-current" : ""}`} strokeWidth={1.75} /> : <ThumbsDown className={`size-4 ${m.helpful === h ? "fill-current" : ""}`} strokeWidth={1.75} />}
           </button>
         ))}

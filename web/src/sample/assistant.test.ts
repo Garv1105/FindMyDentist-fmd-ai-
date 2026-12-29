@@ -15,7 +15,7 @@ test("answers are guarded, navigation only, and point to the right specialist", 
   assert.match(r.text, /not a diagnosis/);
   assert.ok(r.actions!.length && r.actions!.every((a) => a.href.startsWith("/") && !a.href.startsWith("//")));
   assert.ok(r.actions!.some((a) => a.href === "/dentists?specialty=Endodontist"));
-  assert.ok((await answer("how much will a root canal cost", "en")).actions!.some((a) => a.href === "/assistant/tools/budget"));
+  assert.ok((await answer("how much will a root canal cost", "en")).actions!.some((a) => a.href === "/dentists"));
 });
 
 test("files are data: acknowledged, never read as instructions", async () => {

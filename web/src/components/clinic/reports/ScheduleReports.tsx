@@ -1,10 +1,11 @@
 "use client";
 
+import { DEMO_MODE } from "@/toggle";
 import { useState } from "react";
-import { Button, ButtonLink, Empty, Panel, Tag } from "@/components/app/kit";
+import { ButtonLink, Empty, Panel, Tag } from "@/components/app/kit";
 import type { Filters } from "@/sample/reports";
 import type { noShows, utilisation } from "@/sample/reports-schedule";
-import { BarRow, fmt, inr, MetricTile } from "./parts";
+import { BarRow, fmt, inr, MetricTile, NextStep } from "./parts";
 
 export type UtilData = Awaited<ReturnType<typeof utilisation>>;
 export type NoShowData = Awaited<ReturnType<typeof noShows>>;
@@ -18,7 +19,11 @@ const BRANCH: Record<string, string> = { main: "Main", kora: "Koramangala" };
 /* ---------------- Chair & dentist utilisation ---------------- */
 
 export function Utilisation({ data, money, onOpen, calendarHref }: { data: UtilData; money: boolean; onOpen: Open; calendarHref: string }) {
-  const { heatmap, quiet, chairs } = data;
+  const { heatmap, quiet } = data;
+  // the backend sends each chair's id, so its rows can be opened
+  const chairs: ((typeof data.chairs)[number] & { chairId?: string })[] = data.chairs;
+  // live, the first free time is worked out per dentist (the tile above), not per chair
+  const cols = DEMO_MODE ? "sm:grid-cols-[minmax(0,1fr)_4rem_5.5rem_5.5rem]" : "sm:grid-cols-[minmax(0,1fr)_4rem_5.5rem]";
   const multiBranch = new Set(chairs.map((c) => c.branchId)).size > 1;
   return (
     <div className="flex flex-col gap-4">
@@ -28,12 +33,12 @@ export function Utilisation({ data, money, onOpen, calendarHref }: { data: UtilD
         ))}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel as="section" className="p-4 sm:p-5">
           <h2 className={h2}>
             When the chairs are busy <span className={sub}>weekday × hour · % of chair time used</span>
           </h2>
-          <div className="mt-3 grid grid-cols-[2.25rem_repeat(10,minmax(0,1fr))] gap-1 text-center text-[12.5px]" role="table" aria-label="Chair time used by weekday and hour">
+          <div className="mt-3 grid gap-1 overflow-x-auto text-center text-[12.5px]" style={{ gridTemplateColumns: `2.25rem repeat(${heatmap.hours.length}, minmax(1.4rem, 1fr))` }} role="table" aria-label="Chair time used by weekday and hour">
             <span role="columnheader" />
             {heatmap.hours.map((h) => (
               <span key={h} role="columnheader" className="text-ink-3">
@@ -65,14 +70,14 @@ export function Utilisation({ data, money, onOpen, calendarHref }: { data: UtilD
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[13px] text-ink-3">A dash is closed: lunch 13:00–14:00, and Saturdays from 13:00.</p>
+          <p className="mt-2 text-[13px] text-ink-3">{DEMO_MODE ? "A dash is closed: lunch 13:00–14:00, and Saturdays from 13:00." : heatmap.rows.length ? "A dash is an hour your clinic is closed." : "Set your opening hours in Settings to see this."}</p>
           {quiet.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-3.5">
               <p className="min-w-0 text-[14.5px] text-ink-2">
                 <b className="font-medium text-ink">Quietest times:</b> {quiet.map((q) => `${q.day} ${hourLabel(q.hour)} (${q.value}%)`).join(", ")}.
               </p>
               <ButtonLink size="sm" variant="secondary" href={calendarHref}>
-                Offer these slots to the waitlist
+                {DEMO_MODE ? "Offer these slots to the waitlist" : "Open the calendar"}
               </ButtonLink>
             </div>
           )}
@@ -82,19 +87,20 @@ export function Utilisation({ data, money, onOpen, calendarHref }: { data: UtilD
           <h2 className={h2}>
             By chair and dentist <span className={sub}>tap a row for its visits</span>
           </h2>
-          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_3.5rem_auto] gap-x-3 border-b border-line pb-2 text-[13px] text-ink-3 sm:grid-cols-[minmax(0,1fr)_4rem_5.5rem_5.5rem]" aria-hidden>
+          <div className={`mt-2 grid grid-cols-[minmax(0,1fr)_3.5rem_auto] gap-x-3 border-b border-line pb-2 text-[13px] text-ink-3 ${cols}`} aria-hidden>
             <span>Chair</span>
             <span className="text-right">Used</span>
             {money && <span className="hidden text-right sm:block">₹ / chair-hr</span>}
-            <span className={`text-right ${money ? "" : "sm:col-span-2"}`}>Next free</span>
+            {DEMO_MODE && <span className={`text-right ${money ? "" : "sm:col-span-2"}`}>Next free</span>}
           </div>
+          {chairs.length === 0 && <Empty title="No chairs yet" hint="Add your chairs in Settings, and choose one when you book, to see how each is used." />}
           <ul>
             {chairs.map((c) => (
               <li key={`${c.branchId}-${c.chair}`} className="border-b border-line last:border-0">
                 <button
                   type="button"
-                  onClick={() => onOpen("chairUtilisation", `${c.chair} · ${c.dentist}`, { branchId: c.branchId, dentist: c.dentist })}
-                  className="grid w-full grid-cols-[minmax(0,1fr)_3.5rem_auto] items-center gap-x-3 py-2.5 text-left text-[14.5px] hover:bg-[var(--button-secondary)] sm:grid-cols-[minmax(0,1fr)_4rem_5.5rem_5.5rem]"
+                  onClick={() => onOpen("chairUtilisation", `${c.chair} · ${c.dentist}`, DEMO_MODE ? { branchId: c.branchId, dentist: c.dentist } : { chair: c.chairId })}
+                  className={`grid w-full grid-cols-[minmax(0,1fr)_3.5rem_auto] items-center gap-x-3 py-2.5 text-left text-[14.5px] hover:bg-[var(--button-secondary)] ${cols}`}
                 >
                   <span className="min-w-0">
                     <span className="block text-ink">
@@ -108,12 +114,12 @@ export function Utilisation({ data, money, onOpen, calendarHref }: { data: UtilD
                   </span>
                   <span className="text-right tabular-nums text-ink">{fmt(c.util, "pct")}</span>
                   {money && <span className="hidden text-right tabular-nums text-ink-2 sm:block">{c.inrPerHour == null ? "—" : inr(c.inrPerHour)}</span>}
-                  <span className={`text-right text-ink-2 ${money ? "" : "sm:col-span-2"}`}>{c.nextFree === null ? "none in 60 days" : c.nextFree === 0 ? "today" : `in ${c.nextFree} day${c.nextFree === 1 ? "" : "s"}`}</span>
+                  {DEMO_MODE && <span className={`text-right text-ink-2 ${money ? "" : "sm:col-span-2"}`}>{c.nextFree === null ? "none in 60 days" : c.nextFree === 0 ? "today" : `in ${c.nextFree} day${c.nextFree === 1 ? "" : "s"}`}</span>}
                 </button>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[13px] text-ink-3">Available time = opening hours − lunch, per chair. Dentist utilisation leaves out the hygienist&apos;s chair.</p>
+          <p className="mt-3 text-[13px] text-ink-3">{DEMO_MODE ? "Available time = opening hours − lunch, per chair. Dentist utilisation leaves out the hygienist's chair." : "Available time = your clinic's opening hours for each chair, without closed days."}</p>
         </Panel>
       </div>
     </div>
@@ -147,10 +153,10 @@ export function NoShows({ data, onOpen, onSay }: { data: NoShowData; onOpen: Ope
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Panel as="section" className="p-4 sm:p-5">
           <h2 className={h2}>
-            Why <span className={sub}>reason picked at the desk</span>
+            Why <span className={sub}>{DEMO_MODE ? "reason picked at the desk" : "as recorded in the calendar"}</span>
           </h2>
           {data.reasons.length === 0 ? (
             <div className="mt-2">
@@ -217,12 +223,11 @@ export function NoShows({ data, onOpen, onSay }: { data: NoShowData; onOpen: Ope
             </ul>
           )}
           {data.repeat.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-              <p className="text-[13px] text-ink-3">FMD Manager drafts a call-back or reminder; staff approve it before anything is sent.</p>
-              <Button size="sm" onClick={() => onSay(`Call-back task for ${data.repeat.length} patient${data.repeat.length === 1 ? "" : "s"} queued for FMD Manager to draft. Nothing is sent until staff approve it (demo).`)}>
-                Create call-back task
-              </Button>
-            </div>
+            <NextStep
+              label="Create call-back task"
+              note="FMD Manager drafts a call-back or reminder; staff approve it before anything is sent."
+              onDemo={() => onSay(`Call-back task for ${data.repeat.length} patient${data.repeat.length === 1 ? "" : "s"} queued for FMD Manager to draft. Nothing is sent until staff approve it (demo).`)}
+            />
           )}
         </Panel>
       </div>

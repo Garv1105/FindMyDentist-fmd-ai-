@@ -148,7 +148,7 @@ export function StoryViewer({ stories, start, onClose, onSeen }: { stories: Stor
           {full ? (
             <Image src={slide.image!} alt="" fill sizes="520px" className="object-cover object-[center_25%]" priority />
           ) : (
-            <div className={`grid size-full content-center justify-items-center gap-6 bg-gradient-to-br ${slide.tone ?? "from-sky-500/40 via-indigo-500/25"} to-neutral-950 p-8 text-center`}>
+            <div className={`grid size-full content-center justify-items-center gap-6 bg-gradient-to-br ${slide.tone ?? "from-[rgb(var(--accent-rgb)/0.4)] via-indigo-500/25"} to-neutral-950 p-8 text-center`}>
               {slide.image && (
                 <span className="relative block aspect-[4/3] w-[62%] overflow-hidden rounded-2xl shadow-[0_20px_50px_var(--shadow)]">
                   <Image src={slide.image} alt="" fill sizes="320px" className="object-cover" />
@@ -202,7 +202,7 @@ export function StoryViewer({ stories, start, onClose, onSeen }: { stories: Stor
 
         {slide.link && (
           <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <Link href={slide.link.href} onClick={onClose} className="rounded-xl bg-sky-600 px-5 py-2.5 text-[14px] font-semibold text-white shadow-lg hover:bg-sky-500">
+            <Link href={slide.link.href} onClick={onClose} className="rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] px-5 py-2.5 text-[14px] font-semibold text-white shadow-lg hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)]">
               {slide.link.label}
             </Link>
           </div>

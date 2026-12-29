@@ -162,49 +162,35 @@ export function DentistCardsSkeleton({ count = 6 }: { count?: number }) {
   );
 }
 
-/** the whole Find a dentist page: treatments sidebar, title, search bar, tabs, filter chips, the results grid */
+/** the whole Find a dentist page: title and search bar, the questions on the left, the result rows */
 export function DentistSearchSkeleton() {
   return (
     <div aria-busy aria-label="Loading Find a dentist" className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-6">
       <div className="grid gap-4">
         <span className="grid gap-2">
-          <span className={`${sk} h-8 w-56 rounded-lg`} />
+          <span className={`${sk} h-10 w-56 rounded-lg`} />
           <span className={`${sk} h-4 w-[min(100%,560px)] rounded`} />
         </span>
-        <span className={`${sk} h-14 rounded-2xl`} />
+        <span className={`${sk} h-14 rounded-2xl lg:mr-[250px]`} />
       </div>
-      <div className="flex gap-6 border-b border-line pb-3 sm:gap-10">
-        {[112, 150, 110].map((w) => (
-          <span key={w} className="flex items-center gap-3">
-            <span className={`${sk} size-12 rounded-full sm:size-14`} />
-            <span className={`${sk} hidden h-5 rounded sm:block`} style={{ width: w }} />
-          </span>
-        ))}
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8 min-[115rem]:grid-cols-[minmax(0,1fr)]">
-        {/* treatments: a row of circles on small screens, a list on the left on desktop */}
-        <div className="grid gap-3 min-[115rem]:fixed min-[115rem]:left-5 min-[115rem]:top-[92px] min-[115rem]:w-[250px]">
-          <span className={`${sk} h-6 w-44 rounded`} />
-          <div className="flex gap-3 overflow-hidden lg:flex-col lg:gap-2.5">
-            {range(9).map((i) => (
-              <span key={i} className="grid shrink-0 justify-items-center gap-2 lg:flex lg:items-center lg:gap-3 lg:px-2">
-                <span className={`${sk} size-[76px] rounded-full sm:size-36 lg:size-11`} />
-                <span className={`${sk} h-3.5 w-16 rounded lg:w-32`} />
-              </span>
-            ))}
-          </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[304px_minmax(0,1fr)]">
+        <div className="hidden gap-6 rounded-2xl border border-line p-5 lg:grid">
+          {[8, 4, 4, 6].map((n, q) => (
+            <div key={q} className="grid gap-3">
+              <span className={`${sk} h-5 w-36 rounded`} />
+              <div className="flex flex-wrap gap-2">
+                {range(n).map((i) => (
+                  <span key={i} className={`${sk} h-10 rounded-[10px]`} style={{ width: 84 + ((i * 17) % 40) }} />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-          <div className="flex gap-2 overflow-hidden">
-            {[84, 96, 112, 120, 96, 100, 104, 96].map((w, i) => (
-              <span key={i} className={`${sk} h-9 shrink-0 rounded-lg`} style={{ width: w }} />
-            ))}
-          </div>
-          <div className="flex items-center justify-between">
-            <span className={`${sk} h-7 w-32 rounded-lg`} />
-            <span className={`${sk} h-4 w-20 rounded`} />
-          </div>
-          <DentistCardsSkeleton />
+        <div className="grid gap-4">
+          <span className={`${sk} h-10 w-40 rounded-lg`} />
+          {range(5).map((i) => (
+            <span key={i} className={`${sk} h-[168px] rounded-2xl`} />
+          ))}
         </div>
       </div>
     </div>

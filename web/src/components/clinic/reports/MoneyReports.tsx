@@ -1,5 +1,6 @@
 "use client";
 
+import { DEMO_MODE } from "@/toggle";
 import { useState } from "react";
 import { Empty, Panel, Tag } from "@/components/app/kit";
 import type { Filters } from "@/sample/reports";
@@ -33,7 +34,7 @@ export function ProcedureMix({ data, onOpen }: { data: MixData; onOpen: Open }) 
           <MetricTile key={t.id} t={t} onOpen={onOpen} note={t.id === "realisationRate" ? "of list fees charged" : undefined} />
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
         <Panel as="section" className="p-4 sm:p-5">
           <h2 className={h2}>
             By category <span className={sub}>net revenue · visits · realised fee</span>
@@ -96,6 +97,8 @@ export function ProcedureMix({ data, onOpen }: { data: MixData; onOpen: Open }) 
           </table>
         </div>
       </Panel>
+      {/* live: bills don't have to name the plan item they're for, so there's nothing to compare yet */}
+      {(DEMO_MODE || data.variance.length > 0) && (
       <Panel as="section" className="p-4 sm:p-5">
         <h2 className={h2}>
           <span className="inline-flex items-center gap-2">
@@ -124,6 +127,7 @@ export function ProcedureMix({ data, onOpen }: { data: MixData; onOpen: Open }) 
           </ul>
         )}
       </Panel>
+      )}
     </div>
   );
 }
@@ -147,10 +151,10 @@ export function RevenueSummary({ data, onOpen }: { data: RevenueData; onOpen: Op
           <MetricTile key={t.id} t={t} onOpen={onOpen} />
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel as="section" className="p-4 sm:p-5">
           <h2 className={h2}>
-            Gross to net <span className={sub}>6 months to the period end · no refunds (clinic policy)</span>
+            Gross to net <span className={sub}>6 months to the period end{DEMO_MODE && " · no refunds (clinic policy)"}</span>
           </h2>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[380px] text-[14.5px] text-ink">
@@ -158,7 +162,7 @@ export function RevenueSummary({ data, onOpen }: { data: RevenueData; onOpen: Op
                 <tr className="border-b border-line text-[13px] text-ink-3">
                   <th className={th}>Month</th>
                   <th className={th}>Gross</th>
-                  <th className={th}>Discounts</th>
+                  <th className={th}>{DEMO_MODE ? "Discounts" : "Discounts, credits"}</th>
                   <th className="py-2 text-right font-medium">Net</th>
                 </tr>
               </thead>
@@ -178,7 +182,7 @@ export function RevenueSummary({ data, onOpen }: { data: RevenueData; onOpen: Op
         </Panel>
         <Panel as="section" className="p-4 sm:p-5">
           <div className={h2}>
-            <h2>Discounts</h2>
+            <h2>{DEMO_MODE ? "Discounts" : "Discounts and credits"}</h2>
             <label className="text-[13px] font-normal text-ink-3">
               <span className="sr-only">Split discounts</span>
               <select value={leak} onChange={(e) => setLeak(e.target.value as typeof leak)} className="h-9 rounded-full border border-line bg-[var(--surface-glass)] px-3 text-[14px] text-ink outline-none [color-scheme:dark]">
@@ -268,7 +272,12 @@ export function GstRegister({ data, identifiers, onOpen }: { data: GstData; iden
                       {r.invoice}
                       {r.creditNote && (
                         <span className="ml-2">
-                          <Tag tone="warn">Credit note</Tag>
+                          <Tag tone="warn">{DEMO_MODE ? "Credit note" : "Void"}</Tag>
+                        </span>
+                      )}
+                      {"unpaid" in r && r.unpaid === true && (
+                        <span className="ml-2">
+                          <Tag tone="muted">Unpaid</Tag>
                         </span>
                       )}
                     </td>
@@ -287,7 +296,7 @@ export function GstRegister({ data, identifiers, onOpen }: { data: GstData; iden
         )}
         {data.rows.length > SHOW && <p className="mt-2 text-[13px] text-ink-3">Showing the first {SHOW} of {data.rows.length}. Export for the full register.</p>}
         <p className="mt-2 text-[13px] text-ink-3">
-          GST rates come from your service-to-rate mapping, which your CA should confirm; FMD doesn&apos;t give tax advice. Voided bills appear as credit notes. Patient names are masked unless the owner includes identifiers.
+          GST rates come from your service-to-rate mapping, which your CA should confirm; FMD doesn&apos;t give tax advice. {DEMO_MODE ? "Voided bills appear as credit notes." : "Unpaid invoices count, credit notes are taken off, and voided invoices are listed but not counted."} Patient names are masked unless the owner includes identifiers.
         </p>
       </Panel>
     </div>

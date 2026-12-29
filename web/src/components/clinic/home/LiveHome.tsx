@@ -1,103 +1,66 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, CalendarDays, CreditCard, Settings, UsersRound } from "lucide-react";
-import Link from "@/components/Link";
 import { useEffect, useState } from "react";
-import { Panel, Tag } from "@/components/app/kit";
-import { clinics, fmtPhone, type Clinic, type Invite, type Member } from "@/lib/fmd";
+import { Button, Empty, Panel } from "@/components/app/kit";
+import { FollowUps } from "@/components/clinic/billing/live/Desk";
+import { useSay } from "@/components/clinic/patients/live/ui";
+import { insights, type LiveHomeData } from "@/lib/api/insights";
 import { useClinic } from "../Shell";
-import { ROLE_LABEL } from "../team/LiveTeam";
+import { AiBriefing } from "./AiBriefing";
+import { HomeLoading } from "./Home";
+import { Kpis } from "./Kpis";
+import { NextAppointments } from "./NextAppointments";
+import { WaitingHome } from "./WaitingHome";
 
-/**
- * Clinic home on the FastAPI backend: the clinic, its team at a glance, and what's next. The schedule, patients and
- * billing aren't on the backend yet, so Home doesn't invent counts for them.
- */
+/** "You have 6 visits today, the first at 9:30. 2 requests are waiting for your answer." */
+function briefing(h: LiveHomeData) {
+  const day = h.isToday ? "today" : "on this day";
+  const { total, unconfirmed: u } = h.counts;
+  const first = total ? `You have ${total} visit${total === 1 ? "" : "s"} ${day}, the first at ${h.firstAt}.` : `No visits ${day}.`;
+  return u ? `${first} ${u} ${u === 1 ? "is" : "are"} waiting for your answer.` : first;
+}
+
+/** Clinic Home on the FastAPI backend, for the day in the top bar: a dentist gets their own day, the desk and owner the clinic's. */
 export function LiveHome() {
-  const { clinic, user, base } = useClinic();
-  const isOwner = user.role === "clinic_owner";
-  const [data, setData] = useState<{ clinic: Clinic; members: Member[]; invites: Invite[] } | null>(null);
-  const [err, setErr] = useState("");
+  return useClinic().clinic.waiting ? <WaitingHome /> : <OpenHome />;
+}
+
+function OpenHome() {
+  const { clinic, user, base, date } = useClinic();
+  const [got, setGot] = useState<{ date: string; home?: LiveHomeData; err?: string } | null>(null);
+  const [version, setVersion] = useState(0);
+  const [say, said] = useSay();
   useEffect(() => {
-    Promise.all([clinics.get(clinic.id), clinics.members(clinic.id), isOwner ? clinics.invitations(clinic.id) : Promise.resolve([] as Invite[])]).then(
-      ([c, members, invites]) => setData({ clinic: c.clinic, members, invites }),
-      (e: Error) => setErr(e.message),
+    let live = true;
+    insights.home(clinic.id, date).then(
+      (home) => live && setGot({ date, home }),
+      (e: Error) => live && setGot({ date, err: e.message }),
     );
-  }, [clinic.id, isOwner]);
+    return () => void (live = false);
+  }, [clinic.id, date, version]);
 
-  if (err) return <p role="alert" className="text-[14.5px] text-[var(--tone-bad)]">{err}</p>;
-  if (!data)
+  if (!got || got.date !== date) return <HomeLoading />;
+  if (!got.home)
     return (
-      <div aria-busy aria-label="Loading" className="grid gap-4 lg:grid-cols-2">
-        <Panel className="h-[180px] motion-safe:animate-pulse" />
-        <Panel className="h-[180px] motion-safe:animate-pulse" />
-      </div>
-    );
-  const active = data.members.filter((m) => m.status === "active");
-  const byRole = (Object.keys(ROLE_LABEL) as (keyof typeof ROLE_LABEL)[]).map((r) => [r, active.filter((m) => m.role === r).length] as const).filter(([, n]) => n > 0);
-  const details = [fmtPhone(data.clinic.phone), data.clinic.email, data.clinic.gstin && `GSTIN ${data.clinic.gstin}`].filter(Boolean);
-  return (
-    <div className="grid gap-4">
-      <Panel as="section" className="grid gap-2 p-5 sm:p-6">
-        <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-3">Your clinic</p>
-        <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">{data.clinic.name}</h1>
-        <p className="text-[length:calc(15px*var(--ts))] text-ink-2">
-          {data.clinic.city}
-          {details.length > 0 && <span className="text-ink-3"> · {details.join(" · ")}</span>}
-        </p>
-        <p className="flex items-center gap-2 text-[14px] text-ink-3">
-          <BadgeCheck className="size-4 text-[var(--accent)]" strokeWidth={1.9} aria-hidden /> You&apos;re {isOwner ? "the owner" : `on the team as ${user.title.toLowerCase()}`}
-        </p>
+      <Panel className="p-6 text-center">
+        <Empty title="This day couldn't be loaded" hint={got.err} />
+        <Button size="sm" variant="secondary" className="mt-3" onClick={() => (setGot(null), setVersion((v) => v + 1))}>
+          Try again
+        </Button>
       </Panel>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel as="section" className="grid content-start gap-3 p-5">
-          <h2 className="flex items-center justify-between gap-3 text-[length:calc(16px*var(--ts))] font-medium text-ink">
-            Team
-            <Link href={`${base}/team`} className="inline-flex items-center gap-1 text-[14px] font-medium text-[var(--accent)] hover:underline">
-              {isOwner ? "Manage" : "See everyone"} <ArrowRight className="size-4" strokeWidth={1.9} aria-hidden />
-            </Link>
-          </h2>
-          <p className="text-[length:calc(32px*var(--hs))] font-semibold leading-none text-ink [font-variant-numeric:tabular-nums]">
-            {active.length} <span className="text-[length:calc(15px*var(--ts))] font-normal text-ink-3">{active.length === 1 ? "person" : "people"}</span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {byRole.map(([r, n]) => (
-              <Tag key={r} tone="muted">
-                {n} {ROLE_LABEL[r].toLowerCase()}
-                {n === 1 ? "" : "s"}
-              </Tag>
-            ))}
-            {data.invites.length > 0 && (
-              <Tag tone="warn">
-                {data.invites.length} {data.invites.length === 1 ? "invitation" : "invitations"} waiting
-              </Tag>
-            )}
-          </div>
-        </Panel>
-
-        <Panel as="section" className="grid content-start gap-3 p-5">
-          <h2 className="text-[length:calc(16px*var(--ts))] font-medium text-ink">Coming to FMD Clinic</h2>
-          <p className="text-[14px] text-ink-2">Your clinic&apos;s workspace and team are live. The schedule, patients and billing open here next; until then they show as Soon in the menu.</p>
-          <ul className="grid gap-2 text-[14px] text-ink-3">
-            {(
-              [
-                [CalendarDays, "Calendar and online booking"],
-                [UsersRound, "Patients and their records"],
-                [CreditCard, "Bills, payments and GST invoices"],
-              ] as const
-            ).map(([Icon, label]) => (
-              <li key={label} className="flex items-center gap-2.5">
-                <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden /> {label}
-              </li>
-            ))}
-          </ul>
-          {isOwner && (
-            <Link href={`${base}/settings`} className="inline-flex w-fit items-center gap-1.5 text-[14px] font-medium text-[var(--accent)] hover:underline">
-              <Settings className="size-4" strokeWidth={1.75} aria-hidden /> Check your clinic&apos;s details
-            </Link>
-          )}
-        </Panel>
+    );
+  const { home } = got;
+  const desk = user.role !== "dentist";
+  return (
+    <div className="flex flex-col gap-4">
+      {said}
+      <AiBriefing home={{ ...home, followUps: [] }} text={briefing(home)} user={user} clinicId={clinic.id} onTask={() => undefined} />
+      <Kpis home={{ ...home, followUps: [] }} base={base} collected={home.collected} trends={home.trends} />
+      <div className={`grid items-start gap-4 ${desk ? "lg:grid-cols-[1.2fr_1fr]" : ""}`}>
+        <NextAppointments appts={home.next} base={base} isToday={home.isToday} />
+        {desk && <FollowUps clinicId={clinic.id} base={base} say={say} limit={6} />}
       </div>
+      <p className="text-right text-[14px] text-ink-3">Figures come from what&apos;s recorded in FMD Clinic. They&apos;re operational, not audited.</p>
     </div>
   );
 }

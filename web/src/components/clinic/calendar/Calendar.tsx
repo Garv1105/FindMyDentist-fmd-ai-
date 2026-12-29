@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutList, Plus, Users } from "lucide-react";
+import { LayoutList, Plus, Users, UserRoundPlus } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Empty, Panel } from "@/components/app/kit";
@@ -87,6 +87,12 @@ export function Calendar() {
     return { branchId: b, chair: CHAIRS[b]?.[0]?.chair ?? "Chair 1", date: date < todayIst() ? todayIst() : date, start: "10:00", patientName };
   };
   const bookNew = () => setBooking(draftFor());
+  /** someone at the desk now: today, at the current time (IST, to the next 5 minutes) */
+  const walkIn = () => {
+    const now = new Date(Date.now() + 5.5 * 3_600_000 + 5 * 60_000);
+    const hh = String(now.getUTCHours()).padStart(2, "0"), mm = String(Math.floor(now.getUTCMinutes() / 5) * 5).padStart(2, "0");
+    setBooking({ ...draftFor(), date: todayIst(), start: `${hh}:${mm}` });
+  };
   // a patient page's "Book" button arrives with ?book=<name>
   const bookFor = params.get("book");
   const sheet = booking ?? (bookFor ? draftFor(bookFor) : null);
@@ -147,7 +153,11 @@ export function Calendar() {
             </select>
           </>
         )}
-        <Button className="ml-auto" onClick={bookNew}>
+        <Button variant="secondary" className="ml-auto" onClick={walkIn}>
+          <UserRoundPlus className="size-4" strokeWidth={1.75} />
+          Walk-in
+        </Button>
+        <Button onClick={bookNew}>
           <Plus className="size-4" strokeWidth={2.25} />
           Book
         </Button>

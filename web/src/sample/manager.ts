@@ -93,38 +93,57 @@ export async function setDraft(clinicId: string, id: string, change: { status?: 
   }
 }
 
+type Span = { from: string; to: string };
+type Figure = { value: number | null; numerator?: number; denominator?: number; byValue?: number | null };
+
 /**
  * The chat answers from the clinic's own figures (the same METRICS the reports use), so it never invents a number.
  * shortcut: keyword matching over a few questions; the real assistant uses the AI adapter with these as tools.
  */
+export async function answer(question: string, { today, figure, live = false }: { today: string; figure: (id: string, period: Span) => Promise<Figure>; live?: boolean }): Promise<string> {
+  const q = question.toLowerCase();
+  const week = { from: shift(today, -6), to: today };
+  const month = { from: `${today.slice(0, 8)}01`, to: today };
+  const rupees = (n: number | null) => `₹${(n ?? 0).toLocaleString("en-IN")}`;
+  const many = (n: number | null, one: string, more: string) => `${n ?? 0} ${n === 1 ? one : more}`;
+  if (/no.?show/.test(q)) {
+    const m = await figure("noShowRate", week);
+    return m.value === null ? "No visits were due in the last 7 days." : `In the last 7 days the no-show rate was ${m.value}% (${m.numerator} of ${m.denominator}). The No-shows report shows who and why.`;
+  }
+  if (/diagnos|prescri|medicine|dosage/.test(q)) return "I can't advise on diagnosis or treatment; that stays with your dentists. I can help with the schedule, recalls and reports.";
+  if (/pending|unfinished|not started/.test(q)) {
+    const m = await figure("pendingValue", { from: shift(today, -365), to: today });
+    return `Treatment patients agreed to in the last 12 months but haven't finished or booked comes to about ${rupees(m.value)} (estimates). Pending treatment in Reports lists them.`;
+  }
+  if (/accept/.test(q)) {
+    const m = await figure("caseAcceptance", month);
+    return m.value === null ? "No treatment plans were presented this month." : `Patients accepted ${m.value}% of the plan items presented this month (${m.numerator} of ${m.denominator}).`;
+  }
+  if (/revenue|collect|earn|money/.test(q)) {
+    const m = await figure("netRevenue", month);
+    return `Net revenue this month so far is ${rupees(m.value)} (paid bills, after discounts${live ? " and credit notes" : ""}, without GST).`;
+  }
+  if (/new patient/.test(q)) {
+    const m = await figure("newPatients", month);
+    return `${many(m.value, "new patient", "new patients")} this month so far. New by source in Reports shows where they came from.`;
+  }
+  if (/recall|overdue/.test(q)) {
+    const m = await figure("recallOverdue", month);
+    return `${many(m.value, "recall is", "recalls are")} overdue. ${live ? "Tasks has the call list." : "I can draft recall messages; you approve them before anything is sent."}`;
+  }
+  if (/utili[sz]ation|busy|chair/.test(q)) {
+    const m = await figure("chairUtilisation", week);
+    return m.value === null ? live ? "I can't work that out yet. Add your chairs and opening hours in Settings first." : "No open hours in the last 7 days." : `Chairs were ${m.value}% used in the last 7 days.`;
+  }
+  if (/remind|message|whatsapp|send/.test(q))
+    return live ? "I can't send messages. Requests waiting for an answer are in Calendar, and patients to call are in Tasks." : "I can draft that. It will appear in the approval queue, and nothing is sent until someone approves it.";
+  if (/treat/.test(q)) return "I can't advise on diagnosis or treatment; that stays with your dentists. I can help with the schedule, recalls and reports.";
+  return `I can answer questions about no-shows, revenue, new patients, recalls, case acceptance, pending treatment and chair use${live ? "." : ", and draft reminders or recall messages for your approval."}`;
+}
+
 export async function ask(clinicId: string, question: string, opts: { branchId: string; today: string }): Promise<ChatMessage> {
   requireClinic(clinicId);
-  const q = question.toLowerCase();
-  const week = { from: shift(opts.today, -6), to: opts.today, branchId: opts.branchId };
-  const month = { from: `${opts.today.slice(0, 8)}01`, to: opts.today, branchId: opts.branchId };
-  let text: string;
-  if (/no.?show/.test(q)) {
-    const m = await metric(clinicId, "noShowRate", week);
-    text = m.value === null ? "No visits were due in the last 7 days." : `In the last 7 days the no-show rate was ${m.value}% (${m.numerator} of ${m.denominator}). The No-shows report shows who and why.`;
-  } else if (/revenue|collect|earn|money/.test(q)) {
-    const m = await metric(clinicId, "netRevenue", month);
-    text = `Net revenue this month so far is ₹${(m.value ?? 0).toLocaleString("en-IN")} (paid bills, after discounts, without GST).`;
-  } else if (/new patient/.test(q)) {
-    const m = await metric(clinicId, "newPatients", month);
-    text = `${m.value ?? 0} new patients this month so far. New by source in Reports shows where they came from.`;
-  } else if (/recall|overdue/.test(q)) {
-    const m = await metric(clinicId, "recallOverdue", month);
-    text = `${m.value ?? 0} recalls are overdue. I can draft recall messages; you approve them before anything is sent.`;
-  } else if (/utili[sz]ation|busy|chair/.test(q)) {
-    const m = await metric(clinicId, "chairUtilisation", week);
-    text = m.value === null ? "No open hours in the last 7 days." : `Chairs were ${m.value}% used in the last 7 days.`;
-  } else if (/remind|message|whatsapp|send/.test(q)) {
-    text = "I can draft that. It will appear in the approval queue, and nothing is sent until someone approves it.";
-  } else if (/diagnos|prescri|medicine|treat/.test(q)) {
-    text = "I can't advise on diagnosis or treatment; that stays with your dentists. I can help with the schedule, reminders, recalls and reports.";
-  } else {
-    text = "I can answer questions about no-shows, revenue, new patients, recalls and chair use, and draft reminders or recall messages for your approval.";
-  }
+  const text = await answer(question, { today: opts.today, figure: (id, p) => metric(clinicId, id, { ...p, branchId: opts.branchId }) });
   const at = nowLabel();
   chats.push({ from: "you", text: question.trim(), at }, { from: "ai", text, at });
   return { from: "ai", text, at };

@@ -11,8 +11,8 @@ import { inrPaise, shortDate, type S } from "@/lib/api/patients";
 import { fmtPhone } from "@/lib/fmd";
 
 /** End of day: money in and out by mode, cash expected in the drawer, and the count (GET cash-day, POST cash-close). */
-export function CashDay({ clinicId, say }: { clinicId: string; say: (m: string) => void }) {
-  const day = useLoad(() => billing.cashDay(clinicId));
+export function CashDay({ clinicId, say, date }: { clinicId: string; say: (m: string) => void; /** another day than today; key the component by it */ date?: string }) {
+  const day = useLoad(() => billing.cashDay(clinicId, date));
   const [closing, setClosing] = useState(false);
   if (!day.data) return day.err ? <ErrorLine>{day.err}</ErrorLine> : <Panel className="h-[300px] motion-safe:animate-pulse" />;
   const d = day.data;
@@ -21,7 +21,7 @@ export function CashDay({ clinicId, say }: { clinicId: string; say: (m: string) 
     <>
       <Panel as="section" className="p-4 sm:p-5">
         <h2 className={`${h3} mb-3`}>
-          Today&apos;s cash
+          {date ? "Cash for the day" : "Today's cash"}
           <span className={sub}>{shortDate(d.day)}</span>
         </h2>
         <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -60,7 +60,7 @@ export function CashDay({ clinicId, say }: { clinicId: string; say: (m: string) 
             <Button onClick={() => setClosing(true)}>Count and close the day</Button>
           )}
         </div>
-        <p className="mt-2 text-[13px] text-ink-3">{inrPaise(inTotal)} came in today. From recorded payments only; operational figures, not audited accounts.</p>
+        <p className="mt-2 text-[13px] text-ink-3">{inrPaise(inTotal)} came in. From recorded payments only; operational figures, not audited accounts.</p>
       </Panel>
       {d.recent && d.recent.length > 0 && (
         <Panel as="section" className="p-4 sm:p-5">
@@ -158,7 +158,7 @@ const OUTCOME: [Outcome, string][] = [
 ];
 
 /** Who to call today: dues, plans not started, recalls, missed visits (GET/POST /follow-ups). */
-export function FollowUps({ clinicId, base, say }: { clinicId: string; base: string; say: (m: string) => void }) {
+export function FollowUps({ clinicId, base, say, limit }: { clinicId: string; base: string; say: (m: string) => void; /** Home shows the first few and links to the rest */ limit?: number }) {
   const list = useLoad(() => billing.followUps(clinicId));
   const [logging, setLogging] = useState<FollowUp | null>(null);
   if (!list.data) return list.err ? <ErrorLine>{list.err}</ErrorLine> : <Panel className="h-[300px] motion-safe:animate-pulse" />;
@@ -171,8 +171,8 @@ export function FollowUps({ clinicId, base, say }: { clinicId: string; base: str
         <Empty title="No one to call" hint="Dues, plans not started and recalls show here." />
       ) : (
         <ul>
-          {list.data.map((f) => (
-            <li key={`${f.kind}-${f.patient_id}`} className={row}>
+          {list.data.slice(0, limit).map((f) => (
+            <li key={`${f.kind}-${f.patient_id}-${f.detail}`} className={row}>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2 text-[length:calc(15px*var(--ts))] text-ink">
                   <Link href={`${base}/patients/${f.patient_id}`} className="hover:underline">
@@ -201,6 +201,11 @@ export function FollowUps({ clinicId, base, say }: { clinicId: string; base: str
           ))}
         </ul>
       )}
+      {limit && list.data.length > limit ? (
+        <Link href={`${base}/tasks`} className="mt-3 inline-flex min-h-11 items-center text-[15px] font-medium text-[var(--accent)] hover:underline">
+          See all {list.data.length} calls
+        </Link>
+      ) : null}
       {logging && (
         <LogSheet
           f={logging}

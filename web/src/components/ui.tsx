@@ -17,20 +17,16 @@ export const MOTION = {
 };
 
 /**
- * Staggered fade-up as a section enters the viewport; with reduced motion, content is simply there.
- * Reduced motion is handled in two places on purpose: useReducedMotion() is null during SSR, so the server always
- * renders the hidden `initial` state. The [data-reveal] rule in globals.css overrides that from first paint (before
- * hydration or any viewport trigger), and here the in-view transition becomes instant. `initial` itself never varies,
- * so server and client markup match.
+ * A small rise as a section enters the viewport. Never a fade and never a wait: the content is readable the moment it is
+ * on screen, however fast the page was scrolled (hidden-until-seen read as "still loading"). With reduced motion it is
+ * simply there: useReducedMotion() is null during SSR, so the [data-reveal] rule in globals.css covers the first paint.
  */
 export function Reveal({
   children,
-  delay = 0,
   className = "",
   y = 18,
 }: {
   children: ReactNode;
-  delay?: number;
   className?: string;
   y?: number;
 }) {
@@ -39,10 +35,10 @@ export function Reveal({
     <motion.div
       data-reveal=""
       className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={reduced ? { duration: 0 } : { duration: MOTION.reveal, delay, ease: MOTION.ease }}
+      initial={{ y }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true }}
+      transition={reduced ? { duration: 0 } : { duration: 0.45, ease: MOTION.ease }}
     >
       {children}
     </motion.div>

@@ -10,6 +10,8 @@ import { OtpStep, PasswordInput, PasswordRules, useRun } from "@/components/auth
 import { Notice } from "@/components/Page";
 import { account, deviceName, emergencyProblem, fmtPhone, indianMobile, initials, passwordRules, reference, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
 import { DEMO_MODE } from "@/toggle";
+import { AddressSearch } from "./AddressSearch";
+import { ClinicLinks } from "./ClinicLinks";
 import { authChanged, logout, useCouncils, useRequireMe } from "@/lib/me";
 import { ACCOUNT_TYPES, getAccountType, type AccountType } from "@/sample/onboarding";
 import { Ring } from "../explore/bits";
@@ -136,6 +138,7 @@ export function AccountSettings() {
       </Link>
 
       {flash && <Notice kind="success">{flash}</Notice>}
+      {!DEMO_MODE && <ClinicLinks />}
 
       <Group id="profile" title="Your account">
         <button type="button" onClick={() => show("profile")} className={rowCls}>
@@ -618,6 +621,20 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
                   {locating ? "Finding you…" : "Use my location"}
                 </Button>
               </div>
+              {india && !DEMO_MODE && (
+                <AddressSearch
+                  onPick={(a) =>
+                    setF((p) => ({
+                      ...p,
+                      line1: a.address_line1 ?? p.line1,
+                      line2: [a.address_line2, a.locality].filter(Boolean).join(", ") || p.line2,
+                      city: a.city ?? p.city,
+                      state: a.state ?? p.state,
+                      pin: a.postal_code ?? p.pin,
+                    }))
+                  }
+                />
+              )}
               <Field label="Flat, house or building">
                 <input className={fieldCls} value={f.line1} onChange={(e) => set("line1", e.target.value)} autoComplete="address-line1" maxLength={200} />
               </Field>

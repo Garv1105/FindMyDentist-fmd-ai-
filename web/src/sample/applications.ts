@@ -28,7 +28,7 @@ export type ApplicantProfile = {
 };
 export type AppStatus = "sent" | "seen" | "shortlisted" | "declined";
 export const STATUS_LABEL: Record<AppStatus, string> = { sent: "Sent", seen: "Seen", shortlisted: "Shortlisted", declined: "Not this time" };
-export type Application = { id: string; jobId: string; userId: string; note: string; status: AppStatus; at: string; updated_at: string; snapshot: ApplicantProfile };
+export type Application = { id: string; jobId: string; userId: string; note: string; status: AppStatus; at: string; updated_at: string; /** when the clinic first gave a real answer (shortlisted or not this time); being opened is not an answer */ answered_at?: string; snapshot: ApplicantProfile };
 
 const profileKey = (userId: string) => `fmd-demo:career:${userId}`;
 const APPS = "fmd-demo:applications";
@@ -87,12 +87,12 @@ const person = (userId: string, name: string, headline: string, dentist?: Applic
 });
 function seed(): Application[] {
   const at = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
-  const a = (id: string, jobId: string, p: ApplicantProfile, note: string, status: AppStatus, h: number): Application => ({ id, jobId, userId: p.userId, note, status, at: at(h), updated_at: at(h), snapshot: p });
+  const a = (id: string, jobId: string, p: ApplicantProfile, note: string, status: AppStatus, h: number, answeredAfter?: number): Application => ({ id, jobId, userId: p.userId, note, status, at: at(h), updated_at: at(h - (answeredAfter ?? 0)), ...(answeredAfter ? { answered_at: at(h - answeredAfter) } : {}), snapshot: p });
   return [
     a("app-s1", "job-assoc-smile", person("cand-meera", "Dr. Meera Nair", "General dentist, 3 years", { council: "Kerala State Dental Council", registration_no: "KL-20871", degree: "BDS", years: 3 }), "I'd love to work in a practice that takes time to explain treatment.", "sent", 5),
     a("app-s2", "job-assoc-smile", person("cand-rahul", "Dr. Rahul Varma", "Associate dentist, 5 years", { council: "Karnataka State Dental Council", registration_no: "KA-11204", degree: "BDS", years: 5 }), "Rotary endo is my strongest area. Available from next month.", "seen", 30),
-    a("app-s3", "job-assoc-smile", person("cand-sana", "Dr. Sana Qureshi", "Endodontics postgraduate", { council: "Telangana State Dental Council", registration_no: "TS-30982", degree: "MDS", specialization: "Endodontics", years: 2 }), "", "shortlisted", 50),
-    a("app-s4", "job-assoc-smile", person("cand-vikram", "Dr. Vikram Singh", "Recent graduate", { council: "Karnataka State Dental Council", registration_no: "KA-40117", degree: "BDS", years: 1 }), "Finished my internship in June.", "declined", 80),
+    a("app-s3", "job-assoc-smile", person("cand-sana", "Dr. Sana Qureshi", "Endodontics postgraduate", { council: "Telangana State Dental Council", registration_no: "TS-30982", degree: "MDS", specialization: "Endodontics", years: 2 }), "", "shortlisted", 50, 20),
+    a("app-s4", "job-assoc-smile", person("cand-vikram", "Dr. Vikram Singh", "Recent graduate", { council: "Karnataka State Dental Council", registration_no: "KA-40117", degree: "BDS", years: 1 }), "Finished my internship in June.", "declined", 80, 26),
     a("app-s5", "job-assist-smile", person("cand-divya", "Divya Shetty", "Dental assistant, 4 years"), "I've used FMD Clinic at my current job.", "sent", 3),
     a("app-s6", "job-assist-smile", person("cand-arun", "Arun Kumar", "Chairside assistant, 2 years"), "", "seen", 26),
   ];
@@ -148,9 +148,54 @@ export async function setStatus(viewer: Viewer, applicationId: string, status: E
   if (!app) throw new Error("This application doesn't exist any more.");
   const job = await getJob(viewer.id, app.jobId);
   if (!job || !owns(viewer, job)) throw new Error("Not your job");
-  const next = { ...app, status, updated_at: now() };
+  const at = now();
+  const next = { ...app, status, updated_at: at, ...(status !== "seen" && !app.answered_at ? { answered_at: at } : {}) };
   save(apps.map((a) => (a.id === applicationId ? next : a)));
   return next;
+}
+
+/**
+ * How fast an employer answers, from its real answers on FMD: the middle time from "sent" to its first yes or no.
+ * null until it has answered at least 2 people, so one lucky reply says nothing.
+ */
+export async function replySpeed(employerId: string): Promise<string | null> {
+  const jobs = new Map<string, boolean>();
+  const hours: number[] = [];
+  for (const a of load()) {
+    if (!a.answered_at) continue;
+    if (!jobs.has(a.jobId)) jobs.set(a.jobId, (await getJob(null, a.jobId))?.employer.id === employerId);
+    if (jobs.get(a.jobId)) hours.push((Date.parse(a.answered_at) - Date.parse(a.at)) / 3_600_000);
+  }
+  if (hours.length < 2) return null;
+  const days = Math.max(1, Math.ceil(hours.sort((x, y) => x - y)[Math.floor((hours.length - 1) / 2)]! / 24));
+  return days === 1 ? "Usually replies within a day" : `Usually replies within ${days} days`;
+}
+
+const DEGREES = ["Any", "Diploma", "BDS", "MDS"] as const;
+const MONTH = 30.44 * 86_400_000;
+
+/** The job against this person's own career profile: degree, years, speciality, city. Only they see it. */
+export function fitFor(j: Job, p: ApplicantProfile, at = Date.now()): { ok: boolean; text: string }[] {
+  const said = `${p.dentist?.degree ?? ""} ${p.qualifications.join(" ")}`;
+  const have = DEGREES.findLast((d) => new RegExp(`\\b${d}\\b`, "i").test(said));
+  const out: { ok: boolean; text: string }[] = [];
+  if (j.qualification === "Any") out.push({ ok: true, text: "Any degree is fine" });
+  else if (!have) out.push({ ok: false, text: `Needs ${j.qualification}, add your degree to your profile` });
+  else out.push(DEGREES.indexOf(have) >= DEGREES.indexOf(j.qualification) ? { ok: true, text: `Your ${have} matches` } : { ok: false, text: `Needs ${j.qualification}, you have ${have}` });
+
+  const from = Math.min(...p.experience.map((e) => Date.parse(`${e.from}-01`)).filter(Number.isFinite));
+  const years = p.dentist?.years ?? (Number.isFinite(from) ? Math.floor((at - from) / MONTH / 12) : 0);
+  const mine = `${years} year${years === 1 ? "" : "s"}`;
+  out.push(!j.min_years ? { ok: true, text: "Freshers welcome" } : { ok: years >= j.min_years, text: years >= j.min_years ? `You have ${mine}, they ask ${j.min_years}+` : `They ask ${j.min_years}+ years, you have ${mine}` });
+
+  if (j.specialization) {
+    const mySpec = p.dentist?.specialization?.toLowerCase() ?? "";
+    // "Implantology or periodontics" is matched by either word
+    const ok = !!mySpec && j.specialization.toLowerCase().split(/[^a-z]+/).some((w) => w.length > 5 && mySpec.includes(w));
+    out.push({ ok, text: ok ? "Your speciality matches" : `Looks for ${j.specialization}` });
+  }
+  if (p.city) out.push(j.city === p.city ? { ok: true, text: "In your city" } : { ok: false, text: `In ${j.city}, your profile says ${p.city}` });
+  return out;
 }
 
 /** How many applications each job has, and how many are new (not yet seen). Read only: nothing is marked seen. */

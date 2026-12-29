@@ -42,7 +42,7 @@ export function Queue() {
   const go = (t: QueueTab, query = q) => router.replace(`/admin?${new URLSearchParams({ ...(t !== "submitted" && { tab: t }), ...(query && { q: query }) })}`, { scroll: false });
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Verifications</h1>

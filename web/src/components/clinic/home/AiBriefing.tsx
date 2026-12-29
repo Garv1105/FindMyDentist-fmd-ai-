@@ -6,6 +6,8 @@ import { Button, ButtonLink, Panel, Tag } from "@/components/app/kit";
 import { Sheet } from "@/components/app/Sheet";
 import { sectionHref } from "../sections";
 import type { DemoUser } from "@/lib/demo";
+import { DEMO_MODE } from "@/toggle";
+import { AskPanel } from "../ai/AskPanel";
 import { briefingText, decideAiTask, type AiTask, type ClinicHome } from "@/sample/clinic";
 
 const SUGGESTIONS = ["Who's due for recall?", "Summarise yesterday's collections", "Find gaps in Thursday's schedule"];
@@ -117,7 +119,7 @@ export function TaskCard({ task, clinicId, onChange }: { task: AiTask; clinicId:
           </>
         )}
         {task.status === "approved" && <p className="text-[13.5px] text-ink-2">{DONE_NOTE[task.id] ?? "Approved (demo)"}</p>}
-        {task.status === "done" && task.opens && sectionHref(`/clinic/${clinicId}`, task.opens) && (
+        {(task.status === "done" || !task.needsApproval) && task.opens && sectionHref(`/clinic/${clinicId}`, task.opens) && (
           <ButtonLink size="sm" variant="secondary" href={sectionHref(`/clinic/${clinicId}`, task.opens)!}>
             {task.actionLabel}
           </ButtonLink>
@@ -143,7 +145,7 @@ export function TaskCard({ task, clinicId, onChange }: { task: AiTask; clinicId:
   );
 }
 
-export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome; user: DemoUser; clinicId: string; onTask: (t: AiTask) => void }) {
+export function AiBriefing({ home, text, user, clinicId, onTask }: { home: ClinicHome; /** the sentence under the greeting; the sample clinic's when left out */ text?: string; user: DemoUser; clinicId: string; onTask: (t: AiTask) => void }) {
   const [draft, setDraft] = useState("");
   const [thread, setThread] = useState<string[]>([]);
   const ask = (text: string) => {
@@ -162,13 +164,13 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
       <div className="pointer-events-none absolute -right-24 -top-36 h-[320px] w-[520px] rounded-full bg-[radial-gradient(closest-side,var(--accent-glow),transparent)] opacity-60" aria-hidden />
       <p className="relative flex items-center gap-2.5 text-[13.5px] text-ink-3">
         <span className="size-7 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#dbe7ff,var(--accent)_45%,#1b2c66_80%)] shadow-[0_0_18px_var(--accent-glow)]" aria-hidden />
-        FMD Manager · briefing generated {generated} from the calendar, patients and billing
+        FMD Manager · briefing generated {generated} from the calendar, patients{DEMO_MODE || user.role !== "dentist" ? " and billing" : ""}
       </p>
       <h2 className="relative mt-3 bg-gradient-to-b from-[var(--headline-from)] to-[var(--headline-to)] bg-clip-text text-[length:calc(26px*var(--hs))] font-light tracking-[-0.03em] text-transparent sm:text-[length:calc(30px*var(--hs))]">
         {greeting(user)}
       </h2>
       <p className="relative mt-2 max-w-[780px] text-[length:calc(16px*var(--ts))] leading-relaxed text-ink-2">
-        <Emphasised text={briefingText(home)} />
+        <Emphasised text={text ?? briefingText(home)} />
       </p>
 
       {home.tasks.length > 0 && (
@@ -179,6 +181,9 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
         </div>
       )}
 
+      {!DEMO_MODE && user.role === "clinic_owner" && <AskPanel />}
+      {DEMO_MODE && (
+      <>
       <form onSubmit={submit} className="relative mt-5 flex items-center gap-2 rounded-full border border-line-strong bg-[color-mix(in_srgb,var(--background)_55%,transparent)] py-1.5 pl-5 pr-1.5">
         <label htmlFor="ask-fmd" className="sr-only">
           Ask FMD Manager to do something
@@ -213,6 +218,8 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
             </li>
           ))}
         </ul>
+      )}
+      </>
       )}
     </Panel>
   );

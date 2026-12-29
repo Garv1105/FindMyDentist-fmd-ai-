@@ -4,7 +4,8 @@ import { ArrowLeft, BadgeCheck, Briefcase, CircleAlert, Check, Clock3, Eye, Grad
 import Image from "next/image";
 import Link from "@/components/Link";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Chips, IconButton, Panel, Tag, type Tone } from "@/components/app/kit";
+import { IconButton, Panel, Tag, type Tone } from "@/components/app/kit";
+import { MultiSelect, Select, type SelectOption } from "@/components/app/Select";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
@@ -70,14 +71,14 @@ export function DentistProfilePage() {
   }, [userId]);
   if (!me) return <div className="app-panel h-40 animate-pulse" aria-busy />;
   return (
-    <div className="mx-auto grid w-full max-w-[680px] gap-5">
+    <div className="mx-auto grid w-full max-w-[1080px] gap-5">
       <div className="flex items-center gap-2">
         <Link href="/account/settings" aria-label="Back to settings" title="Settings" className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-[var(--surface-glass)]">
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Link>
         <h1 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink">Edit profile</h1>
       </div>
-      <p className="-mt-2 text-[14px] text-ink-3">Patients see your public profile when they search FMD. FMD checks your registration before your profile shows as verified.</p>
+      <p className="-mt-2 max-w-[70ch] text-[14.5px] leading-relaxed text-ink-3">Patients see your public profile when they search FMD. FMD checks your registration before your profile shows as verified.</p>
       {!profile || doc === undefined ? (
         <div className="app-panel h-64 animate-pulse" aria-busy />
       ) : (
@@ -91,34 +92,21 @@ export function DentistProfilePage() {
   );
 }
 
-export function Section({ title, tag, text, children }: { title: string; tag?: ReactNode; text?: ReactNode; children: ReactNode }) {
+export function Section({ id, title, tag, text, children }: { id?: string; title: string; tag?: ReactNode; text?: ReactNode; children: ReactNode }) {
   return (
-    <Panel as="section" className="grid gap-4 p-5 sm:p-6">
+    <Panel as="section" id={id} className="grid scroll-mt-28 gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">{title}</h2>
         {tag}
       </div>
-      {text && <div className="-mt-1 text-[14.5px] text-ink-2">{text}</div>}
+      {text && <div className="-mt-2 max-w-[60ch] text-[14px] leading-relaxed text-ink-3">{text}</div>}
       {children}
     </Panel>
   );
 }
 
 const demoTag = <Tag tone="muted">Demo · saved in this browser</Tag>;
-const BLUE = "bg-sky-600 text-white hover:bg-sky-500";
-/** an Instagram-style form row: a bold label (and an optional note on the right) above the control */
-function Row({ label, note, children }: { label: string; note?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="grid gap-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">{label}</span>
-        {note && <span className="text-[12px] text-ink-3">{note}</span>}
-      </div>
-      {children}
-    </div>
-  );
-}
-
+const BLUE = "bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)]";
 /* ---------------- the verification form: registration, education, certificate (FastAPI /me/dentist-profile; the rest is a demo) ---------------- */
 
 /** a numbered step of the form */
@@ -127,7 +115,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
     <fieldset className="grid gap-3 border-t border-line pt-5 first:border-t-0 first:pt-0">
       <legend className="contents">
         <span className="flex items-center gap-2.5">
-          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-sky-500 text-white"}`}>
+          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-[var(--accent)] text-white"}`}>
             {done ? <Check className="size-4" strokeWidth={3} /> : n}
           </span>
           <span className="text-[length:calc(16px*var(--ts))] font-semibold text-ink">{title}</span>
@@ -248,9 +236,9 @@ function VerificationForm({ me, doc, onDoc, api }: { me: Me; doc: VerificationDo
         <p className="-mt-1 text-[13px] text-ink-3">Upload your registration certificate (PDF, JPG or PNG, up to 5 MB). Only FMD&apos;s verification team sees it.</p>
         <label
           htmlFor={inputId}
-          className="grid cursor-pointer justify-items-center gap-1.5 rounded-xl border-2 border-dashed border-line-strong px-4 py-6 text-center hover:border-sky-500/60 focus-within:outline-2 focus-within:outline-[var(--accent)]"
+          className="grid cursor-pointer justify-items-center gap-1.5 rounded-xl border-2 border-dashed border-line-strong px-4 py-6 text-center hover:border-[rgb(var(--accent-rgb)/0.6)] focus-within:outline-2 focus-within:outline-[var(--accent)]"
         >
-          {doc ? <Check className="size-6 text-[var(--tone-ok)]" strokeWidth={2.25} /> : <Upload className="size-6 text-sky-400" strokeWidth={1.75} />}
+          {doc ? <Check className="size-6 text-[var(--tone-ok)]" strokeWidth={2.25} /> : <Upload className="size-6 text-[var(--accent)]" strokeWidth={1.75} />}
           <span className="text-[14.5px] font-semibold text-ink">{doc ? "Replace certificate" : "Upload certificate"}</span>
           {doc ? (
             <span className="break-all text-[12.5px] text-ink-2">
@@ -306,7 +294,7 @@ function EducationFields({ p, edit }: { p: PublicProfile; edit: (patch: Partial<
       {p.education.map((e, i) => (
         <div key={i} className="grid gap-2 rounded-xl border border-line bg-[var(--surface)] p-3">
           <div className="flex items-center gap-2">
-            <GraduationCap className="size-5 shrink-0 text-sky-400" strokeWidth={1.75} />
+            <GraduationCap className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.75} />
             <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">
               {e.degree || "Qualification"}
               {e.specialisation ? ` (${e.specialisation})` : ""}
@@ -318,13 +306,7 @@ function EducationFields({ p, edit }: { p: PublicProfile; edit: (patch: Partial<
           </div>
           <div className="grid gap-2 sm:grid-cols-[150px_1fr]">
             <Field label="Degree">
-              <select className={fieldCls} value={e.degree} onChange={(ev) => setEdu(i, { degree: ev.target.value })}>
-                {DEGREES.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+              <Select value={e.degree} onChange={(v) => setEdu(i, { degree: v })} options={DEGREES.map((d) => ({ value: d, label: d }))} />
             </Field>
             <Field label="Subject or specialisation (optional)">
               <input className={fieldCls} list="fmd-mds-subjects" value={e.specialisation} onChange={(ev) => setEdu(i, { specialisation: ev.target.value })} maxLength={100} placeholder="e.g. Orthodontics" />
@@ -352,7 +334,7 @@ function EducationFields({ p, edit }: { p: PublicProfile; edit: (patch: Partial<
         type="button"
         disabled={p.education.length >= LIMITS.education}
         onClick={() => edit({ education: [...p.education, newEducation()] })}
-        className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-sky-500/60 hover:text-ink disabled:opacity-40"
+        className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-[rgb(var(--accent-rgb)/0.6)] hover:text-ink disabled:opacity-40"
       >
         <Plus className="size-4" strokeWidth={1.75} /> Add a qualification
       </button>
@@ -380,12 +362,18 @@ type FormApi = { p: PublicProfile; edit: (patch: Partial<PublicProfile>) => void
 
 const NO_OPTIONS: readonly string[] = [];
 /** The backend's names for a fixed list, for the pickers; the demo's own catalogue until they load (or in the demo). */
+const plain = (names: readonly string[]): SelectOption[] => names.map((n) => ({ value: n, label: n }));
 function useOptions(path: "treatments" | "practice-areas" | "languages", fallback: readonly string[]) {
-  const [names, setNames] = useState<readonly string[]>(DEMO_MODE ? fallback : []);
+  const [opts, setOpts] = useState<SelectOption[]>(() => (DEMO_MODE ? plain(fallback) : []));
   useEffect(() => {
-    if (!DEMO_MODE) referenceList(path).then((l) => setNames(l.map((o) => o.name)), () => setNames(fallback));
+    if (!DEMO_MODE)
+      referenceList(path).then(
+        // the profile stores names; languages show their own script, treatments their group
+        (l) => setOpts(l.map((o) => ({ value: o.name, label: o.name, group: o.group ?? null, hint: (o as { native?: string | null }).native ?? null }))),
+        () => setOpts(plain(fallback)),
+      );
   }, [path, fallback]);
-  return names;
+  return opts;
 }
 
 function PublicSection({ me, initial, verification }: { me: Me; initial: PublicProfile; verification: (api: FormApi) => ReactNode }) {
@@ -440,202 +428,225 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
     }
   };
   const input = `${fieldCls} h-11`;
+  const addBtn =
+    "flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-ink disabled:opacity-40";
+  const status = me.dentist_profile?.verification_status ?? "unverified";
+  // the section menu (desktop): where each part is, and whether it has something in it
+  const nav: [string, string, boolean][] = [
+    ["verify", "Verification", status === "verified"],
+    ["about", "About you", !!p.about.trim()],
+    ["languages", "Languages", p.languages.length > 0],
+    ["treatments", "Treatments", p.services.length > 0],
+    ...(!DEMO_MODE ? ([["areas", "Areas of practice", (p.areas ?? []).length > 0]] as [string, string, boolean][]) : []),
+    ...(DEMO_MODE ? ([["clinics", "Clinics", p.clinics.length > 0]] as [string, string, boolean][]) : []),
+    ["work", "Work experience", p.experience.length > 0],
+    ["memberships", "Memberships", !!p.memberships.trim()],
+  ];
 
   return (
-    <div className="grid gap-6">
-      {/* photo card */}
-      <div className="flex items-center gap-4 rounded-2xl bg-[var(--surface-elevated)] p-4">
-        <Ring>
-          <Avatar name={me.full_name} photo={p.photo} size={64} />
-        </Ring>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[length:calc(16px*var(--ts))] font-semibold text-ink">{drName(me.full_name)}</p>
-          <p className="truncate text-[13.5px] text-ink-3">{me.dentist_profile?.specialties[0] || "Dentist"}</p>
-          {p.photo && (
-            <button type="button" onClick={() => edit({ photo: null })} className="mt-0.5 text-[13px] font-medium text-[var(--tone-bad)] hover:underline">
-              Remove photo
-            </button>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-10">
+      <nav aria-label="Profile sections" className="hidden lg:block">
+        <ul className="sticky top-28 grid gap-0.5">
+          {nav.map(([id, label, done]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] text-ink-2 hover:bg-[var(--surface-glass)] hover:text-ink">
+                <span className={`grid size-[18px] shrink-0 place-items-center rounded-full ${done ? "bg-[var(--tone-ok)] text-white" : "border border-line-strong"}`}>{done && <Check className="size-3" strokeWidth={3} />}</span>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="grid min-w-0 grid-cols-1 gap-5">
+        {/* photo card */}
+        <Panel className="flex items-center gap-4 p-4 sm:p-5">
+          <Ring>
+            <Avatar name={me.full_name} photo={p.photo} size={64} />
+          </Ring>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[length:calc(17px*var(--ts))] font-semibold text-ink">{drName(me.full_name)}</p>
+            <p className="truncate text-[14px] text-ink-3">{me.dentist_profile?.specialties[0] || "Dentist"}</p>
+            {p.photo && (
+              <button type="button" onClick={() => edit({ photo: null })} className="mt-0.5 text-[13px] font-medium text-[var(--tone-bad)] hover:underline">
+                Remove photo
+              </button>
+            )}
+          </div>
+          <label htmlFor={photoId} className="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:brightness-110 focus-within:outline-2 focus-within:outline-[var(--accent)]">
+            {p.photo ? "Change photo" : "Add photo"}
+          </label>
+          <input id={photoId} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => (pickPhoto(e.target.files?.[0]), (e.target.value = ""))} />
+        </Panel>
+
+        <div id="verify" className="scroll-mt-28">
+          {verification({ p, edit, persist, reload })}
+        </div>
+
+        {/* the public profile: the save bar sticks only while these cards are on screen */}
+        <div className="grid grid-cols-1 gap-5">
+          <div className="mt-3 grid grid-cols-1 gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">Public profile</h2>
+              {DEMO_MODE && demoTag}
+            </div>
+            <p className="max-w-[65ch] text-[14.5px] leading-relaxed text-ink-3">What patients see when they find you on FMD. Keep it factual: no guarantees, no claims you can&apos;t back up.</p>
+          </div>
+
+          <Section id="about" title="About you" tag={<span className="text-[12.5px] text-ink-3 [font-variant-numeric:tabular-nums]">{p.about.length} / {LIMITS.about}</span>} text="Your approach, the treatments you focus on and who you enjoy treating. Two or three sentences is plenty.">
+            <textarea
+              aria-label="About you"
+              className={`${fieldCls} h-32 resize-none py-3 leading-relaxed`}
+              value={p.about}
+              onChange={(e) => edit({ about: e.target.value })}
+              maxLength={LIMITS.about}
+              placeholder="e.g. General dentist for the whole family: check-ups, cleaning, fillings and gentle extractions."
+            />
+            {!DEMO_MODE ? (
+              <p className="flex items-start gap-2 rounded-xl bg-[var(--surface-glass)] px-3.5 py-3 text-[14px] text-ink-2">
+                <BadgeCheck className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" strokeWidth={2} />
+                {p.years_experience !== null
+                  ? `${p.years_experience} ${p.years_experience === 1 ? "year" : "years"} of experience, counted by FMD from your verified registration and degrees.`
+                  : "FMD counts your years of experience from the registration and degrees it verifies."}
+              </p>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field label="Years of experience">
+                  <input className={input} type="number" inputMode="numeric" min={0} max={LIMITS.years} value={str(p.years_experience)} onChange={(e) => edit({ years_experience: num(e.target.value) })} />
+                </Field>
+                <Field label="Consultation fee from (₹)">
+                  <input className={input} type="number" inputMode="numeric" min={0} max={LIMITS.fee} value={str(p.fee_min)} onChange={(e) => edit({ fee_min: num(e.target.value) })} />
+                </Field>
+                <Field label="Consultation fee to (₹)">
+                  <input className={input} type="number" inputMode="numeric" min={0} max={LIMITS.fee} value={str(p.fee_max)} onChange={(e) => edit({ fee_max: num(e.target.value) })} />
+                </Field>
+              </div>
+            )}
+          </Section>
+
+          <Section id="languages" title="Languages" tag={<Count n={p.languages.length} />} text="The languages you can consult in. Patients filter by these.">
+            <MultiSelect value={p.languages} onChange={(languages) => edit({ languages })} options={languageOptions} addLabel="Add languages" empty="No languages added yet." />
+          </Section>
+
+          <Section id="treatments" title="Treatments" tag={<Count n={p.services.length} />} text="What you offer. Patients searching for a treatment find you through this list.">
+            <MultiSelect value={p.services} onChange={(services) => edit({ services })} options={treatmentOptions} addLabel="Add treatments" empty="No treatments added yet." />
+          </Section>
+
+          {!DEMO_MODE && (
+            <Section id="areas" title="Areas of practice" tag={<Count n={(p.areas ?? []).length} />} text="The kinds of dentistry you do. Only a verified MDS makes you a specialist on FMD.">
+              <MultiSelect value={p.areas ?? []} onChange={(areas) => edit({ areas })} options={areaOptions} addLabel="Add areas" empty="No areas added yet." />
+            </Section>
           )}
-        </div>
-        <label htmlFor={photoId} className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-semibold focus-within:outline-2 focus-within:outline-[var(--accent)] ${BLUE}`}>
-          {p.photo ? "Change photo" : "Add photo"}
-        </label>
-        <input id={photoId} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => (pickPhoto(e.target.files?.[0]), (e.target.value = ""))} />
-      </div>
 
-      {verification({ p, edit, persist, reload })}
+          {DEMO_MODE && (
+            <Section id="clinics" title="Clinics where you practise" tag={<span className="text-[12.5px] text-ink-3">{p.clinics.length} of {LIMITS.clinics}</span>}>
+              <div className="grid gap-2">
+                {p.clinics.map((c, i) => (
+                  <div key={i} className="grid items-end gap-2 rounded-2xl border border-line p-3 sm:grid-cols-[1.3fr_1fr_1fr_auto]">
+                    <Field label="Clinic name">
+                      <input className={fieldCls} value={c.name} onChange={(e) => setClinic(i, "name", e.target.value)} maxLength={120} />
+                    </Field>
+                    <Field label="Area">
+                      <input className={fieldCls} value={c.area} onChange={(e) => setClinic(i, "area", e.target.value)} maxLength={80} />
+                    </Field>
+                    <Field label="City">
+                      <input className={fieldCls} value={c.city} onChange={(e) => setClinic(i, "city", e.target.value)} maxLength={80} />
+                    </Field>
+                    <IconButton label={`Remove ${c.name || "this clinic"}`} onClick={() => edit({ clinics: p.clinics.filter((_, j) => j !== i) })}>
+                      <X className="size-4" strokeWidth={1.5} />
+                    </IconButton>
+                  </div>
+                ))}
+                <button type="button" disabled={p.clinics.length >= LIMITS.clinics} onClick={() => edit({ clinics: [...p.clinics, { name: "", area: "", city: "" }] })} className={addBtn}>
+                  <Plus className="size-4" strokeWidth={1.75} /> Add clinic
+                </button>
+              </div>
+            </Section>
+          )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[length:calc(18px*var(--hs))] font-semibold text-ink">Public profile</h2>
-        {DEMO_MODE && demoTag}
-      </div>
-      <p className="-mt-4 text-[13.5px] text-ink-3">What patients see when they find you on FMD. Keep it factual; no guarantees or claims you can&apos;t back up.</p>
-
-      <label className="grid gap-2">
-        <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">About you</span>
-        <span className="relative block">
-          <textarea
-            className={`${fieldCls} h-32 resize-none pb-7 pt-2.5`}
-            value={p.about}
-            onChange={(e) => edit({ about: e.target.value })}
-            maxLength={LIMITS.about}
-            placeholder="Your approach, the treatments you focus on, and who you enjoy treating."
-          />
-          <span className="pointer-events-none absolute bottom-2 right-3 text-[12px] text-ink-3">
-            {p.about.length} / {LIMITS.about}
-          </span>
-        </span>
-      </label>
-
-      {!DEMO_MODE ? (
-        <Row label="Experience" note="Counted by FMD">
-          <p className="text-[14.5px] text-ink-2">
-            {p.years_experience !== null
-              ? `${p.years_experience} ${p.years_experience === 1 ? "year" : "years"} of experience, counted from the registration and degrees FMD has verified.`
-              : "FMD counts your years of experience from the registration and degrees it verifies."}
-          </p>
-        </Row>
-      ) : (
-      <Row label="Experience and fees">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="grid gap-1">
-            <span className="text-[12.5px] text-ink-3">Years of experience</span>
-            <input className={input} type="number" inputMode="numeric" min={0} max={LIMITS.years} value={str(p.years_experience)} onChange={(e) => edit({ years_experience: num(e.target.value) })} />
-          </label>
-          <label className="grid gap-1">
-            <span className="text-[12.5px] text-ink-3">Consultation fee from (₹)</span>
-            <input className={input} type="number" inputMode="numeric" min={0} max={LIMITS.fee} value={str(p.fee_min)} onChange={(e) => edit({ fee_min: num(e.target.value) })} />
-          </label>
-          <label className="grid gap-1">
-            <span className="text-[12.5px] text-ink-3">Consultation fee to (₹)</span>
-            <input className={input} type="number" inputMode="numeric" min={0} max={LIMITS.fee} value={str(p.fee_max)} onChange={(e) => edit({ fee_max: num(e.target.value) })} />
-          </label>
-        </div>
-      </Row>
-      )}
-
-      <Row label="Languages" note={`${p.languages.length} chosen`}>
-        <Chips label="Languages you consult in" options={languageOptions} value={p.languages} onChange={(languages) => edit({ languages })} />
-      </Row>
-      <Row label="Treatments" note={`${p.services.length} chosen`}>
-        <Chips label="Treatments you offer" options={treatmentOptions} value={p.services} onChange={(services) => edit({ services })} />
-      </Row>
-      {!DEMO_MODE && (
-        <Row label="Areas of practice" note={`${(p.areas ?? []).length} chosen`}>
-          <p className="-mt-1 text-[13px] text-ink-3">The kinds of dentistry you do. Only a verified MDS makes you a specialist on FMD.</p>
-          <Chips label="Areas of practice" options={areaOptions} value={p.areas ?? []} onChange={(areas) => edit({ areas })} />
-        </Row>
-      )}
-
-      {DEMO_MODE && (
-      <Row label="Clinics where you practise" note={`${p.clinics.length} of ${LIMITS.clinics}`}>
-        <div className="grid gap-2">
-          {p.clinics.map((c, i) => (
-            <div key={i} className="grid items-end gap-2 rounded-xl border border-line bg-[var(--surface)] p-3 sm:grid-cols-[1.3fr_1fr_1fr_auto]">
-              <Field label="Clinic name">
-                <input className={fieldCls} value={c.name} onChange={(e) => setClinic(i, "name", e.target.value)} maxLength={120} />
-              </Field>
-              <Field label="Area">
-                <input className={fieldCls} value={c.area} onChange={(e) => setClinic(i, "area", e.target.value)} maxLength={80} />
-              </Field>
-              <Field label="City">
-                <input className={fieldCls} value={c.city} onChange={(e) => setClinic(i, "city", e.target.value)} maxLength={80} />
-              </Field>
-              <IconButton label={`Remove ${c.name || "this clinic"}`} onClick={() => edit({ clinics: p.clinics.filter((_, j) => j !== i) })}>
-                <X className="size-4" strokeWidth={1.5} />
-              </IconButton>
-            </div>
-          ))}
-          <button
-            type="button"
-            disabled={p.clinics.length >= LIMITS.clinics}
-            onClick={() => edit({ clinics: [...p.clinics, { name: "", area: "", city: "" }] })}
-            className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-sky-500/60 hover:text-ink disabled:opacity-40"
+          <Section
+            id="work"
+            title="Work experience"
+            tag={<span className="text-[12.5px] text-ink-3">{p.experience.length ? `${p.experience.length} of ${LIMITS.experience}` : "Optional"}</span>}
+            text="Clinics and hospitals you've worked at, including internships. Leave it empty if you're just starting out."
           >
-            <Plus className="size-4" strokeWidth={1.75} /> Add clinic
-          </button>
-        </div>
-      </Row>
-      )}
-
-      <Row label="Work experience" note={p.experience.length ? `${p.experience.length} of ${LIMITS.experience}` : "Optional"}>
-        <p className="-mt-1 text-[13px] text-ink-3">Clinics and hospitals you&apos;ve worked at, including internships. Leave it empty if you&apos;re just starting out.</p>
-        <div className="grid gap-2">
-          {p.experience.map((x, i) => (
-            <div key={i} className="grid gap-2 rounded-xl border border-line bg-[var(--surface)] p-3">
-              <div className="flex items-center gap-2">
-                <Briefcase className="size-5 shrink-0 text-sky-400" strokeWidth={1.75} />
-                <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{[x.role || "Role", x.place].filter(Boolean).join(" · ")}</span>
-                <IconButton label={`Remove ${x.role || "this job"}`} className="size-9" onClick={() => edit({ experience: p.experience.filter((_, j) => j !== i) })}>
-                  <X className="size-4" strokeWidth={1.5} />
-                </IconButton>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <Field label="Role">
-                  <input className={fieldCls} value={x.role} onChange={(ev) => setJob(i, { role: ev.target.value })} maxLength={100} placeholder="e.g. Associate dentist, Intern" />
-                </Field>
-                <Field label="Clinic or hospital">
-                  <input className={fieldCls} value={x.place} onChange={(ev) => setJob(i, { place: ev.target.value })} maxLength={150} />
-                </Field>
-              </div>
-              <div className="grid items-end gap-2 sm:grid-cols-[1fr_110px_110px]">
-                <Field label="City (optional)">
-                  <input className={fieldCls} value={x.city} onChange={(ev) => setJob(i, { city: ev.target.value })} maxLength={80} />
-                </Field>
-                <Field label="From (year)">
-                  <input className={fieldCls} type="number" inputMode="numeric" min={1960} max={thisYear + 1} value={str(x.from)} onChange={(ev) => setJob(i, { from: num(ev.target.value) })} />
-                </Field>
-                <Field label="To (year)">
-                  <input className={fieldCls} type="number" inputMode="numeric" min={1960} max={thisYear + 1} value={x.current ? "" : str(x.to)} disabled={x.current} placeholder={x.current ? "Now" : ""} onChange={(ev) => setJob(i, { to: num(ev.target.value) })} />
-                </Field>
-              </div>
-              <label className="flex w-fit cursor-pointer items-center gap-2.5 text-[14px] text-ink-2">
-                <input type="checkbox" checked={x.current} onChange={(ev) => setJob(i, { current: ev.target.checked, to: null })} className="size-[18px] accent-sky-500" />
-                I work here now
-              </label>
-              <Field label="What you did (optional)">
-                <textarea className={`${fieldCls} h-20 resize-none py-2.5`} value={x.about} onChange={(ev) => setJob(i, { about: ev.target.value })} maxLength={LIMITS.jobAbout} placeholder="e.g. Root canals and crowns; trained new assistants." />
-              </Field>
+            <div className="grid gap-3">
+              {p.experience.map((x, i) => (
+                <div key={i} className="grid gap-3 rounded-2xl border border-line p-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <Briefcase className="size-4" strokeWidth={1.9} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold text-ink">{x.role || "New role"}</span>
+                      <span className="block truncate text-[13px] text-ink-3">
+                        {[x.place, x.from ? `${x.from} – ${x.current ? "now" : (x.to ?? "")}` : ""].filter(Boolean).join(" · ") || "Add the details below"}
+                      </span>
+                    </span>
+                    <IconButton label={`Remove ${x.role || "this job"}`} className="size-9" onClick={() => edit({ experience: p.experience.filter((_, j) => j !== i) })}>
+                      <X className="size-4" strokeWidth={1.5} />
+                    </IconButton>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="Role">
+                      <input className={fieldCls} value={x.role} onChange={(ev) => setJob(i, { role: ev.target.value })} maxLength={100} placeholder="e.g. Associate dentist, Intern" />
+                    </Field>
+                    <Field label="Clinic or hospital">
+                      <input className={fieldCls} value={x.place} onChange={(ev) => setJob(i, { place: ev.target.value })} maxLength={150} />
+                    </Field>
+                  </div>
+                  <div className="grid items-end gap-3 sm:grid-cols-[1fr_110px_110px]">
+                    <Field label="City (optional)">
+                      <input className={fieldCls} value={x.city} onChange={(ev) => setJob(i, { city: ev.target.value })} maxLength={80} />
+                    </Field>
+                    <Field label="From (year)">
+                      <input className={fieldCls} type="number" inputMode="numeric" min={1960} max={thisYear + 1} value={str(x.from)} onChange={(ev) => setJob(i, { from: num(ev.target.value) })} />
+                    </Field>
+                    <Field label="To (year)">
+                      <input className={fieldCls} type="number" inputMode="numeric" min={1960} max={thisYear + 1} value={x.current ? "" : str(x.to)} disabled={x.current} placeholder={x.current ? "Now" : ""} onChange={(ev) => setJob(i, { to: num(ev.target.value) })} />
+                    </Field>
+                  </div>
+                  <label className="flex w-fit cursor-pointer items-center gap-2.5 text-[14px] text-ink-2">
+                    <input type="checkbox" checked={x.current} onChange={(ev) => setJob(i, { current: ev.target.checked, to: null })} className="size-[18px] accent-[var(--accent)]" />
+                    I work here now
+                  </label>
+                  <Field label="What you did (optional)">
+                    <textarea className={`${fieldCls} h-20 resize-none py-2.5`} value={x.about} onChange={(ev) => setJob(i, { about: ev.target.value })} maxLength={LIMITS.jobAbout} placeholder="e.g. Root canals and crowns; trained new assistants." />
+                  </Field>
+                </div>
+              ))}
+              <button type="button" disabled={p.experience.length >= LIMITS.experience} onClick={() => edit({ experience: [...p.experience, newExperience()] })} className={addBtn}>
+                <Plus className="size-4" strokeWidth={1.75} /> Add experience
+              </button>
             </div>
-          ))}
-          <button
-            type="button"
-            disabled={p.experience.length >= LIMITS.experience}
-            onClick={() => edit({ experience: [...p.experience, newExperience()] })}
-            className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-sky-500/60 hover:text-ink disabled:opacity-40"
-          >
-            <Plus className="size-4" strokeWidth={1.75} /> Add experience
-          </button>
-        </div>
-      </Row>
+          </Section>
 
-      <label className="grid gap-2">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="text-[length:calc(15px*var(--ts))] font-semibold text-ink">Memberships and awards</span>
-          <span className="text-[12px] text-ink-3">Optional</span>
-        </span>
-        <textarea
-          className={`${fieldCls} h-24 resize-none py-2.5`}
-          value={p.memberships}
-          onChange={(e) => edit({ memberships: e.target.value })}
-          maxLength={LIMITS.memberships}
-          placeholder="e.g. Member, Indian Dental Association. Best outgoing student, 2018."
-        />
-      </label>
+          <Section id="memberships" title="Memberships and awards" tag={<span className="text-[12.5px] text-ink-3">Optional</span>} text="One per line. Only what you can show proof of.">
+            <textarea
+              aria-label="Memberships and awards"
+              className={`${fieldCls} h-24 resize-none py-3 leading-relaxed`}
+              value={p.memberships}
+              onChange={(e) => edit({ memberships: e.target.value })}
+              maxLength={LIMITS.memberships}
+              placeholder={"e.g. Member, Indian Dental Association\nBest outgoing student, 2018"}
+            />
+          </Section>
 
-      {err && <Notice kind="error">{err}</Notice>}
-      {saved && <Notice kind="success">{DEMO_MODE ? "Public profile saved in this browser." : "Public profile saved."}</Notice>}
+          {err && <Notice kind="error">{err}</Notice>}
+          {saved && <Notice kind="success">{DEMO_MODE ? "Public profile saved in this browser." : "Public profile saved."}</Notice>}
 
-      {/* save bar: stays in reach at the bottom of the screen (above the phone's tab bar) */}
-      <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 flex items-center gap-2 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] p-2 shadow-[0_8px_30px_var(--shadow)] backdrop-blur lg:bottom-4">
-        <button type="button" onClick={() => setPreview(true)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
-          <Eye className="size-4" strokeWidth={1.75} /> Preview<span className="hidden sm:inline">&nbsp;as a patient</span>
-        </button>
-        <div className="ml-auto flex items-center gap-3">
-          {dirty && <span className="hidden text-[12.5px] text-ink-3 sm:inline">Unsaved changes</span>}
-          <button type="button" onClick={save} className={`h-10 whitespace-nowrap rounded-lg px-6 text-[14.5px] font-semibold ${BLUE}`}>
-            Save<span className="hidden sm:inline">&nbsp;public profile</span>
-          </button>
+          {/* save bar: in reach at the bottom of the screen (above the phone's tab bar) while editing the public profile */}
+          <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 flex items-center gap-2 rounded-full border border-line bg-[color-mix(in_srgb,var(--surface)_90%,transparent)] p-1.5 shadow-[0_8px_30px_var(--shadow)] backdrop-blur lg:bottom-4">
+            <button type="button" onClick={() => setPreview(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium text-ink-2 hover:bg-[var(--surface-glass)] hover:text-ink">
+              <Eye className="size-4" strokeWidth={1.75} /> Preview<span className="hidden sm:inline">&nbsp;as a patient</span>
+            </button>
+            <div className="ml-auto flex items-center gap-3">
+              {dirty && <span className="hidden text-[13px] text-ink-3 sm:inline">Unsaved changes</span>}
+              <button type="button" onClick={save} className="h-10 whitespace-nowrap rounded-full bg-[var(--accent)] px-6 text-[14.5px] font-semibold text-white hover:brightness-110">
+                Save<span className="hidden sm:inline">&nbsp;public profile</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -646,6 +657,10 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
       )}
     </div>
   );
+}
+
+function Count({ n }: { n: number }) {
+  return <span className={`text-[12.5px] [font-variant-numeric:tabular-nums] ${n ? "text-ink-2" : "text-ink-3"}`}>{n ? `${n} chosen` : "None yet"}</span>;
 }
 
 function Avatar({ name, photo, size }: { name: string; photo: string | null; size: number }) {
@@ -714,7 +729,7 @@ function PatientView({ me, p }: { me: Me; p: PublicProfile }) {
           <ul className="grid gap-2.5">
             {p.education.map((e, i) => (
               <li key={i} className="flex gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-sky-500/15 text-sky-400">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]">
                   <GraduationCap className="size-5" strokeWidth={1.75} />
                 </span>
                 <span className="text-[14px] leading-snug">

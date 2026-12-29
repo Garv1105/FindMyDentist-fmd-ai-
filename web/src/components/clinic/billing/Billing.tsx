@@ -150,7 +150,7 @@ function RecordPayment({ clinicId, onClose, onSave }: { clinicId: string; onClos
   const [patientId, setPatientId] = useState("");
   const [filled, setFilled] = useState(false);
   const [amount, setAmount] = useState("");
-  const [mode, setMode] = useState<Mode>("UPI");
+  const [mode, setMode] = useState<Mode | null>(null); // tapped every time, so cash is never filed as UPI
   const [discount, setDiscount] = useState("");
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -178,6 +178,7 @@ function RecordPayment({ clinicId, onClose, onSave }: { clinicId: string; onClos
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!mode) return setError("Choose how the patient paid.");
     try {
       const off = Number(discount) || 0;
       await onSave({ name, phone, patientId, amountInr: Number(amount), mode, ...(off ? { discountInr: off, discountReason: reason === "Other" ? (note.trim() ? `Other: ${note.trim()}` : "") : reason } : {}) });
@@ -188,7 +189,7 @@ function RecordPayment({ clinicId, onClose, onSave }: { clinicId: string; onClos
   const autoCls = filled ? "!border-[color-mix(in_srgb,var(--accent)_55%,transparent)]" : "";
 
   return (
-    <Sheet title="Record a payment" onClose={onClose}>
+    <Sheet title="Record a payment" onClose={onClose} dirty={!!name.trim() || !!amount}>
       <form onSubmit={submit} className="flex flex-col gap-3.5">
         <Field label="Patient name">
           <input
@@ -350,7 +351,7 @@ export function Billing() {
 
   return (
     <div className="flex flex-col gap-4">
-      {summary && (
+      {isOwner && summary && (
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {(
             [

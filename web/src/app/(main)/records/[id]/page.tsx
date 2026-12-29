@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fresh } from "@/components/app/Fresh";
 import { RecordPage } from "@/components/main/records/Records";
+import { LiveRecord } from "@/components/main/records/live/LiveRecords";
+import { DEMO_MODE } from "@/toggle";
 
 export const metadata: Metadata = {
   title: "Record · FMD",
@@ -12,7 +14,7 @@ export const instant = false;
 export default function Page() {
   return (
     <Fresh>
-      <RecordPage />
+      {DEMO_MODE ? <RecordPage /> : <LiveRecord />}
     </Fresh>
   );
 }

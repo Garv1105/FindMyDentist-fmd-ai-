@@ -1,10 +1,9 @@
 """Crop and encode render_hero_turn.cjs's frames for the site: every frame cropped to the area the mascot covers at any
-angle (the rest of the 1.7 : 1 canvas is empty), WebP q92 with lossless-quality alpha → web/public/models/hero-turn/NNN.webp.
+angle (the rest of the 1.7 : 1 canvas is empty), WebP q75 (the resting frame q92) → web/public/models/hero-turn/NNN.webp.
 
     python3 model/blender/tripo/hero_turn.py FRAMES_DIR
 
-q92: PSNR ≈ 47 dB over the hero's navy against the lossless frames (visually identical, eyes and brows included),
-~60 KB a frame. Prints the crop as fractions of the canvas: copy it into CROP in web/src/components/hero/HeroTurn.tsx.
+q75: PSNR 44 dB against q92 at a phone's size (no visible difference), ~33 KB a frame. Prints the crop as fractions of the canvas: copy it into CROP in web/src/components/hero/HeroTurn.tsx.
 """
 import glob
 import os
@@ -25,7 +24,7 @@ box = (max(0, box[0] - pad), max(0, box[1] - pad), min(W, box[2] + pad), min(H, 
 total = 0
 for i, f in enumerate(frames):
     dst = os.path.join(out, f"{i:03d}.webp")
-    Image.open(f).crop(box).save(dst, "WEBP", quality=92, alpha_quality=100, method=6)
+    Image.open(f).crop(box).save(dst, "WEBP", quality=92 if i == 0 else 75, alpha_quality=100 if i == 0 else 80, method=6)
     total += os.path.getsize(dst)
 print(f"{len(frames)} frames, {box[2] - box[0]}x{box[3] - box[1]}, {total / 1e6:.1f} MB")
 print(f"CROP = {{ l: {box[0]} / {W}, t: {box[1]} / {H}, w: {box[2] - box[0]} / {W}, h: {box[3] - box[1]} / {H} }}")

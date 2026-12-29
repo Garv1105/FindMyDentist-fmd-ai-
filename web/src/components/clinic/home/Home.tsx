@@ -11,7 +11,7 @@ import { Kpis, type Trends } from "./Kpis";
 import { NextAppointments } from "./NextAppointments";
 
 /** Skeleton panels the size of the real ones, so nothing jumps when data arrives. */
-function Loading() {
+export function HomeLoading() {
   return (
     <div className="flex flex-col gap-4" aria-busy aria-label="Loading">
       <Panel className="h-[420px] motion-safe:animate-pulse" />
@@ -81,7 +81,7 @@ export function Home({ seed }: { seed?: { key: string; home: ClinicHome; bills: 
         <Empty title="This day couldn't be loaded" hint="Try another date or branch, or reload the page." />
       </Panel>
     );
-  if (!home || key !== want) return <Loading />;
+  if (!home || key !== want) return <HomeLoading />;
 
   return (
     <div className="flex flex-col gap-4">

@@ -7,6 +7,7 @@ import Link from "@/components/Link";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SPECIALTIES } from "@/lib/catalog";
 import { Container, Reveal, SectionHeader } from "../ui";
+import { APPS } from "./Ecosystem";
 import { Atmosphere } from "./LowerWorld";
 
 // Only routes that exist: Scholar access is part of the student membership (sign-in), there is no Scholar page yet.
@@ -172,7 +173,24 @@ function ScholarWindow() {
   );
 }
 
-function Copy({ p: { icon: Icon, tag, name, body, points, cta } }: { p: Product }) {
+/** phones: the Ecosystem section's modules, shown inside the product they belong to (that section is hidden there) */
+function Modules({ app }: { app: (typeof APPS)[number] }) {
+  return (
+    <ul className="relative mt-5 grid gap-2.5 md:hidden">
+      {app.modules.map(({ icon: Icon, name, body }) => (
+        <li key={name} className="flex items-start gap-3 rounded-2xl border border-[var(--fmd-border)] bg-white/[0.02] p-3">
+          <Icon className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden />
+          <span className="min-w-0 text-[13px] leading-snug text-ink-3">
+            <span className="block font-medium text-ink-2">{name}</span>
+            {body}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Copy({ p: { icon: Icon, tag, name, body, points, cta }, app }: { p: Product; app?: (typeof APPS)[number] }) {
   return (
     <>
       <span className="icon-tile relative size-11">
@@ -189,6 +207,7 @@ function Copy({ p: { icon: Icon, tag, name, body, points, cta } }: { p: Product 
           </li>
         ))}
       </ul>
+      {app && <Modules app={app} />}
       <Link href={cta.href} className="group relative mt-7 inline-flex w-fit items-center gap-2 text-[13.5px] text-ink-2 transition-colors hover:text-ink">
         {cta.label} <ArrowRight className="arrow-nudge size-4" strokeWidth={1.5} />
       </Link>
@@ -272,7 +291,7 @@ function NexusLayer({ at, product, side: s, children }: { at: -1 | 0 | 1; produc
       <motion.article
         inert={!on}
         aria-hidden={!on}
-        className="absolute top-[58%] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-white/10 bg-white/[0.02] p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_30px_60px_-30px_rgb(0_0_0/0.8)] backdrop-blur-xl"
+        className="absolute top-[58%] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-white/10 bg-[rgb(16_19_30/0.93)] p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_30px_60px_-30px_rgb(0_0_0/0.8)]"
         style={zone(-s)}
         initial={false}
         animate={{ opacity: device.opacity, x: cardX }}
@@ -322,9 +341,9 @@ function Nexus() {
           <div className="absolute inset-x-[8%] bottom-0 h-[14%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(147_197_253/0.45),rgb(59_130_246/0.18)_55%,transparent)] shadow-[0_0_60px_rgb(59_130_246/0.25)]" />
           <div className="absolute inset-x-[16%] bottom-[3%] h-[8%] rounded-[50%] border border-blue-300/40" />
           <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgb(59_130_246/0.2),transparent_68%)]" />
-          <motion.div className="absolute inset-0" animate={{ y: [0, -12, 0] }} transition={{ duration: 5.5, ease: "easeInOut", repeat: Infinity }}>
+          <div className="fmd-bob absolute inset-0">
             <MascotArt src="/img/mascots/mascot-guide-1024.webp" sizes="400px" />
-          </motion.div>
+          </div>
         </div>
 
         <NexusLayer at={at(0)} side={-1} product={main}>
@@ -372,44 +391,47 @@ export default function Products() {
   );
 }
 
-/** The showcase: the patient app full width, the two professional products side by side. */
+/** The showcase: the patient app full width, the two professional products side by side. Phones: one swipe row. */
 function Bento() {
   const [main, clinics, students] = PRODUCTS;
+  const [one, scholar, clinicOs] = APPS;
+  const item = "max-md:w-[86%] max-md:shrink-0 max-md:snap-center";
   return (
     <>
       <Container>
         <SectionHeader center {...HEADER} />
 
-        <Reveal>
-          <article id={main.id} className={`${panel} fmd-surface-raised md:flex-row md:items-center md:justify-between md:gap-10 md:pb-0`}>
-            <div aria-hidden className="pointer-events-none absolute -right-24 top-0 size-[420px] rounded-full bg-[radial-gradient(closest-side,var(--fmd-glow-strong),transparent)]" />
-            <div className="relative md:pb-9">
-              <Copy p={main} />
-            </div>
-            {/* the phone rises out of the panel's bottom edge. The panel clips ~100px of it, which would otherwise slice through a
-                list row; instead the lower screen dissolves into the edge (fade 64% → 80% of the phone's ~414px), keeping the
-                search, specialties and Ask FMD AI card whole */}
-            <div aria-hidden className="relative mx-auto -mb-28 mt-10 shrink-0 [mask-image:linear-gradient(180deg,#000_64%,transparent_80%)] md:mx-0 md:-mb-24 md:mr-6 md:mt-0 md:pt-2">
-              <Phone />
-            </div>
-          </article>
-        </Reveal>
-
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <Reveal delay={0.06}>
-            <article id={clinics.id} className={`${panel} fmd-surface`}>
-              <Copy p={clinics} />
-              <Scene mascot="/img/mascots/mascot-laptop-1024.webp">
-                <ClinicWindow />
-              </Scene>
+        <div className="no-scrollbar max-md:-mx-4 max-md:[&_[data-reveal]]:!opacity-100 max-md:[&_[data-reveal]]:![transform:none] max-md:flex max-md:snap-x max-md:snap-mandatory max-md:gap-3 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 md:grid md:gap-4 lg:grid-cols-2">
+          <Reveal className={`${item} lg:col-span-2`}>
+            <article id={main.id} className={`${panel} fmd-surface-raised md:flex-row md:items-center md:justify-between md:gap-10 md:pb-0`}>
+              <div aria-hidden className="pointer-events-none absolute -right-24 top-0 size-[420px] rounded-full bg-[radial-gradient(closest-side,var(--fmd-glow-strong),transparent)]" />
+              <div className="relative md:pb-9">
+                <Copy p={main} app={one} />
+              </div>
+              {/* the phone rises out of the panel's bottom edge; its lower screen dissolves into the edge (phones: no mock-up) */}
+              <div aria-hidden className="relative mx-auto -mb-28 mt-10 shrink-0 [mask-image:linear-gradient(180deg,#000_64%,transparent_80%)] max-md:hidden md:mx-0 md:-mb-24 md:mr-6 md:mt-0 md:pt-2">
+                <Phone />
+              </div>
             </article>
           </Reveal>
-          <Reveal delay={0.12}>
+          <Reveal className={item}>
+            <article id={clinics.id} className={`${panel} fmd-surface`}>
+              <Copy p={clinics} app={clinicOs} />
+              <div className="max-md:hidden">
+                <Scene mascot="/img/mascots/mascot-laptop-1024.webp">
+                  <ClinicWindow />
+                </Scene>
+              </div>
+            </article>
+          </Reveal>
+          <Reveal className={item}>
             <article id={students.id} className={`${panel} fmd-surface`}>
-              <Copy p={students} />
-              <Scene mascot="/img/mascots/mascot-scholar-1024.webp">
-                <ScholarWindow />
-              </Scene>
+              <Copy p={students} app={scholar} />
+              <div className="max-md:hidden">
+                <Scene mascot="/img/mascots/mascot-scholar-1024.webp">
+                  <ScholarWindow />
+                </Scene>
+              </div>
             </article>
           </Reveal>
         </div>

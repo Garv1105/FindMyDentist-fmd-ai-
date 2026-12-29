@@ -14,12 +14,15 @@ const stepOf = (a: Appointment) => ({ booked: 0, unconfirmed: 0, confirmed: 1, c
 
 /** What can happen next to an appointment, given where it is now (PRD 6.4 lifecycle). */
 function nextActions(a: Appointment): [StatusAction, string][] {
+  // check-in is for someone at the desk today, not a future booking
+  const today = a.start.slice(0, 10) === new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  const checkIn: [StatusAction, string][] = today ? [["check_in", "Check in"]] : [];
   switch (a.status) {
     case "booked":
     case "unconfirmed":
-      return [["confirm", "Mark confirmed"], ["check_in", "Check in"]];
+      return [["confirm", "Mark confirmed"], ...checkIn];
     case "confirmed":
-      return [["check_in", "Check in"]];
+      return checkIn;
     case "checked_in":
       return [["complete", "Mark done"]];
     default:
@@ -119,7 +122,7 @@ export function ApptSheet({ appt, clinicId, base, onClose, onChanged }: { appt: 
               No-show
             </Button>
           )}
-          {confirmCancel ? (
+          {current.status === "checked_in" ? null : confirmCancel ? (
             <Button variant="secondary" className="!border-[var(--tone-bad)] !text-[var(--tone-bad)]" onClick={() => act("cancel")}>
               Yes, cancel it
             </Button>
@@ -173,7 +176,7 @@ export function BookSheet({ clinicId, draft, onClose, onBooked }: { clinicId: st
   };
 
   return (
-    <Sheet title="New appointment" onClose={onClose}>
+    <Sheet title="New appointment" onClose={onClose} dirty={name.trim() !== (draft.patientName ?? "")}>
       <form onSubmit={submit} className="flex flex-col gap-3.5">
         <Field label="Patient">
           <input className={fieldCls} list="fmd-patients" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name of an existing or new patient" autoComplete="off" />

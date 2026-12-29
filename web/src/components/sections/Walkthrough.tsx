@@ -229,21 +229,75 @@ const nodeFrac = (i: number) => PATH.frac(NODE_X[i]);
 /*
  * The swell: the line itself brightening and thickening as a slow wave of light passes through it, like a sound wave
  * along a string; nothing rides on it. Two copies of the line, a touch brighter and a touch thicker, are each seen
- * only through a soft band (a bell-shaped gradient) that drifts left to right (.wt-swell, ~8s a pass). The thicker
+ * only through a soft band (a bell-shaped gradient) that drifts left to right (Swell, 8s a pass). The thicker
  * copy's band is the narrower, so the swell is fullest at its centre and thins to nothing at its ends; a wide faint
  * copy under them is its glow. Two swells run half a pass apart (PHASES, seconds), so the line is never still for
  * long. All sit under the end fade, so each surfaces out of the dark and goes back into it.
  */
 const SWELL = [
-  { band: 340, w: 18, c: "#60A5FA", o: 0.42 },
-  { band: 260, w: 9, c: "#93C5FD", o: 0.6 },
-  { band: 130, w: 5.8, c: "#DBEAFE", o: 0.95 },
-  { band: 220, w: 3.8, c: "#FFFFFF", o: 1 },
+  { band: 340, w: 18, c: "96 165 250", o: 0.42 },
+  { band: 260, w: 9, c: "147 197 253", o: 0.6 },
+  { band: 130, w: 5.8, c: "219 234 254", o: 0.95 },
+  { band: 220, w: 3.8, c: "255 255 255", o: 1 },
 ];
 const PHASES = [0, 4];
-const swells = PHASES.flatMap((ph) => SWELL.map((s) => ({ ...s, ph, id: `${s.band}-${ph}`, delay: { animationDelay: `${1 - ph}s` } })));
 // bell-shaped opacity profile across a band (left edge → right edge)
 const BELL = [0, 0.06, 0.25, 0.6, 1, 0.6, 0.25, 0.06, 0];
+const PASS = 8; // seconds from one end to the other
+
+/**
+ * The swell, drawn on a canvas laid over the line: eight strokes with a moving gradient. It was an SVG with eight
+ * animated masks, which the browser had to lay out and repaint whole on every frame (half the page's frame rate).
+ * Runs only while on screen.
+ */
+function Swell() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const inView = useInView(ref);
+  useEffect(() => {
+    const el = ref.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx || !inView) return;
+    let raf = 0;
+    let w = 0;
+    let narrow = false;
+    let line = new Path2D();
+    const size = () => {
+      const h = el.clientHeight;
+      const dpr = Math.min(devicePixelRatio, 2);
+      w = el.clientWidth;
+      narrow = !matchMedia("(min-width: 768px)").matches;
+      el.width = w * dpr;
+      el.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      line = new Path2D();
+      line.addPath(new Path2D(narrow ? MPATH.d : PATH.d), new DOMMatrix([w / (narrow ? MW : W), 0, 0, h / (narrow ? MH : H), 0, 0]));
+    };
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      const k = w / W;
+      ctx.clearRect(0, 0, el.width, el.height);
+      for (const ph of PHASES) {
+        const t = (now / 1000 + ph) % PASS;
+        const x = (-360 + 1960 * (0.5 - 0.5 * Math.cos((Math.PI * t) / PASS))) * k; // eases in and out, like a breath
+        for (const s of SWELL) {
+          const g = ctx.createLinearGradient(x - (s.band / 2) * k, 0, x + (s.band / 2) * k, 0);
+          BELL.forEach((o, i) => g.addColorStop(i / (BELL.length - 1), `rgb(${s.c} / ${(o * s.o).toFixed(3)})`));
+          ctx.strokeStyle = g;
+          ctx.lineWidth = narrow ? Math.min(s.w * 0.8, 6) : s.w * k;
+          ctx.stroke(line);
+        }
+      }
+    };
+    size();
+    raf = requestAnimationFrame(draw);
+    addEventListener("resize", size);
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", size);
+    };
+  }, [inView]);
+  return <canvas ref={ref} aria-hidden className="absolute inset-0 size-full md:[mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]" />;
+}
 
 // the guide's pose for each step in the panel: existing transparent artwork only (typing the question, explaining,
 // reading up, holding the pin, setting off, keeping the records)
@@ -262,10 +316,6 @@ export default function Walkthrough() {
   const [active, select] = useState(0);
   const step = STEPS[active];
   const reduced = useReducedMotion();
-  // the wave's swells run only near the screen: an SVG mask animation re-lays out and repaints every frame, on screen
-  // or not (phones dropped to ~28 fps); paused off screen, they carry on from where they were
-  const wave = useRef<HTMLDivElement>(null);
-  const waveNear = useInView(wave, { margin: "200px 0px" });
 
   // the nav's "Treatments" link lands here: open the Explore step
   useEffect(() => {
@@ -290,12 +340,12 @@ export default function Walkthrough() {
                 One place to understand a concern, explore treatment and find a dentist. Pick a step to see how it works.
               </p>
             </Reveal>
-            <Reveal delay={0.15} className="xl:hidden">
+            <Reveal className="xl:hidden">
               <QuestionStream />
             </Reveal>
           </div>
 
-          <Reveal delay={0.1} className="mt-8 lg:mt-6 xl:absolute xl:inset-0 xl:mt-0">
+          <Reveal className="mt-8 lg:mt-6 xl:absolute xl:inset-0 xl:mt-0">
             <Scene s={NARROW} className="mx-auto max-w-[540px] xl:hidden" />
             <Scene s={WIDE} className="hidden xl:block">
               {/* fixed width: an absolute box with none shrinks to fit and squeezed the cards into columns */}
@@ -307,7 +357,7 @@ export default function Walkthrough() {
         </div>
 
         {/* the six steps on the wave */}
-        <div ref={wave} className={`relative mt-10 pb-14 md:mt-12 md:pb-[88px] ${waveNear ? "" : "wt-paused"}`}>
+        <div className="relative mt-10 pb-14 md:mt-12 md:pb-[88px]">
           <div className="relative h-16 md:h-auto md:aspect-[var(--wt-ar)]" style={{ ["--wt-ar" as string]: `${W} / ${H}` }}>
             <svg aria-hidden className="absolute inset-0 hidden size-full overflow-visible md:block" viewBox={`0 0 ${W} ${H}`} fill="none">
               <defs>
@@ -335,16 +385,6 @@ export default function Walkthrough() {
                 <filter id="wt-glow" x={X0} y={-60} width={X1 - X0} height={H + 120} filterUnits="userSpaceOnUse">
                   <feGaussianBlur stdDeviation="5" />
                 </filter>
-                <linearGradient id="wt-bell">
-                  {BELL.map((o, i) => (
-                    <stop key={i} offset={i / (BELL.length - 1)} stopColor="#fff" stopOpacity={o} />
-                  ))}
-                </linearGradient>
-                {swells.map((s) => (
-                  <mask key={s.id} id={`wt-swell-${s.id}`} maskUnits="userSpaceOnUse" x={X0} y={-60} width={X1 - X0} height={H + 120}>
-                    <rect className="wt-swell" style={s.delay} x={-s.band / 2} y={-60} width={s.band} height={H + 120} fill="url(#wt-bell)" />
-                  </mask>
-                ))}
               </defs>
               <g mask="url(#wt-fade)">
                 <path d={PATH.d} stroke="#3B82F6" strokeOpacity={0.425} strokeWidth={8} filter="url(#wt-glow)" />
@@ -381,12 +421,9 @@ export default function Walkthrough() {
                 />
                 {/* a fine highlight along the top of the line: the sharp edge */}
                 <path d={PATH.d} stroke="#DBEAFE" strokeOpacity={0.35} strokeWidth={0.75} transform="translate(0 -0.6)" />
-                {/* the swell passing through the line (see SWELL); reduced motion parks the bands off the line, unseen */}
-                {swells.map((s) => (
-                  <path key={s.id} d={PATH.d} stroke={s.c} strokeOpacity={s.o} strokeWidth={s.w} mask={`url(#wt-swell-${s.id})`} />
-                ))}
               </g>
             </svg>
+            {!reduced && <Swell />}
             {/* below md: the same wave in a strip; it stretches to the width, the strokes don't */}
             <svg aria-hidden className="absolute inset-0 size-full md:hidden" viewBox={`0 0 ${MW} ${MH}`} preserveAspectRatio="none" fill="none">
               <defs>
@@ -399,28 +436,6 @@ export default function Walkthrough() {
               </defs>
               <path d={MPATH.d} stroke="url(#wt-mfade)" strokeOpacity={0.25} strokeWidth={6} vectorEffect="non-scaling-stroke" />
               <path d={MPATH.d} stroke="url(#wt-mfade)" strokeWidth={1.9} vectorEffect="non-scaling-stroke" />
-              {/* the same swell, its bands scaled to the strip (600 units across) */}
-              {swells.map((s) => (
-                <mask key={s.id} id={`wt-mswell-${s.id}`} maskUnits="userSpaceOnUse" x={0} y={0} width={MW} height={MH}>
-                  <rect className="wt-swell-m" style={s.delay} x={-s.band / 4} y={0} width={s.band / 2} height={MH} fill="url(#wt-bell-m)" />
-                </mask>
-              ))}
-              <linearGradient id="wt-bell-m">
-                {BELL.map((o, i) => (
-                  <stop key={i} offset={i / (BELL.length - 1)} stopColor="#fff" stopOpacity={o} />
-                ))}
-              </linearGradient>
-              {swells.map((s) => (
-                <path
-                  key={s.id}
-                  d={MPATH.d}
-                  stroke={s.c}
-                  strokeOpacity={s.o}
-                  strokeWidth={Math.min(s.w * 0.8, 6)}
-                  vectorEffect="non-scaling-stroke"
-                  mask={`url(#wt-mswell-${s.id})`}
-                />
-              ))}
             </svg>
 
             {/* a tablist, so arrow keys and screen readers work like any tab set; each tab centred on its node */}

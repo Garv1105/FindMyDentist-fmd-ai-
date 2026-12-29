@@ -73,7 +73,7 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
       <nav
-        className={`nav-matte mx-auto flex max-w-[1280px] items-center justify-between gap-4 rounded-full pl-5 pr-2 transition-[height,background-color,box-shadow] duration-500 ${
+        className={`nav-matte mx-auto flex max-w-[1280px] items-center justify-between lg:w-[90%] lg:max-w-[1152px] gap-4 rounded-full pl-5 pr-2 transition-[height,background-color,box-shadow] duration-500 ${
           scrolled ? "h-[58px] !bg-[color-mix(in_srgb,var(--surface)_80%,transparent)]" : "h-[64px]"
         }`}
       >
@@ -116,14 +116,15 @@ export default function Navbar() {
           })}
         </ul>
         <div className="flex items-center gap-1.5">
-          {/* desktop: Log in or the account avatar; below that, Join Waitlist stays and everything else is in the ☰ sidebar */}
+          {/* desktop: Log in or the account avatar; below that, Find a dentist stays and everything else is in the ☰ sidebar */}
           {SHOW_ACCOUNT && (
             <span data-staging className="hidden xl:block">
               <AccountMenu />
             </span>
           )}
-          <Link href="/#coming-soon" className="btn-primary cta-pulse h-11 gap-1.5 whitespace-nowrap pl-5 pr-4 text-[13.5px]">
-            Join the waitlist<ArrowRight className="cta-arrow size-4" strokeWidth={2} />
+          {/* the main action is finding a dentist; the waitlist lives in Coming soon and the footer */}
+          <Link href="/dentists" className="btn-primary h-11 gap-1.5 whitespace-nowrap pl-5 pr-4 text-[13.5px]">
+            Find a dentist<ArrowRight className="cta-arrow size-4" strokeWidth={2} />
           </Link>
           <MobileMenu sections={LINKS} account={SHOW_ACCOUNT} className="xl:hidden" />
         </div>

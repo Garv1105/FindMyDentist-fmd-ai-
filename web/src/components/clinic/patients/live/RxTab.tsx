@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, FileSignature, Pill, Plus, Printer, Trash2 } from "lucide-react";
+import { AlertTriangle, BookmarkPlus, FileSignature, Pill, Plus, Printer, Trash2, X } from "lucide-react";
 import { useDeferredValue, useEffect, useState } from "react";
 import { Button, Empty, IconButton, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { patients, shortDate, type Conflict, type Rx, type RxItem, type S } from "@/lib/api/patients";
+import { useClinic } from "../../Shell";
 import { ErrorLine, h3, row, sub, useLoad, useRun } from "./ui";
 
 const TIMING: Record<NonNullable<RxItem["timing"]>, string> = { after_food: "After food", before_food: "Before food", any: "Any time" };
@@ -110,7 +111,10 @@ export function RxTab({ clinicId, patientId, say }: { clinicId: string; patientI
   );
 }
 
-function WriteRx({ clinicId, patientId, templates, doses, onClose, onSaved }: { clinicId: string; patientId: string; templates: S["RxTemplateRead"][]; doses: string[]; onClose: () => void; onSaved: (rx: Rx) => void }) {
+function WriteRx({ clinicId, patientId, templates: initial, doses, onClose, onSaved }: { clinicId: string; patientId: string; templates: S["RxTemplateRead"][]; doses: string[]; onClose: () => void; onSaved: (rx: Rx) => void }) {
+  const isOwner = useClinic().user.role === "clinic_owner";
+  const [templates, setTemplates] = useState(initial);
+  const [saving, setSaving] = useState<{ name: string; shared: boolean } | null>(null);
   const [items, setItems] = useState<RxItem[]>([]);
   const [diagnosis, setDiagnosis] = useState("");
   const [advice, setAdvice] = useState("");
@@ -148,14 +152,21 @@ function WriteRx({ clinicId, patientId, templates, doses, onClose, onSaved }: { 
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[13px] text-ink-3">Templates</span>
             {templates.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => (setItems(t.items.map((x) => ({ ...x }))), t.advice && setAdvice(t.advice), setConflicts(null))}
-                className="rounded-full border border-line px-3 py-1 text-[13.5px] text-ink-2 hover:border-[var(--accent)] hover:text-ink"
-              >
-                {t.name}
-              </button>
+              <span key={t.id} className="inline-flex items-center rounded-full border border-line text-[13.5px] text-ink-2 hover:border-[var(--accent)]">
+                <button type="button" title={t.shared ? "Clinic-wide template" : "Your template"} onClick={() => (setItems(t.items.map((x) => ({ ...x }))), t.advice && setAdvice(t.advice), setConflicts(null))} className="py-1 pl-3 pr-2 hover:text-ink">
+                  {t.name}
+                </button>
+                {(t.mine || (t.shared && isOwner)) && (
+                  <button
+                    type="button"
+                    aria-label={`Remove template ${t.name}`}
+                    onClick={() => void run(async () => (await patients.rxTemplateRemove(clinicId, t.id), setTemplates((l) => l.filter((x) => x.id !== t.id))))}
+                    className="grid size-6 place-items-center rounded-full pr-1 text-ink-3 hover:text-ink"
+                  >
+                    <X className="size-3.5" strokeWidth={2} />
+                  </button>
+                )}
+              </span>
             ))}
           </div>
         )}
@@ -215,11 +226,46 @@ function WriteRx({ clinicId, patientId, templates, doses, onClose, onSaved }: { 
             </Field>
           </div>
         )}
+        {saving && (
+          <div className="flex flex-wrap items-end gap-2 rounded-2xl border border-line p-3">
+            <div className="min-w-48 flex-1">
+              <Field label="Template name">
+                <input className={`${fieldCls} h-9`} maxLength={80} value={saving.name} onChange={(e) => setSaving({ ...saving, name: e.target.value })} placeholder="e.g. After extraction" />
+              </Field>
+            </div>
+            {isOwner && (
+              <label className="flex h-9 items-center gap-2 text-[14px] text-ink-2">
+                <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={saving.shared} onChange={(e) => setSaving({ ...saving, shared: e.target.checked })} /> Whole clinic
+              </label>
+            )}
+            <Button
+              size="sm"
+              disabled={busy || saving.name.trim().length < 2}
+              onClick={() =>
+                void run(async () => {
+                  const t = await patients.rxTemplateSave(clinicId, { name: saving.name.trim(), items, advice: advice.trim() || null, shared: saving.shared });
+                  setTemplates((l) => [...l, t]);
+                  setSaving(null);
+                })
+              }
+            >
+              Save template
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => setSaving(null)}>
+              Cancel
+            </Button>
+          </div>
+        )}
         <ErrorLine>{err}</ErrorLine>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={() => void save()} disabled={busy}>
             {busy ? "Checking…" : conflicts?.length ? "Prescribe anyway" : "Check and save"}
           </Button>
+          {items.length > 0 && !saving && (
+            <Button variant="secondary" onClick={() => setSaving({ name: "", shared: false })}>
+              <BookmarkPlus className="size-4" strokeWidth={1.75} /> Save as template
+            </Button>
+          )}
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>

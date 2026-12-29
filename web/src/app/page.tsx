@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DiscoveryProvider } from "@/components/discovery";
 import Hero from "@/components/hero/Hero";
 import HomeTheme from "@/components/HomeTheme";
-import ModelPreloader from "@/components/ModelPreloader";
+import OffscreenPause from "@/components/OffscreenPause";
 import { TabBar } from "@/components/main/MainShell";
 import Navbar from "@/components/nav/Navbar";
 import AiFeatures from "@/components/sections/AiFeatures";
@@ -31,9 +31,9 @@ export default function Home() {
   return (
     <DiscoveryProvider>
       <HomeTheme />
-      <ModelPreloader />
+      <OffscreenPause />
       <Navbar />
-      <main>
+      <main className="no-glass">
         <Hero /> {/* 01 */}
         <Ribbon /> {/* 02 */}
         <LowerWorld>

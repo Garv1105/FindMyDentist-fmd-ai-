@@ -135,7 +135,7 @@ export function PatientList() {
       {dupes.map(([a, b]) => (
         <div key={`${a.id}-${b.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--tone-warn)_40%,transparent)] bg-[color-mix(in_srgb,var(--tone-warn)_7%,transparent)] px-4 py-3 text-[14.5px] text-ink-2">
           <Tag tone="warn">Possible duplicate</Tag>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 grow basis-[220px]">
             <b className="font-medium text-ink">{a.name}</b> and <b className="font-medium text-ink">{b.name}</b> share a phone number and date of birth.
           </span>
           <Link href={`${base}/patients/${b.id}`} className="rounded-full border border-line-strong px-3.5 py-1.5 text-[14px] text-ink hover:border-[var(--accent)]">

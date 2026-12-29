@@ -18,7 +18,7 @@ function Item({ f, clinicId, onChange }: { f: FollowUp; clinicId: string; onChan
         aria-checked={f.done}
         aria-label={f.title}
         onClick={async () => onChange(await toggleFollowUp(clinicId, f.id))}
-        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-[1.5px] ${f.done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--button-primary-fg)]" : "border-line-strong"}`}
+        className={`tap mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-[1.5px] ${f.done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--button-primary-fg)]" : "border-line-strong"}`}
       >
         {f.done && <Check className="size-3.5" strokeWidth={2.5} />}
       </button>

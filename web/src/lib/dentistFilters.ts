@@ -13,7 +13,7 @@ export function parseFilters(p: URLSearchParams): Filters {
     specialty: p.get("specialty") ?? undefined,
     service: p.get("service") ?? undefined,
     language: p.get("language") ?? undefined,
-    available: pick(p.get("available"), ["today", "week"]),
+    available: pick(p.get("available"), ["now", "today", "week"]),
     fee_max: num(p.get("fee")),
     gender: pick(p.get("gender"), ["female", "male"]),
     sort: pick(p.get("sort"), ["relevance", "distance", "soonest"]),

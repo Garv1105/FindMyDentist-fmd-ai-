@@ -11,7 +11,7 @@ export default function LowerWorld({ children }: { children: ReactNode }) {
     <div className="fmd-world relative isolate pb-10">
       <div
         aria-hidden
-        className="fmd-depth pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,transparent,#000_2%,#000_98%,transparent)]"
+        className="fmd-depth pointer-events-none absolute inset-0 -z-10"
       />
       {children}
     </div>

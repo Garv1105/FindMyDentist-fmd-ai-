@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button, IconButton, Tag } from "@/components/app/kit";
 import { Field, fieldCls } from "@/components/app/Sheet";
+import { Select } from "@/components/app/Select";
 import { useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
 import { account, type Me } from "@/lib/fmd";
@@ -14,6 +15,8 @@ import { authChanged, useCouncils } from "@/lib/me";
 const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp";
 const thisYear = new Date().getFullYear();
+/** where the ID check was started from: the partner always sends people back to /account/dentist */
+const RETURN = "fmd-verify-return";
 
 /**
  * "Get verified" on the FastAPI backend (/me/verification): the registration and its certificate, every degree with
@@ -34,9 +37,12 @@ export function LiveVerification({ me, onChange }: { me: Me; onChange: () => voi
   );
   useEffect(() => {
     verification.state().then(setS, (e: Error) => setErr(e.message));
-    // back from the identity provider (?kyc=done): fetch its result once
+    // back from the identity provider (?kyc=done): fetch its result once, on the page the check was started from
     if (query.get("kyc") && !back.current) {
       back.current = true;
+      const from = sessionStorage.getItem(RETURN);
+      sessionStorage.removeItem(RETURN);
+      if (from?.startsWith("/") && from.split("?")[0] !== window.location.pathname) return window.location.replace(`${from}${from.includes("?") ? "&" : "?"}kyc=done`);
       verification.refreshIdentity().then(setS, () => undefined);
     }
   }, [query, setErr]);
@@ -97,7 +103,7 @@ function Header({ stage, status }: { stage: ReturnType<typeof caseStage>; status
           ? { tone: "bg-amber-500/15 text-amber-400", tag: <Tag tone="warn">More information needed</Tag>, text: "Add what FMD asked for below, then send it again." }
           : stage === "rejected"
             ? { tone: "bg-rose-500/15 text-rose-400", tag: <Tag tone="bad">Not approved</Tag>, text: "This check was closed without the badge." }
-            : { tone: "bg-sky-500/15 text-sky-400", tag: <Tag tone="bad">Not verified</Tag>, text: "Four short steps, about 10 minutes. Your progress is saved as you go." };
+            : { tone: "bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]", tag: <Tag tone="bad">Not verified</Tag>, text: "Four short steps, about 10 minutes. Your progress is saved as you go." };
   return (
     <div className="flex flex-wrap items-start gap-3">
       <span className={`grid size-11 shrink-0 place-items-center rounded-full ${look.tone}`}>
@@ -118,7 +124,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
     <fieldset className="grid gap-3 border-t border-line pt-5">
       <legend className="contents">
         <span className="flex items-center gap-2.5">
-          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-sky-500 text-white"}`}>
+          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-[var(--accent)] text-white"}`}>
             {done ? <Check className="size-4" strokeWidth={3} aria-label="Done" /> : n}
           </span>
           <span className="text-[length:calc(16px*var(--ts))] font-semibold text-ink">{title}</span>
@@ -171,16 +177,13 @@ function Registration({ me, s, editable, done, run, busy, apply }: StepProps & {
     <Step n={1} title="Your council registration" done={done}>
       <p className="-mt-1 text-[13px] text-ink-3">Patients only see a &ldquo;Registration verified&rdquo; badge after FMD confirms this with your State Dental Council.</p>
       <Field label="State Dental Council">
-        <select className={`${fieldCls} h-11`} value={f.council} disabled={!editable} onChange={(e) => set("council", e.target.value)}>
-          <option value="" disabled>
-            {councils.list.length ? "Choose the council you're registered with" : "Loading councils…"}
-          </option>
-          {councils.list.map((x) => (
-            <option key={x.code} value={x.code}>
-              {x.name}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={f.council}
+          disabled={!editable}
+          onChange={(v) => set("council", v)}
+          placeholder={councils.list.length ? "Choose the council you're registered with" : "Loading councils…"}
+          options={councils.list.map((x) => ({ value: x.code, label: x.name }))}
+        />
       </Field>
       <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
         <Field label="Registration number">
@@ -192,17 +195,22 @@ function Registration({ me, s, editable, done, run, busy, apply }: StepProps & {
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Registration type">
-          <select className={`${fieldCls} h-11`} value={f.type} disabled={!editable} onChange={(e) => set("type", e.target.value as typeof f.type)}>
-            <option value="permanent">Permanent</option>
-            <option value="provisional">Provisional (interns)</option>
-          </select>
+          <Select
+            value={f.type}
+            disabled={!editable}
+            onChange={(v) => set("type", v as typeof f.type)}
+            options={[
+              { value: "permanent", label: "Permanent" },
+              { value: "provisional", label: "Provisional", hint: "for interns" },
+            ]}
+          />
         </Field>
         <Field label="Valid until (if printed)" hint="Optional">
           <input className={`${fieldCls} h-11`} type="date" value={f.until} disabled={!editable} onChange={(e) => set("until", e.target.value)} />
         </Field>
       </div>
       <label className="flex w-fit cursor-pointer items-start gap-2.5 text-[14px] text-ink-2">
-        <input type="checkbox" checked={f.differs} disabled={!editable} onChange={(e) => set("differs", e.target.checked)} className="mt-0.5 size-[18px] accent-sky-500" />
+        <input type="checkbox" checked={f.differs} disabled={!editable} onChange={(e) => set("differs", e.target.checked)} className="mt-0.5 size-[18px] accent-[var(--accent)]" />
         The name on my certificates is different from {me.full_name}
       </label>
       {f.differs && (
@@ -271,7 +279,7 @@ function Degrees({ s, editable, done, run, busy, apply }: StepProps & { editable
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-sky-500/60 hover:text-ink"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong text-[14px] font-medium text-ink-2 hover:border-[rgb(var(--accent-rgb)/0.6)] hover:text-ink"
               >
                 <Plus className="size-4" strokeWidth={1.75} /> Add a degree
               </button>
@@ -329,23 +337,18 @@ function AddDegree({ specialties, hasBds, onClose, run, busy, apply }: { special
     <div className="grid gap-3 rounded-xl border border-line-strong p-3">
       <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
         <Field label="Degree">
-          <select className={`${fieldCls} h-11`} value={f.degree} onChange={(e) => setF({ ...f, degree: e.target.value as "BDS" | "MDS" })}>
-            <option value="BDS">BDS</option>
-            <option value="MDS">MDS</option>
-          </select>
+          <Select
+            value={f.degree}
+            onChange={(v) => setF({ ...f, degree: v as "BDS" | "MDS" })}
+            options={[
+              { value: "BDS", label: "BDS" },
+              { value: "MDS", label: "MDS" },
+            ]}
+          />
         </Field>
         {f.degree === "MDS" ? (
           <Field label="Specialty">
-            <select className={`${fieldCls} h-11`} value={f.specialty} onChange={(e) => setF({ ...f, specialty: e.target.value })}>
-              <option value="" disabled>
-                Choose a specialty
-              </option>
-              {specialties.map((x) => (
-                <option key={x.code} value={x.code}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
+            <Select value={f.specialty} onChange={(v) => setF({ ...f, specialty: v })} placeholder="Choose a specialty" options={specialties.map((x) => ({ value: x.code, label: x.name }))} />
           </Field>
         ) : (
           <span />
@@ -403,9 +406,9 @@ function Docs({ kind, label, qualificationId, s, editable, run, busy, apply, com
         <>
           <label
             htmlFor={id}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 py-3 text-[14px] font-medium text-ink-2 hover:border-sky-500/60 hover:text-ink focus-within:outline-2 focus-within:outline-[var(--accent)]"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 py-3 text-[14px] font-medium text-ink-2 hover:border-[rgb(var(--accent-rgb)/0.6)] hover:text-ink focus-within:outline-2 focus-within:outline-[var(--accent)]"
           >
-            <Upload className="size-4 text-sky-400" strokeWidth={1.75} /> {docs.length ? "Add another page" : `Upload ${compact ? "certificate" : label.toLowerCase()}`}
+            <Upload className="size-4 text-[var(--accent)]" strokeWidth={1.75} /> {docs.length ? "Add another page" : `Upload ${compact ? "certificate" : label.toLowerCase()}`}
           </label>
           <input id={id} type="file" accept={ACCEPT} className="sr-only" disabled={busy} onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} />
           {!compact && !docs.length && <span className="text-[12.5px] text-ink-3">PDF, JPG or PNG, up to 10 MB. Only FMD&apos;s verification team sees it.</span>}
@@ -445,6 +448,7 @@ function Identity({ s, done, run, busy }: Omit<StepProps, "apply"> & { done: boo
             onClick={() =>
               run(async () => {
                 const { url } = await verification.identity();
+                sessionStorage.setItem(RETURN, window.location.pathname + window.location.search);
                 window.location.assign(url);
               })
             }
@@ -473,7 +477,7 @@ function Submit({ s, run, busy, apply }: StepProps) {
         ))}
       </ul>
       <label className="flex cursor-pointer items-start gap-2.5 text-[14px] text-ink-2">
-        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-[18px] accent-sky-500" />
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-[18px] accent-[var(--accent)]" />
         I agree that FMD may use these documents and checks to verify my registration and degrees, and that the details are true.
       </label>
       <button
@@ -485,7 +489,7 @@ function Submit({ s, run, busy, apply }: StepProps) {
             authChanged();
           })
         }
-        className="h-12 rounded-xl bg-sky-600 text-[length:calc(15px*var(--ts))] font-semibold text-white hover:bg-sky-500 disabled:opacity-45"
+        className="h-12 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[length:calc(15px*var(--ts))] font-semibold text-white hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] disabled:opacity-45"
       >
         {busy ? "Sending…" : "Send for verification"}
       </button>

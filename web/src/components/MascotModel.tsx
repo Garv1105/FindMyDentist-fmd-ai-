@@ -406,6 +406,7 @@ export default function MascotModel(props: Props) {
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 1.05;
+        gl.debug.checkShaderErrors = false; // the check waits for the compiler, freezing the page
         gl.domElement.addEventListener("webglcontextlost", () => props.onLost?.(), { once: true });
       }}
       style={{ pointerEvents: "none" }}

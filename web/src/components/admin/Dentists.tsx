@@ -28,7 +28,7 @@ export function Dentists() {
     admin.dentists(q || undefined).then((list) => setRows({ q, list }), (e: Error) => setErr(e.message));
   }, [q]);
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <header>
         <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Dentists</h1>
         <p className="text-[14.5px] text-ink-3">Hide what breaks FMD&apos;s rules, suspend a profile, or deactivate an account. Every action is recorded and the dentist is told.</p>
@@ -103,7 +103,7 @@ export function DentistAdmin() {
   ];
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <Link href="/admin/dentists" className="inline-flex w-fit items-center gap-1.5 text-[14px] font-medium text-[var(--accent)] hover:underline">
         <ArrowLeft className="size-4" strokeWidth={1.9} /> Dentists
       </Link>

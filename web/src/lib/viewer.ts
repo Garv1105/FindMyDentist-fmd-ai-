@@ -20,7 +20,7 @@ const initialsOf = (name: string) =>
 
 export function fromMe(me: Me): Viewer {
   const owner = me.workspaces.find((w) => w.role === "owner");
-  const staff = me.workspaces.find((w) => w.role === "receptionist");
+  const staff = me.workspaces.find((w) => w.role === "receptionist" || w.role === "manager");
   const verified = me.dentist_profile?.verification_status === "verified";
   const kind: ViewerKind = owner ? "clinic_owner" : me.dentist_profile ? "dentist" : staff ? "clinic_staff" : "patient";
   return {
@@ -37,6 +37,7 @@ const DEMO_KIND: Record<DemoUser["role"], ViewerKind> = {
   patient: "patient",
   dentist: "dentist",
   clinic_owner: "clinic_owner",
+  clinic_manager: "clinic_staff",
   clinic_front_desk: "clinic_staff",
   student: "student",
 };

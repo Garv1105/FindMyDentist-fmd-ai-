@@ -20,7 +20,7 @@ export function Moderation() {
     moderation.counts().then(setCounts, () => undefined);
   }, [version]);
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Content</h1>
@@ -141,7 +141,7 @@ function ReviewQueue({ onChange }: { onChange: () => void }) {
       </Panel>
     );
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {list.map((p) => (
         <PostCard key={p.id} p={p}>
           <div className="flex flex-wrap gap-2">
@@ -189,7 +189,7 @@ function Reports({ onChange }: { onChange: () => void }) {
     moderation.reports(status).then((items) => setList({ s: status, items }), (e: Error) => setErr(e.message));
   }, [status]);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="flex gap-2">
         {(["open", "resolved"] as const).map((s) => (
           <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={`rounded-full border px-3.5 py-1.5 text-[14px] ${status === s ? "border-[var(--accent)] bg-[var(--accent-soft)] text-ink" : "border-line text-ink-2"}`}>

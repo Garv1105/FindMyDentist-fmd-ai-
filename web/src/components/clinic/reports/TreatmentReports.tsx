@@ -1,10 +1,11 @@
 "use client";
 
+import { DEMO_MODE } from "@/toggle";
 import { useState } from "react";
-import { Button, Empty, Panel, Tag } from "@/components/app/kit";
+import { Empty, Panel, Tag } from "@/components/app/kit";
 import type { Filters } from "@/sample/reports";
 import type { acceptanceReport, pendingReport, recallReport } from "@/sample/reports-treatment";
-import { BarRow, fmt, inr, MetricTile } from "./parts";
+import { BarRow, fmt, inr, MetricTile, NextStep } from "./parts";
 
 export type RecallData = Awaited<ReturnType<typeof recallReport>>;
 export type AcceptData = Awaited<ReturnType<typeof acceptanceReport>>;
@@ -39,7 +40,7 @@ export function Recall({ data, onOpen, onSay }: { data: RecallData; onOpen: Open
           <MetricTile key={t.id} t={t} onOpen={onOpen} note={t.denominator ? `${t.numerator} of ${t.denominator}` : undefined} />
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel as="section" className="p-4 sm:p-5">
           <h2 className={h2}>
             Recall list <span className={sub}>6-month check · as of today</span>
@@ -73,12 +74,11 @@ export function Recall({ data, onOpen, onSay }: { data: RecallData; onOpen: Open
           )}
           {list.count > list.rows.length && <p className="mt-2 text-[13px] text-ink-3">Showing the first {list.rows.length} of {list.count}. Export for the full list.</p>}
           {(tab === "overdue" || tab === "due") && list.count > 0 && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-              <p className="text-[13px] text-ink-3">{approvalNote}</p>
-              <Button size="sm" onClick={() => onSay(`Recall task for ${list.count} patient${list.count === 1 ? "" : "s"} queued for FMD Manager to draft. Nothing is sent until staff approve it (demo).`)}>
-                Create recall task
-              </Button>
-            </div>
+            <NextStep
+              label="Create recall task"
+              note={approvalNote}
+              onDemo={() => onSay(`Recall task for ${list.count} patient${list.count === 1 ? "" : "s"} queued for FMD Manager to draft. Nothing is sent until staff approve it (demo).`)}
+            />
           )}
         </Panel>
         <Panel as="section" className="p-4 sm:p-5">
@@ -90,7 +90,7 @@ export function Recall({ data, onOpen, onSay }: { data: RecallData; onOpen: Open
               <BarRow key={c.channel} label={c.channel} sub={`${c.booked} of ${c.contacted} booked`} value={c.value ?? 0} max={maxCh} text={fmt(c.value, "pct")} />
             ))}
           </ul>
-          <p className="mt-2 text-[13px] text-ink-3">Opted-out patients are never contacted and are left out of every rate.</p>
+          <p className="mt-2 text-[13px] text-ink-3">{data.byChannel.length === 0 && "No recall calls logged in this period. "}{DEMO_MODE ? "Opted-out patients are never contacted and are left out of every rate." : "Counts the recall calls logged in Tasks."}</p>
         </Panel>
       </div>
     </div>
@@ -130,7 +130,7 @@ export function Acceptance({ data, onOpen }: { data: AcceptData; onOpen: Open })
           </ul>
         </Panel>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel as="section" className="p-4 sm:p-5">
           <div className={h2}>
             <h2>Acceptance by</h2>
@@ -228,12 +228,12 @@ export function Pending({ data, money, onOpen, onSay }: { data: PendingData; mon
             )}
             {g.count > g.rows.length && <p className="mt-2 text-[13px] text-ink-3">Showing the oldest {g.rows.length} of {g.count}.</p>}
             {g.count > 0 && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                <p className="text-[13px] text-ink-3">{approvalNote}</p>
-                <Button size="sm" onClick={() => onSay(`Follow-up task for ${g.count} patient${g.count === 1 ? "" : "s"} (${g.label.toLowerCase()}) queued for FMD Manager. Nothing is sent until staff approve it (demo).`)}>
-                  Create follow-up task
-                </Button>
-              </div>
+              <NextStep
+                live={g.key === "unscheduled" || g.key === "course" ? "book" : "calls"}
+                label="Create follow-up task"
+                note={approvalNote}
+                onDemo={() => onSay(`Follow-up task for ${g.count} patient${g.count === 1 ? "" : "s"} (${g.label.toLowerCase()}) queued for FMD Manager. Nothing is sent until staff approve it (demo).`)}
+              />
             )}
           </Panel>
         ))}

@@ -2,10 +2,12 @@
 
 import { Info } from "lucide-react";
 import { useId, type ReactNode } from "react";
-import { Panel } from "@/components/app/kit";
+import { Button, ButtonLink, Panel } from "@/components/app/kit";
 import { DRILLABLE, type MetricDef, type Tile } from "@/sample/reports";
+import { DEMO_MODE } from "@/toggle";
+import { useClinic } from "../Shell";
 
-export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+export const inr = (n: number) => `${n < 0 ? "−" : ""}₹${Math.abs(n).toLocaleString("en-IN", Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function fmt(v: number | null | undefined, unit: MetricDef["unit"]) {
   if (v === null || v === undefined) return "—";
@@ -18,7 +20,7 @@ export function fmt(v: number | null | undefined, unit: MetricDef["unit"]) {
 }
 
 /** Lower is better for these; a rise shows in amber. */
-const LOWER_IS_BETTER = new Set(["noShowRate", "recallOverdue", "lateCancelRate", "lostChairHours", "lostRevenue", "emptyChairHours", "nextFreeSlot", "lapsedPatients"]);
+const LOWER_IS_BETTER = new Set(["noShowRate", "recallOverdue", "lateCancelRate", "lostChairHours", "lostRevenue", "emptyChairHours", "nextFreeSlot", "lapsedPatients", "daysToAccept", "discountTotal", "pendingValue"]);
 
 /** "▲ 8% vs last period" for money and counts; "▲ 2.1 pts" for percentages. */
 export function Delta({ id, unit, cur, prev, label }: { id: string; unit: MetricDef["unit"]; cur: number | null; prev: number | null; label: string }) {
@@ -54,7 +56,7 @@ export function Formula({ def }: { def: MetricDef }) {
   const id = useId();
   return (
     <span className="group relative inline-flex">
-      <button type="button" aria-describedby={id} aria-label={`How ${def.label} is calculated`} className="grid size-6 place-items-center rounded-full text-ink-3 hover:text-ink focus-visible:text-ink">
+      <button type="button" aria-describedby={id} aria-label={`How ${def.label} is calculated`} className="tap grid size-6 place-items-center rounded-full text-ink-3 hover:text-ink focus-visible:text-ink">
         <Info className="size-4" strokeWidth={1.75} />
       </button>
       <span
@@ -108,6 +110,29 @@ export function MetricTile({ t, onOpen, note }: { t: Tile; onOpen: (id: string, 
         </>
       )}
     </Panel>
+  );
+}
+
+const NEXT = { calls: ["tasks", "Open the call list", "Patients to call are in Tasks."], book: ["calendar", "Open the calendar", "Book the next visit from the calendar."] } as const;
+
+/** The step under a list: the demo queues a sample task, live opens the screen where staff do it (nothing is queued or sent). */
+export function NextStep({ label, note, onDemo, live = "calls" }: { label: string; note?: string; onDemo: () => void; live?: keyof typeof NEXT }) {
+  const { base } = useClinic();
+  const [slug, open, why] = NEXT[live];
+  const text = DEMO_MODE ? note : why;
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+      {text && <p className="text-[13px] text-ink-3">{text}</p>}
+      {DEMO_MODE ? (
+        <Button size="sm" onClick={onDemo}>
+          {label}
+        </Button>
+      ) : (
+        <ButtonLink size="sm" variant="secondary" href={`${base}/${slug}`}>
+          {open}
+        </ButtonLink>
+      )}
+    </div>
   );
 }
 

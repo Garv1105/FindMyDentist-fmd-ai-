@@ -75,7 +75,7 @@ export default function Footer() {
   return (
     <footer
       id="footer"
-      className="relative w-full overflow-hidden bg-[#03050f] text-[#eef2ff] px-6 pt-24 pb-14 sm:px-12 sm:pt-32 sm:pb-16 lg:px-20"
+      className="relative w-full overflow-hidden bg-[#03050f] text-[#eef2ff] px-6 pt-10 pb-14 sm:px-12 sm:pt-32 sm:pb-16 lg:px-20"
     >
       {/* oversized wordmark, sitting behind the card so the glass blurs it; the lower part peeks out below */}
       {/* <div

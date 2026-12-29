@@ -40,8 +40,8 @@ import { ClinicWindow, Phone } from "./Products";
  * module that lives inside it: FMD ONE (3×2) with FMD AI (2×2) beside it, Scholar over Innovation Hub in the last
  * column; then Clinic OS (3×1) and Flow, and ONE's own Edge and SaveIN.
  *
- * The assembly: as the grid scrolls into view the tiles fly in from scattered places in depth (pushed back, turned,
- * blurred) and lock into the grid one after another; scrolling back takes them apart again. Each tile then keeps a
+ * The assembly: as the grid scrolls into view the tiles fly in from scattered places in depth (pushed back and
+ * turned) and lock into the grid one after another; scrolling back takes them apart again. Each tile then keeps a
  * small life of its own (the apps orbit the AI, Scholar's tabs cycle, a voice note becomes a transcript, Edge's steps
  * light in turn, the checkout picks EMIs), a sheen of light crosses the glass now and then, and under the pointer a
  * tile tilts toward it with a light following. Reduced motion: all of it still, the grid simply there.
@@ -99,9 +99,10 @@ function Tile({
   const rotate = useTransform(k, (v) => (1 - v) * from.r);
   const scale = useTransform(k, (v) => 0.82 + 0.18 * v);
   const opacity = useTransform(k, [0, 0.6], [0, 1]);
-  const filter = useTransform(k, (v) =>
-    v > 0.98 ? "none" : `blur(${(1 - v) * 6}px)`,
-  ); // none once in: blur is costly
+  // its own layer while it flies, so it's moved, not redrawn; no blur: a live blur this size stutters most laptops
+  const willChange = useTransform(k, (v) =>
+    v > 0 && v < 1 ? "transform" : "auto",
+  );
   const ref = useRef<HTMLDivElement>(null);
   const set = (vars: Record<string, string>) =>
     Object.entries(vars).forEach(([key, val]) =>
@@ -109,11 +110,11 @@ function Tile({
     );
   return (
     <motion.div
-      className={`relative ${className}`}
+      className={`relative max-md:w-[84%] max-md:shrink-0 max-md:snap-center ${className}`}
       style={
         still
           ? undefined
-          : { x, y, rotateX, rotateY, rotate, scale, opacity, filter }
+          : { x, y, rotateX, rotateY, rotate, scale, opacity, willChange }
       }
     >
       <div
@@ -417,15 +418,12 @@ function Word({
   const k = useTransform(p, (v) => span(v, [at, at + 0.5]));
   const y = useTransform(k, (v) => `${(1 - v) * 105}%`);
   const rotate = useTransform(k, (v) => (1 - v) * 6);
-  const filter = useTransform(k, (v) =>
-    v > 0.98 ? "none" : `blur(${(1 - v) * 4}px)`,
-  );
   return (
     // the mask: a line box with a little room for descenders
     <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
       <motion.span
         className="inline-block origin-bottom-left"
-        style={still ? undefined : { y, rotate, filter }}
+        style={still ? undefined : { y, rotate }}
       >
         {children}
       </motion.span>
@@ -489,7 +487,7 @@ export default function Universe() {
           <div className="lg:sticky lg:top-[90px]">
             <div
               ref={grid}
-              className={`${live ? "" : "bento-paused"} relative grid grid-cols-[minmax(0,1fr)] gap-3 [perspective:1600px] sm:grid-cols-2 lg:auto-rows-[200px] lg:grid-cols-6`}
+              className={`${live ? "" : "bento-paused"} relative no-scrollbar max-md:-mx-4 max-md:[&_[data-reveal]]:!opacity-100 max-md:[&_[data-reveal]]:![transform:none] max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:px-4 max-md:pb-2 gap-3 [perspective:1600px] md:grid md:grid-cols-2 lg:auto-rows-[200px] lg:grid-cols-6`}
             >
               {/* FMD ONE: the phone, floating, bleeding off the tile */}
               <Tile

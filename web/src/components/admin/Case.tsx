@@ -43,7 +43,7 @@ export function Case() {
   const docs = (kind: string, qualId?: string) => c.documents.filter((d) => d.kind === kind && (qualId ? d.qualification_id === qualId : true));
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <Link href="/admin" className="inline-flex w-fit items-center gap-1.5 text-[14px] font-medium text-[var(--accent)] hover:underline">
         <ArrowLeft className="size-4" strokeWidth={1.9} /> Verifications
       </Link>
@@ -175,6 +175,19 @@ export function Case() {
                 </li>
               ))}
             </ol>
+            {c.clinic_cases.length > 0 && (
+              <p className="text-[14px] text-ink-2">
+                Registering a clinic too, waiting for this decision:{" "}
+                {c.clinic_cases.map((k, i) => (
+                  <span key={k.id}>
+                    {i > 0 && ", "}
+                    <Link href={`/admin/clinics/${k.id}`} className="font-medium text-[var(--accent)] hover:underline">
+                      {k.clinic_name}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
             {c.other_cases.length > 0 && (
               <p className="text-[13.5px] text-ink-3">
                 Other cases:{" "}

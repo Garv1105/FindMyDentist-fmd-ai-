@@ -49,7 +49,7 @@ export function ClinicQueue() {
   const go = (t: ClinicTab, query = q) => router.replace(`/admin/clinics?${new URLSearchParams({ ...(t !== "submitted" && { tab: t }), ...(query && { q: query }) })}`, { scroll: false });
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Clinic verifications</h1>
@@ -155,7 +155,7 @@ export function ClinicCase() {
   const [label, tone] = STATUS[c.status];
   const address = [k.address_line1, k.address_line2, k.landmark, k.locality, k.city, k.state_name, k.postal_code].filter(Boolean).join(", ");
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <Link href="/admin/clinics" className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.75} /> Clinic verifications
       </Link>
@@ -199,13 +199,24 @@ export function ClinicCase() {
           </Panel>
           {c.submitted_by && (
             <Panel as="section" className="grid gap-3 p-5">
-              <h2 className={h2}>Sent by</h2>
+              <h2 className={h2}>The owner</h2>
               <Facts
                 rows={[
                   ["Name", c.submitted_by.full_name],
                   ["Phone", fmtPhone(c.submitted_by.phone)],
                   ["Email", c.submitted_by.email ? `${c.submitted_by.email}${c.submitted_by.email_verified ? " (verified)" : " (not verified)"}` : null],
-                  ["Dentist", c.submitted_by.is_verified_dentist ? "Verified dentist on FMD" : "Not a verified dentist"],
+                  [
+                    "Dentist check",
+                    c.submitted_by.dentist_case_id ? (
+                      <Link key="d" href={`/admin/cases/${c.submitted_by.dentist_case_id}`} className="font-medium text-[var(--accent)] hover:underline">
+                        {c.submitted_by.is_verified_dentist ? "Verified: open their case" : "Not decided yet: open it first"}
+                      </Link>
+                    ) : c.submitted_by.is_verified_dentist ? (
+                      "Verified dentist on FMD"
+                    ) : (
+                      "Not a verified dentist"
+                    ),
+                  ],
                   ["Identity check", c.submitted_by.identity_check ? `${c.submitted_by.identity_check.provider}, ${when(c.submitted_by.identity_check.created_at)}` : "None"],
                 ]}
               />

@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/app/kit";
-import { fieldCls, Sheet } from "@/components/app/Sheet";
+import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { ErrorLine, useRun } from "@/components/clinic/patients/live/ui";
 import { billing } from "@/lib/api/billing";
 import type { S } from "@/lib/api/patients";
@@ -12,13 +12,50 @@ type Row = S["PriceWrite"] & { key: string };
 const GST = [0, 5, 12, 18] as const;
 
 /** The owner's price list (PUT /billing/prices). His API replaces the list by name, so every field read is sent back. */
-export function PriceList({ clinicId, prices, onClose, onSaved }: { clinicId: string; prices: S["PriceRead"][]; onClose: () => void; onSaved: (s: S["BillingSetup"]) => void }) {
+/** GSTIN on the bills and the largest discount the front desk may give (PUT /billing/settings, owner). */
+function BillSettings({ clinicId, settings, onSaved }: { clinicId: string; settings: S["BillingSettings"]; onSaved: (s: S["BillingSetup"]) => void }) {
+  const [gstin, setGstin] = useState(settings.gstin ?? "");
+  const [cap, setCap] = useState(String(settings.desk_discount_cap));
+  const [done, setDone] = useState(false);
+  const { busy, err, run } = useRun();
+  return (
+    <form
+      className="flex flex-wrap items-end gap-2 border-b border-line pb-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setDone(false);
+        void run(async () => (onSaved(await billing.setSettings(clinicId, { gstin: gstin.trim().toUpperCase() || null, desk_discount_cap: Math.min(100, Math.max(0, Math.round(Number(cap) || 0))) })), setDone(true)));
+      }}
+    >
+      <div className="min-w-48 flex-1">
+        <Field label="GSTIN on bills (optional)">
+          <input className={`${fieldCls} uppercase tabular-nums`} maxLength={15} value={gstin} onChange={(e) => (setGstin(e.target.value), setDone(false))} placeholder="29ABCDE1234F1Z5" />
+        </Field>
+      </div>
+      <div className="w-40">
+        <Field label="Desk discount limit">
+          <input className={`${fieldCls} tabular-nums`} type="number" min={0} max={100} value={cap} onChange={(e) => (setCap(e.target.value), setDone(false))} aria-describedby="cap-unit" />
+        </Field>
+      </div>
+      <span id="cap-unit" className="pb-3 text-[14px] text-ink-3">% of a bill</span>
+      <Button type="submit" variant="secondary" size="sm" disabled={busy} className="mb-1.5">
+        {busy ? "Saving…" : done ? "Saved" : "Save"}
+      </Button>
+      <div className="w-full">
+        <ErrorLine>{err}</ErrorLine>
+      </div>
+    </form>
+  );
+}
+
+export function PriceList({ clinicId, prices, settings, onClose, onSaved, onSettings }: { clinicId: string; prices: S["PriceRead"][]; settings: S["BillingSettings"]; onClose: () => void; onSaved: (s: S["BillingSetup"]) => void; onSettings: (s: S["BillingSetup"]) => void }) {
   const [rows, setRows] = useState<Row[]>(() => prices.map(({ id, lab_cost, gst_rate, ...p }) => ({ ...p, key: id, lab_cost: lab_cost ?? 0, gst_rate: gst_rate as Row["gst_rate"] })));
   const { busy, err, setErr, run } = useRun();
   const set = (k: string, patch: Partial<Row>) => setRows((r) => r.map((x) => (x.key === k ? { ...x, ...patch } : x)));
   return (
-    <Sheet title="Price list" onClose={onClose} wide>
+    <Sheet title="Price list and bill settings" onClose={onClose} wide>
       <div className="flex flex-col gap-3">
+        <BillSettings clinicId={clinicId} settings={settings} onSaved={onSettings} />
         <p className="text-[14px] text-ink-2">Fees in rupees, before GST. Bills already made keep their own fees. A treatment used on a bill is switched off rather than removed.</p>
         <div className="grid grid-cols-[minmax(0,1fr)_6.5rem_5.5rem_3.5rem] gap-2 px-1 text-[12.5px] text-ink-3">
           <span>Treatment</span>

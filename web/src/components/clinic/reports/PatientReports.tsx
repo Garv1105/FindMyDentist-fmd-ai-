@@ -1,11 +1,12 @@
 "use client";
 
+import { DEMO_MODE } from "@/toggle";
 import { useState } from "react";
 import { Button, Empty, Panel } from "@/components/app/kit";
 import type { Appointment } from "@/sample/clinic";
 import type { Filters } from "@/sample/reports";
 import type { newBySource, patientBase } from "@/sample/reports-patients";
-import { inr, MetricTile, StackedBars } from "./parts";
+import { inr, MetricTile, StackedBars, NextStep } from "./parts";
 
 export type BaseData = Awaited<ReturnType<typeof patientBase>>;
 export type SourceData = Awaited<ReturnType<typeof newBySource>>;
@@ -32,7 +33,7 @@ export function PatientBase({ data, onOpen, onSay }: { data: BaseData; onOpen: O
         ))}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Panel as="section" className="p-4 sm:p-5">
           <h2 className={h2}>
             Month by month <span className={sub}>patients seen, by type</span>
@@ -56,7 +57,7 @@ export function PatientBase({ data, onOpen, onSay }: { data: BaseData; onOpen: O
                 </span>
                 <span className="block text-[13px] text-ink-3">last visit 18 months ago, nothing booked</span>
               </p>
-              {data.lapsed.length > 0 && (
+              {DEMO_MODE && data.lapsed.length > 0 && (
                 <Button size="sm" onClick={() => onSay(`Recall task for ${data.lapsed.length} lapsed patient${data.lapsed.length === 1 ? "" : "s"} queued for FMD Manager to draft. Nothing is sent until staff approve it (demo).`)}>
                   Create recall task
                 </Button>
@@ -72,6 +73,7 @@ export function PatientBase({ data, onOpen, onSay }: { data: BaseData; onOpen: O
                 ))}
               </ul>
             )}
+            {!DEMO_MODE && data.lapsed.length > 0 && <NextStep label="" onDemo={() => undefined} />}
           </div>
         </Panel>
 
@@ -113,12 +115,14 @@ export function PatientBase({ data, onOpen, onSay }: { data: BaseData; onOpen: O
                 </dt>
                 <dd className="text-ink-2">{(allPins ? d.pincodes : d.pincodes.slice(0, 3)).map(([pin, n]) => `${pin} · ${n.toLocaleString("en-IN")}`).join("   ")}</dd>
               </div>
-              <div>
-                <dt className="text-[13px] text-ink-3">Families</dt>
-                <dd className="text-ink-2">
-                  {d.families.groups} family groups · {d.families.avg} members on average
-                </dd>
-              </div>
+              {d.families.groups > 0 && (
+                <div>
+                  <dt className="text-[13px] text-ink-3">Families</dt>
+                  <dd className="text-ink-2">
+                    {d.families.groups} family groups · {d.families.avg} members on average
+                  </dd>
+                </div>
+              )}
             </dl>
           )}
           <p className="mt-4 text-[13px] text-ink-3">Counts only. Reports never show diagnoses or notes.</p>
@@ -133,7 +137,7 @@ export function PatientBase({ data, onOpen, onSay }: { data: BaseData; onOpen: O
 export function NewBySource({ data, onOpen, onSay }: { data: SourceData; onOpen: Open; onSay: (t: string) => void }) {
   const cell = "py-2.5 pr-3 text-right tabular-nums";
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <Panel as="section" className="p-4 sm:p-5">
         <h2 className={h2}>
           Sources <span className={sub}>tap a source for its patients</span>
@@ -180,7 +184,7 @@ export function NewBySource({ data, onOpen, onSay }: { data: SourceData; onOpen:
           </div>
         )}
         <p className="mt-3 text-[13px] text-ink-3">
-          FMD sources fill in by themselves; the rest are picked from a list at the first visit. Revenue counts paid bills only (list fee − discount, no GST).
+          {DEMO_MODE ? "FMD sources fill in by themselves; the rest are picked from a list at the first visit." : "How the first visit was booked; Referral when the patient's record says who sent them."} Revenue counts paid bills only (list fee − discount, no GST).
           {data.total.partial > 0 && ` * ${data.total.partial} of ${data.total.count} patients haven't had 6 months yet, so their figure is still growing.`}
         </p>
       </Panel>
@@ -221,14 +225,14 @@ export function NewBySource({ data, onOpen, onSay }: { data: SourceData; onOpen:
                       {r.count} {r.kind === "dentist" ? `patient${r.count === 1 ? "" : "s"}` : `friend${r.count === 1 ? "" : "s"} or family`}
                     </span>
                   </span>
-                  <Button size="sm" variant="secondary" onClick={() => onSay(`FMD Manager is drafting a thank-you note to ${r.name}. You check it and tap Send; nothing goes out before that (demo).`)}>
+                  {DEMO_MODE && <Button size="sm" variant="secondary" onClick={() => onSay(`FMD Manager is drafting a thank-you note to ${r.name}. You check it and tap Send; nothing goes out before that (demo).`)}>
                     Send thank-you
-                  </Button>
+                  </Button>}
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[13px] text-ink-3">The AI drafts the note; you check it and tap Send.</p>
+          {DEMO_MODE && <p className="mt-3 text-[13px] text-ink-3">The AI drafts the note; you check it and tap Send.</p>}
         </Panel>
       </div>
     </div>

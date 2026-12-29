@@ -89,6 +89,8 @@ export type CaseDetail = {
   resubmitted: boolean;
   previous_request: string | null;
   other_cases: { id: string; status: CaseStatus; submitted_at: string | null; decided_at: string | null }[];
+  /** their clinics waiting for a decision */
+  clinic_cases: { id: string; clinic_name: string; status: string }[];
   can_revoke: boolean;
   can_reopen: boolean;
 };

@@ -18,9 +18,10 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Contain from "../Contain";
 import { ChatThread, useAssistant } from "./Assistant";
+import { HeroSearch } from "./HeroSearch";
 import type { Mood } from "./AssistantMascot";
 import { MASCOT_KEYS, MASCOT_OPACITY, PHASES } from "./phases";
-import { TOUCH, WEAK } from "@/lib/device";
+import { WEAK } from "@/lib/device";
 import { RIM, RIM_APEX, RIM_H, RIM_W, rimPath, rimYAt } from "./rim";
 
 /**
@@ -57,10 +58,9 @@ const stageVars = (height: string) =>
     "--eb": `calc(var(--apex-up) - var(--ew) * ${APEX_UP.toFixed(4)})`,
   }) as CSSProperties;
 
-// WebGL can't render on the server; the sprite stays visible until the model has loaded
-const Mascot3D = dynamic(() => import("./Mascot3D"), { ssr: false });
 const AssistantMascot = dynamic(() => import("./AssistantMascot"), { ssr: false });
-// touch devices: the rising mascot as a turntable of frames instead (./HeroTurn)
+// the rising mascot is a turntable of frames on every device (./HeroTurn): the live model froze the page for 2 to 4 s of the
+// first scroll while the browser built its shaders
 const HeroTurn = dynamic(() => import("./HeroTurn"), { ssr: false });
 
 const noop = () => () => {};
@@ -119,24 +119,38 @@ function CinematicHero() {
   const aiOpacity = useTransform(p, [a0, a1], [0, 1]);
   const aiY = useTransform(p, [a0, a1], [40, 0]);
   const [aiActive, setAiActive] = useState(false);
-  // mascot: superman rise, then settles into meditation once it arrives; WebGL only runs while it is on screen
-  const [settled, setSettled] = useState(false);
   // as its spin winds down (nearly face-on) it speaks, until it is half gone
   const [speaking, setSpeaking] = useState(false);
-  const [mascotOn, setMascotOn] = useState(false);
   const [mascotReady, setMascotReady] = useState(false);
   const onMascotReady = useCallback(() => setMascotReady(true), []);
-  // null until the client knows (the still shows meanwhile): phones never start loading the 3D model
-  const touch = useSyncExternalStore(noop, () => (WEAK ? "still" : TOUCH), () => null);
+  // weak devices keep the still
+  const turns = useSyncExternalStore(noop, () => !WEAK, () => false);
+  // no loading screen: the still shows at once, and the turntable's frames only start loading once the page has loaded
+  // and the browser is idle, so it never competes with the first screen
+  const [go, setGo] = useState(false);
+  useEffect(() => {
+    let cancel = () => {};
+    const start = () => {
+      if (window.requestIdleCallback) {
+        const id = window.requestIdleCallback(() => setGo(true), { timeout: 1500 });
+        cancel = () => window.cancelIdleCallback(id);
+      } else {
+        const t = setTimeout(() => setGo(true), 300);
+        cancel = () => clearTimeout(t);
+      }
+    };
+    if (document.readyState === "complete") start();
+    else addEventListener("load", start, { once: true });
+    return () => {
+      removeEventListener("load", start);
+      cancel();
+    };
+  }, []);
   useMotionValueEvent(p, "change", (v) => {
     const on = v > a0 + 0.02;
     if (on !== aiActive) setAiActive(on); // each flag flips only at its own threshold
-    const s = v >= PHASES.rise[1] - 0.03;
-    if (s !== settled) setSettled(s);
     const sp = v >= MASCOT_KEYS[4] && v < (PHASES.mascotOut[0] + PHASES.mascotOut[1]) / 2;
     if (sp !== speaking) setSpeaking(sp);
-    const m = v > MASCOT_KEYS[1] - 0.02 && v < PHASES.mascotOut[1] + 0.01;
-    if (m !== mascotOn) setMascotOn(m);
   });
 
   return (
@@ -177,16 +191,8 @@ function CinematicHero() {
               />
               {/* wider than the sprite box: room for the arms */}
               <div className="absolute inset-y-0 left-1/2 w-[170%] -translate-x-1/2">
-                {/* a model that can't load leaves the sprite (it never reports ready) */}
-                {/* phones: frames that can't load leave the sprite too (frame 0 reports ready) */}
-                {touch === null || touch === "still" ? null : touch ? (
-                  <HeroTurn rotY={rotY} onReady={onMascotReady} />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element -- versioned still, same framing as this box
-                  <Contain fallback={<img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="absolute inset-0 size-full" />}>
-                    <Mascot3D active={mascotOn} base={settled ? "Meditate" : "Fly"} rotY={rotY} onReady={onMascotReady} />
-                  </Contain>
-                )}
+                {/* frames that can't load leave the still (frame 0 reports ready) */}
+                {turns && go && <HeroTurn rotY={rotY} onReady={onMascotReady} />}
               </div>
               <SpeechBubble show={speaking} text="Let me take over…" />
             </div>
@@ -201,14 +207,7 @@ function CinematicHero() {
           style={{ opacity: titleOpacity, y: titleY, pointerEvents: titlePointer }}
           className="absolute inset-x-0 top-[calc(68px+var(--stage)*0.1)] z-10 px-4 text-center"
         >
-          <p className="eyebrow mx-auto max-w-[640px] text-balance leading-relaxed">The World&apos;s First Dental Ecosystem Where AI Doesn&apos;t Just Answer. It Acts.</p>
-          <RotatingHeadline
-            glow
-            className="mx-auto mt-5 max-w-[1000px] text-[length:calc(clamp(36px,min(5.6vw,8.5svh),88px)*var(--hs))] font-light leading-[1.02] tracking-[-0.045em]"
-          />
-          <p aria-hidden className="mt-7 type-label tracking-[0.3em] text-ink-4">
-            Scroll
-          </p>
+          <HeroSearch size="text-[length:calc(clamp(34px,min(5vw,7.5svh),76px)*var(--hs))]" />
         </motion.div>
 
         {/* D - the assistant, its own state */}
@@ -226,64 +225,6 @@ function CinematicHero() {
 }
 
 /* ------------------------------------------------------------------------- */
-
-/** [silver lead, accent tail] */
-const HEADLINES: [string, string][] = [
-  ["Intelligence That Moves Dentistry", "Forward"],
-  ["One Ecosystem. A New Era of", "Dentistry"],
-  ["Connected Care and Autonomous Clinic", "Workflows."],
-];
-const HEADLINE_HOLD_MS = 3000;
-const HEADLINE_EASE = [0.22, 1, 0.36, 1] as const;
-
-/**
- * Cycles HEADLINES with a crossfade. Every line sits in one grid cell (invisible copies reserve the tallest
- * height), so the switch never shifts the layout. `still` = reduced motion: opacity only, no drift or blur.
- */
-function RotatingHeadline({ className, glow, still }: { className: string; glow?: boolean; still?: boolean }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1) % HEADLINES.length), HEADLINE_HOLD_MS);
-    return () => clearInterval(t);
-  }, []);
-
-  const line = ([lead, accent]: [string, string]) => (
-    <>
-      <span className="headline-silver">{lead} </span>
-      <span
-        className="font-normal"
-        style={{ color: "var(--headline-accent)", textShadow: glow ? "0 0 40px var(--accent-glow)" : undefined }}
-      >
-        {accent}
-      </span>
-    </>
-  );
-  const hidden = still ? { opacity: 0 } : { opacity: 0, filter: "blur(10px)" };
-
-  return (
-    <h1 className={`grid text-balance ${className}`}>
-      <span className="sr-only">{HEADLINES.map((h) => h.join(" ")).join(". ")}</span>
-      {HEADLINES.map((h, n) => (
-        <span key={n} aria-hidden className="invisible [grid-area:1/1]">
-          {line(h)}
-        </span>
-      ))}
-      <AnimatePresence initial={false}>
-        <motion.span
-          key={i}
-          aria-hidden
-          className="[grid-area:1/1] self-center"
-          initial={{ ...hidden, y: still ? 0 : 18 }}
-          animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-          exit={{ ...hidden, y: still ? 0 : -18 }}
-          transition={{ duration: 0.46, ease: HEADLINE_EASE }}
-        >
-          {line(HEADLINES[i])}
-        </motion.span>
-      </AnimatePresence>
-    </h1>
-  );
-}
 
 /** The Earth band's own box (aspect = source image) with the mascot's limb-shaped clip. */
 /** The mascot's line, in a bubble beside its head: typed out letter by letter, gone when it leaves. */
@@ -688,17 +629,12 @@ function HeroAssistantStage({ active }: { active: boolean }) {
       </div>
 
       <div className="flex flex-wrap justify-center gap-2 pt-5">
-        {/* the suggestions rise in one after another */}
-        {PROMPTS.map((q, i) => (
+        {PROMPTS.map((q) => (
           <motion.button
             key={q}
             type="button"
             onClick={() => send(q)}
-            initial={{ opacity: 0, y: 12, scale: 0.95 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true }}
             whileTap={{ scale: 0.95 }}
-            transition={{ duration: 0.5, delay: 0.1 + i * 0.07, ease: CHAT_EASE }}
             className="chat-pane rounded-full px-[18px] py-2.5 text-[14px] text-ink-2 transition-[translate,color,border-color] duration-300 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_40%,transparent)] hover:text-ink"
           >
             {q}
@@ -746,11 +682,7 @@ function StaticHero() {
         </MascotStage>
         <div aria-hidden className="hero-rimfront absolute left-1/2 -translate-x-1/2 translate-y-1/2" />
         <div className="absolute inset-x-0 top-[calc(68px+var(--stage)*0.06)] z-10 px-4 text-center">
-          <p className="eyebrow mx-auto max-w-[640px] text-balance leading-relaxed">The World&apos;s First Dental Ecosystem Where AI Doesn&apos;t Just Answer. It Acts.</p>
-          <RotatingHeadline
-            still
-            className="mx-auto mt-4 max-w-[1000px] text-[length:calc(clamp(30px,min(5vw,7.5svh),72px)*var(--hs))] font-light leading-[1.02] tracking-[-0.045em]"
-          />
+          <HeroSearch size="text-[length:calc(clamp(30px,min(4.6vw,7svh),68px)*var(--hs))]" />
         </div>
       </div>
       <div className="py-16">

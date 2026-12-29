@@ -59,7 +59,7 @@ const allowed = (a: Action) => a.href.startsWith("/") && !a.href.startsWith("//"
 /** Extra buttons for the companion tools (part 4.2), when a question points at one. */
 function toolActions(q: string): Action[] {
   const out: Action[] = [];
-  if (/(cost|price|fee|budget|afford|estimate)/.test(q)) out.push({ label: "Plan treatment costs", href: "/assistant/tools/budget" });
+  if (/(cost|price|fee|budget|afford|estimate)/.test(q)) out.push({ label: "Compare clinic fees", href: "/dentists" });
   if (/(insurance|claim|policy|cover)/.test(q)) out.push({ label: "Understand my insurance", href: "/assistant/tools/insurance" });
   if (/(remind|floss|brush|aligner|routine)/.test(q)) out.push({ label: "Set up reminders", href: "/assistant/tools/reminders" });
   if (/(prepare|first visit|history|allerg|medicine)/.test(q)) out.push({ label: "Keep my dental history", href: "/assistant/tools/history" });

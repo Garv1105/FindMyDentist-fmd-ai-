@@ -2,8 +2,8 @@
 "use client";
 
 import { CircleCheck, Clock3, FileText, History, Image as ImageIcon, KeyRound, Lock, Pill, ScanLine, Share2, ClipboardList } from "lucide-react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import MascotArt from "@/components/MascotArt";
 import Image from "next/image";
 import { Container, Reveal } from "../ui";
@@ -101,7 +101,15 @@ const HUD_FOR = [
   { pane: 0, say: "Dental history since 2019." },
 ];
 const IDLE_SAY = "Your vault, private to you.";
+// the orbit itself is .vault-orbit in globals.css (76 x 16px, 26s a turn), run by the graphics chip, not by JS
 const ORBIT = { rx: 76, ry: 16, steps: 12, seconds: 26 };
+const paneAt = (step: number) => {
+  const a = (step / ORBIT.steps) * 2 * Math.PI;
+  return {
+    transform: `translate3d(${(ORBIT.rx * Math.cos(a)).toFixed(1)}px, ${(ORBIT.ry * Math.sin(a)).toFixed(1)}px, 0)`,
+    animationDelay: `${((-step / ORBIT.steps) * ORBIT.seconds).toFixed(2)}s`,
+  };
+};
 // the halo: a hollow ring of light hovering just above his head, like an angel's; its two halves (centred on 0,0): far
 // through the top, near through the bottom
 // sized from the art: his head is 147px wide at its widest (233–789 of the 1024px image, centred at 49.9%), its crown
@@ -111,17 +119,6 @@ const HALF_FAR = `M ${-HALO.rx} 0 A ${HALO.rx} ${HALO.ry} 0 0 1 ${HALO.rx} 0`;
 const HALF_NEAR = `M ${-HALO.rx} 0 A ${HALO.rx} ${HALO.ry} 0 0 0 ${HALO.rx} 0`;
 const HALO_BOX = { left: -HALO.rx - 16, top: -HALO.ry - 16, width: (HALO.rx + 16) * 2, height: (HALO.ry + 16) * 2 };
 const HALO_VIEW = `${-HALO.rx - 16} ${-HALO.ry - 16} ${(HALO.rx + 16) * 2} ${(HALO.ry + 16) * 2}`;
-const r1 = (n: number) => Math.round(n * 10) / 10;
-const ORBIT_PATH = Array.from({ length: ORBIT.steps + 1 }, (_, k) => {
-  const a = (k / ORBIT.steps) * 2 * Math.PI;
-  const s = Math.sin(a); // > 0: the front half, nearer the viewer
-  return { x: r1(ORBIT.rx * Math.cos(a)), y: r1(ORBIT.ry * s), scale: Math.round((1 + 0.07 * s) * 100) / 100, opacity: r1(0.78 + 0.22 * s), z: s > 0 ? 3 : 1 };
-});
-// each pane starts a third of the way round from the last
-const orbitFrom = (start: number) => {
-  const pts = [...ORBIT_PATH.slice(start, -1), ...ORBIT_PATH.slice(0, start), ORBIT_PATH[start]];
-  return { x: pts.map((p) => p.x), y: pts.map((p) => p.y), scale: pts.map((p) => p.scale), opacity: pts.map((p) => p.opacity), zIndex: pts.map((p) => p.z) };
-};
 // start points (in 30° steps): Private front-right (30°), Shared link front-left (150°), Verified top-centre (270°), so
 // that even when nothing moves (reduced motion) every pane is in view and none sits behind his head
 const PANE_START = [1, 5, 9];
@@ -179,7 +176,7 @@ function GuideHud({ hot }: { hot: number | null }) {
         </svg>
         <svg
           aria-hidden
-          className="absolute z-[3] overflow-visible"
+          className="fmd-lift absolute z-[3] overflow-visible"
           style={HALO_BOX}
           viewBox={HALO_VIEW}
           fill="none"
@@ -191,19 +188,12 @@ function GuideHud({ hot }: { hot: number | null }) {
         </svg>
       </div>
       {/* the questions, circling a little above the halo, as if rising out of it */}
-      <div className="absolute left-1/2 top-[-15%]">
+      <div className="absolute left-1/2 top-[-15%] [transform-style:preserve-3d]">
         {HUD.map((h, i) => {
           const on = lit === i;
           const verified = on && i === VERIFIED;
-          const o = orbitFrom(PANE_START[i]);
           return (
-            <motion.div
-              key={h.label}
-              className="absolute left-0 top-0"
-              initial={false}
-              animate={o}
-              transition={reduced ? { duration: 0 } : { duration: ORBIT.seconds, ease: "linear", repeat: Infinity }}
-            >
+            <div key={h.label} className="vault-orbit absolute left-0 top-0" style={paneAt(PANE_START[i])}>
               <span
                 className={`fmd-glass-pane flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2 py-1 text-[10.5px] font-medium transition-[box-shadow,color] duration-300 ${
                   on ? "text-white shadow-[0_0_0_1px_rgb(96_165_250/0.6),0_0_18px_rgb(59_130_246/0.45)]" : "text-ink-3"
@@ -212,7 +202,7 @@ function GuideHud({ hot }: { hot: number | null }) {
                 <h.icon className={`size-3 shrink-0 transition-colors duration-300 ${verified ? "text-green-400" : on ? "text-[var(--sapphire-hi)]" : "text-slate-400"}`} strokeWidth={1.8} />
                 {h.label}
               </span>
-            </motion.div>
+            </div>
           );
         })}
       </div>
@@ -220,29 +210,25 @@ function GuideHud({ hot }: { hot: number | null }) {
   );
 }
 
-const noSubscribe = () => () => {};
-
+/** Pure CSS (.vault-mote): off under reduced motion, and gone while the section is off screen. */
 function AmbientParticles() {
-  const reduced = useReducedMotion();
-  // false on the server and while hydrating, true in the browser after: React switches over without an effect
-  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
-  // only near the screen: off screen they'd still be restyled and repainted every frame (phones dropped to ~28 fps);
-  // they fade in from nothing, so starting over as the section comes back is invisible
-  const box = useRef<HTMLDivElement>(null);
-  const near = useInView(box, { margin: "200px 0px" });
   return (
-    <div ref={box} aria-hidden className="pointer-events-none absolute inset-0 -z-[5] overflow-hidden">
-      {mounted && !reduced && near && PARTICLES.map((p, i) => (
-        <motion.div
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-[5] overflow-hidden">
+      {PARTICLES.map((p, i) => (
+        <span
           key={i}
-          className="absolute rounded-full bg-blue-100"
-          style={{ left: `${p.left}%`, top: `${p.top}%`, width: p.size, height: p.size, boxShadow: bloom(p.size) }}
-          initial={{ y: 0, x: -p.drift, opacity: 0 }}
-          animate={{ y: -p.rise, x: [-p.drift, p.drift, -p.drift], opacity: [0, p.peak, p.peak * 0.5, p.peak * 0.9, 0] }}
-          transition={{
-            y: { duration: p.dur * SLOW, delay: p.delay, ease: "linear", repeat: Infinity },
-            opacity: { duration: p.dur * SLOW, delay: p.delay, times: [0, 0.15, 0.45, 0.75, 1], ease: "easeInOut", repeat: Infinity },
-            x: { duration: p.driftDur * SLOW, delay: p.delay, ease: "easeInOut", repeat: Infinity },
+          className="vault-mote fmd-fx absolute rounded-full bg-blue-100"
+          style={{
+            left: `${p.left}%`,
+            top: `${p.top}%`,
+            width: p.size,
+            height: p.size,
+            boxShadow: bloom(p.size),
+            ["--rise" as string]: `${-p.rise}px`,
+            ["--drift" as string]: `${p.drift}px`,
+            ["--peak" as string]: p.peak,
+            animationDuration: `${p.dur * SLOW}s, ${p.driftDur * SLOW}s, ${p.dur * SLOW}s`,
+            animationDelay: `${p.delay}s`,
           }}
         />
       ))}
@@ -335,8 +321,8 @@ export default function Records() {
               </p>
             </Reveal>
             <ul className="mt-9 space-y-4">
-              {POINTS.map(({ icon: Icon, text }, i) => (
-                <Reveal key={text} delay={i * 0.07}>
+              {POINTS.map(({ icon: Icon, text }) => (
+                <Reveal key={text}>
                   <li className="flex items-start gap-3.5 text-[14px] leading-relaxed text-ink-2">
                     <Icon className="mt-1 size-4 shrink-0 text-ink-3" strokeWidth={1.4} />
                     {text}

@@ -26,6 +26,7 @@ import {
 import { CANCEL_TERMS, getAvailability, POLICY, type Availability, type Window } from "@/sample/providers";
 import { addToCalendar, TimePicker, windowLabel } from "../booking/Book";
 import { FeedbackCard } from "../trust/Trust";
+import { DEMO_MODE } from "@/toggle";
 
 export const STATUS: Record<Status, { label: string; tone: Tone }> = {
   requested: { label: "Waiting for the clinic", tone: "accent" },
@@ -70,11 +71,11 @@ export function AppointmentsPage() {
   const shown = tab === "past" ? past : upcoming;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
-            My appointments <Tag tone="muted">Demo</Tag>
+            My appointments {DEMO_MODE && <Tag tone="muted">Demo</Tag>}
           </h1>
           <p className="mt-1 text-[14.5px] text-ink-3">Your visits, their status, and every change you or the clinic made.</p>
         </div>
@@ -102,7 +103,7 @@ export function AppointmentsPage() {
           {tab === "upcoming" && <ButtonLink href="/dentists">Find a dentist</ButtonLink>}
         </Panel>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           {shown.map((b) => (
             <li key={b.id}>
               <Row b={b} now={now} />
@@ -118,7 +119,7 @@ function Row({ b, now }: { b: Booking; now: number }) {
   const change = clinicChange(b);
   const d = b.start ? new Date(b.start) : null;
   return (
-    <Link href={`/appointments/${b.id}`} className="app-panel flex items-center gap-4 p-4 transition-colors hover:border-line-strong sm:p-5">
+    <Link href={`/appointments/${b.id}`} className="app-panel flex flex-wrap items-center gap-x-4 gap-y-2 p-4 transition-colors hover:border-line-strong sm:p-5">
       <span className="grid w-14 shrink-0 place-items-center rounded-2xl border border-line py-2 text-center">
         {d ? (
           <>
@@ -129,12 +130,12 @@ function Row({ b, now }: { b: Booking; now: number }) {
           <span className="text-[11.5px] text-ink-3">To be set</span>
         )}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[length:calc(15px*var(--ts))] font-medium text-ink">
+      <span className="min-w-0 grow basis-[200px]">
+        <span className="block text-[length:calc(15px*var(--ts))] font-medium text-ink">
           {(b.typeLabel ?? TYPES[b.type].label)} with {b.dentist.name}
         </span>
         <span className="block text-[13.5px] text-ink-3">
-          {b.start ? timeLabel(b.start) : (b.whenText ?? windowLabel(b.window!))} · {[b.clinic.name, b.clinic.area].filter(Boolean).join(", ")}
+          {[b.start ? timeLabel(b.start) : (b.whenText ?? windowLabel(b.window!)), [b.clinic.name, b.clinic.area].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
         </span>
         {change && isUpcoming(b, now) && <span className="mt-1 block text-[13px] text-[var(--tone-warn)]">The clinic changed the time</span>}
       </span>

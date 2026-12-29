@@ -38,6 +38,9 @@ export const TYPES = { full_time: "Full time", part_time: "Part time", contract:
 export type JobType = keyof typeof TYPES;
 export const EXPERIENCE = { "0": "Freshers welcome", "2": "2+ years", "5": "5+ years" } as const;
 export const QUALIFICATIONS = { BDS: "BDS", MDS: "MDS", Diploma: "Diploma", Any: "Any" } as const;
+/** what a dentist can work with there; "own_kit" is asked of them, not offered */
+export const EQUIPMENT = { rotary: "Rotary endodontics", scanner: "Intraoral scanner", cbct: "CBCT", microscope: "Dental microscope", own_kit: "Bring your own kit" } as const;
+export const PAY_BASIS = { fixed: "Fixed pay", share: "Share of treatment fees", both: "Fixed pay and a share" } as const;
 export const LISTING_DAYS = 30;
 
 export type Employer = {
@@ -72,6 +75,12 @@ export type Job = {
   specialization?: string;
   min_years: number;
   salary: { min: number; max: number } | null;
+  /** optional, and missing on listings saved before these existed: working days and hours in the clinic's own words */
+  hours?: string;
+  pay_basis?: keyof typeof PAY_BASIS;
+  /** percent of treatment fees, when the pay is (partly) a share */
+  share?: number;
+  equipment?: (keyof typeof EQUIPMENT)[];
   posted_at: string;
   expires_at: string;
   status: "active" | "closed";
@@ -105,31 +114,31 @@ function seed(now: number): Job[] {
   };
   return [
     /* ---- dentist roles ---- */
-    j({ id: "job-assoc-kor", title: "Associate dentist, general practice", role: "associate", type: "full_time", employer: E.kor!, city: "Bengaluru", area: "Koramangala", qualification: "BDS", min_years: 2, salary: { min: 45000, max: 70000 }, ago: 3,
+    j({ id: "job-assoc-kor", title: "Associate dentist, general practice", role: "associate", type: "full_time", employer: E.kor!, city: "Bengaluru", area: "Koramangala", qualification: "BDS", min_years: 2, salary: { min: 45000, max: 70000 }, hours: "Mon to Sat, 10 am to 7 pm", pay_basis: "both", share: 15, equipment: ["rotary"], ago: 3,
       description: "Join a busy four-chair practice. You'll see your own patients for check-ups, fillings and root canals, with a senior dentist on hand.",
       day_to_day: ["Your own list of 10–14 patients a day", "Rotary endodontics with a senior to review cases", "Monthly case discussions with the team"],
       requirements: ["BDS, registered with a state dental council", "Comfortable with rotary endodontics", "Kannada or Hindi helpful"], benefits: ["Paid CDE courses", "Incentive on treatment completed", "Sundays off"] }),
-    j({ id: "job-ortho-hsr", title: "Consultant orthodontist, 2 days a week", role: "specialist", type: "part_time", employer: E.hsr!, city: "Bengaluru", area: "HSR Layout", qualification: "MDS", specialization: "Orthodontics", min_years: 5, salary: null, ago: 6,
+    j({ id: "job-ortho-hsr", title: "Consultant orthodontist, 2 days a week", role: "specialist", type: "part_time", employer: E.hsr!, city: "Bengaluru", area: "HSR Layout", qualification: "MDS", specialization: "Orthodontics", min_years: 5, salary: null, hours: "Tue and Sat, 10 am to 6 pm", equipment: ["scanner"], ago: 6,
       description: "Take on our braces and aligner cases on Tuesdays and Saturdays, with an intraoral scanner and a dedicated assistant.",
       day_to_day: ["New consultations and treatment plans", "Aligner case set-ups on the planning software", "Reviews and wire changes"],
       requirements: ["MDS (Orthodontics)", "Aligner certification preferred"], benefits: ["Per-case fee plus a fixed day rate", "Your own assistant on clinic days"] }),
-    j({ id: "job-assoc-smile", title: "Associate dentist", role: "associate", type: "full_time", employer: E["smile-studio"]!, city: "Bengaluru", area: "Indiranagar", qualification: "BDS", min_years: 1, salary: { min: 50000, max: 75000 }, ago: 1,
+    j({ id: "job-assoc-smile", title: "Associate dentist", role: "associate", type: "full_time", employer: E["smile-studio"]!, city: "Bengaluru", area: "Indiranagar", qualification: "BDS", min_years: 1, salary: { min: 50000, max: 75000 }, hours: "Mon to Sat, 9:30 am to 6 pm", pay_basis: "both", share: 10, equipment: ["rotary", "scanner"], ago: 1,
       description: "A calm, well-run practice looking for a dentist who explains things well. Everything runs on FMD Clinic, so your notes, charts and bills are in one place.",
       day_to_day: ["General dentistry for families and working professionals", "Clear treatment plans that patients actually understand", "Saturday walk-in clinic once a month"],
       requirements: ["BDS, registered", "1+ year in practice or a strong internship", "Good with anxious patients"], benefits: ["Fixed salary plus incentive", "Paid CDE every year", "Lunch at the clinic"] }),
-    j({ id: "job-implant-smile", title: "Visiting implantologist", role: "specialist", type: "contract", employer: E["smile-studio"]!, city: "Bengaluru", area: "Indiranagar", qualification: "MDS", specialization: "Implantology or periodontics", min_years: 4, salary: null, ago: 5,
+    j({ id: "job-implant-smile", title: "Visiting implantologist", role: "specialist", type: "contract", employer: E["smile-studio"]!, city: "Bengaluru", area: "Indiranagar", qualification: "MDS", specialization: "Implantology or periodontics", min_years: 4, salary: null, hours: "Two Thursdays a month", pay_basis: "share", share: 40, equipment: ["cbct", "own_kit"], ago: 5,
       description: "We plan implants in-house and want a visiting specialist two Thursdays a month.",
       day_to_day: ["Surgical placement with our assistant", "Planning reviews on CBCT", "Follow-up reviews"],
       requirements: ["MDS (Periodontics, Prosthodontics or Oral Surgery) or a recognised implant fellowship", "Own surgical kit preferred"] }),
-    j({ id: "job-locum-skt", title: "Locum dentist, weekends", role: "locum", type: "contract", employer: E.skt!, city: "Delhi NCR", area: "Saket", qualification: "BDS", min_years: 2, salary: { min: 4000, max: 5000 }, ago: 12,
+    j({ id: "job-locum-skt", title: "Locum dentist, weekends", role: "locum", type: "contract", employer: E.skt!, city: "Delhi NCR", area: "Saket", qualification: "BDS", min_years: 2, salary: { min: 4000, max: 5000 }, hours: "Sat and Sun, 10 am to 5 pm", pay_basis: "fixed", equipment: ["rotary", "cbct"], ago: 12,
       description: "Cover Saturday and Sunday clinics for three months while our associate is on leave.",
       day_to_day: ["General dentistry and emergencies", "Handing over cleanly to the weekday team"],
       requirements: ["BDS, registered", "Own transport"] }),
-    j({ id: "job-endo-bjh", title: "Consultant endodontist", role: "specialist", type: "part_time", employer: E.bjh!, city: "Hyderabad", area: "Banjara Hills", qualification: "MDS", specialization: "Endodontics", min_years: 3, salary: null, ago: 2,
+    j({ id: "job-endo-bjh", title: "Consultant endodontist", role: "specialist", type: "part_time", employer: E.bjh!, city: "Hyderabad", area: "Banjara Hills", qualification: "MDS", specialization: "Endodontics", min_years: 3, salary: null, hours: "Three mornings a week", equipment: ["rotary", "microscope"], ago: 2,
       description: "Microscope-assisted root canal treatment, three mornings a week.",
       day_to_day: ["Referred endodontic cases from our general dentists", "Retreatments under the microscope"],
       requirements: ["MDS (Conservative Dentistry and Endodontics)", "Microscope experience"], benefits: ["Fixed fee per case", "Flexible mornings"] }),
-    j({ id: "job-assoc-bnd", title: "Associate dentist, family practice", role: "associate", type: "full_time", employer: E.bnd!, city: "Mumbai", area: "Bandra West", qualification: "BDS", min_years: 2, salary: { min: 55000, max: 80000 }, ago: 4,
+    j({ id: "job-assoc-bnd", title: "Associate dentist, family practice", role: "associate", type: "full_time", employer: E.bnd!, city: "Mumbai", area: "Bandra West", qualification: "BDS", min_years: 2, salary: { min: 55000, max: 80000 }, hours: "Six days, one weekday off", pay_basis: "fixed", ago: 4,
       description: "Children to grandparents: a varied list in a practice that has served Bandra for twenty years.",
       day_to_day: ["Check-ups, fillings and extractions", "Paediatric patients two afternoons a week"],
       requirements: ["BDS, registered", "Marathi or Hindi"] }),
@@ -137,14 +146,14 @@ function seed(now: number): Job[] {
       description: "Train clinics on aligner planning software and case selection. Travel across Maharashtra.",
       day_to_day: ["Hands-on workshops at partner clinics", "Reviewing case set-ups with dentists", "Building training material"],
       requirements: ["BDS or MDS, registered", "Good presentation skills"], benefits: ["Travel allowance", "Health insurance"] }),
-    j({ id: "job-cosmetic-kavya", title: "Associate, cosmetic dentistry", role: "associate", type: "full_time", employer: E["kavya-reddy"]!, city: "Hyderabad", area: "Jubilee Hills", qualification: "BDS", min_years: 3, salary: { min: 60000, max: 90000 }, ago: 7,
+    j({ id: "job-cosmetic-kavya", title: "Associate, cosmetic dentistry", role: "associate", type: "full_time", employer: E["kavya-reddy"]!, city: "Hyderabad", area: "Jubilee Hills", qualification: "BDS", min_years: 3, salary: { min: 60000, max: 90000 }, hours: "Mon to Fri, 11 am to 7 pm", pay_basis: "fixed", equipment: ["scanner"], ago: 7,
       description: "Work alongside me on whitening, bonding and veneer cases. I'll train you in my approach to natural-looking smiles.",
       day_to_day: ["Smile design consultations", "Composite bonding and whitening", "Photography for every case"],
       requirements: ["BDS, registered", "An eye for detail and a portfolio of composite work"] }),
     j({ id: "job-expired", title: "Associate dentist (old listing)", role: "associate", type: "full_time", employer: E.kor!, city: "Bengaluru", area: "Whitefield", qualification: "BDS", min_years: 0, salary: null, ago: 45,
       description: "Expired.", day_to_day: ["-", "-"], requirements: [] }),
     /* ---- clinic team ---- */
-    j({ id: "job-assist-kor", title: "Dental assistant", role: "assistant", type: "full_time", employer: E.kor!, city: "Bengaluru", area: "Koramangala", qualification: "Diploma", min_years: 0, salary: { min: 18000, max: 25000 }, ago: 1,
+    j({ id: "job-assist-kor", title: "Dental assistant", role: "assistant", type: "full_time", employer: E.kor!, city: "Bengaluru", area: "Koramangala", qualification: "Diploma", min_years: 0, salary: { min: 18000, max: 25000 }, hours: "Mon to Sat, 10 am to 7 pm", ago: 1,
       description: "Chairside assistance for general and surgical work, instrument care and sterilisation.",
       day_to_day: ["Preparing the room and instruments", "Assisting chairside", "Sterilisation logs"],
       requirements: ["Diploma in dental mechanics or hygiene, or chairside experience", "Willing to learn surgical assisting"] }),
@@ -152,7 +161,7 @@ function seed(now: number): Job[] {
       description: "Scaling, polishing and patient education for a family practice.",
       day_to_day: ["Hygiene appointments", "Teaching brushing and flossing", "Recall reminders"],
       requirements: ["Diploma in Dental Hygiene", "Marathi or Hindi"] }),
-    j({ id: "job-desk-bjh", title: "Front desk coordinator", role: "front_desk", type: "full_time", employer: E.bjh!, city: "Hyderabad", area: "Banjara Hills", qualification: "Any", min_years: 0, salary: { min: 20000, max: 26000 }, ago: 4,
+    j({ id: "job-desk-bjh", title: "Front desk coordinator", role: "front_desk", type: "full_time", employer: E.bjh!, city: "Hyderabad", area: "Banjara Hills", qualification: "Any", min_years: 0, salary: { min: 20000, max: 26000 }, hours: "Mon to Sat, 9 am to 6 pm", ago: 4,
       description: "Greet patients, manage the calendar and explain estimates clearly.",
       day_to_day: ["Welcoming patients", "Booking and reminders", "Bills and payments"],
       requirements: ["Good English and Telugu", "Calm with anxious patients"] }),
@@ -160,7 +169,7 @@ function seed(now: number): Job[] {
       description: "Six months of supervised practice across general dentistry.",
       day_to_day: ["Supervised patient care", "Weekly case presentations"],
       requirements: ["BDS completed or in internship year", "Tamil helpful"] }),
-    j({ id: "job-assist-smile", title: "Chairside assistant", role: "assistant", type: "full_time", employer: E["smile-studio"]!, city: "Bengaluru", area: "Indiranagar", qualification: "Diploma", min_years: 1, salary: { min: 20000, max: 28000 }, ago: 2,
+    j({ id: "job-assist-smile", title: "Chairside assistant", role: "assistant", type: "full_time", employer: E["smile-studio"]!, city: "Bengaluru", area: "Indiranagar", qualification: "Diploma", min_years: 1, salary: { min: 20000, max: 28000 }, hours: "Mon to Sat, 9 am to 6 pm", ago: 2,
       description: "Assist our dentists and keep the rooms running smoothly. We'll train you on FMD Clinic.",
       day_to_day: ["Chairside assisting", "Sterilisation", "Stock checks"],
       requirements: ["Chairside experience", "Kannada or Hindi"], benefits: ["Uniforms provided", "Annual bonus"] }),
@@ -172,7 +181,7 @@ function seed(now: number): Job[] {
       description: "Run day-to-day operations for a 22-person multi-speciality clinic.",
       day_to_day: ["Rosters and stock", "Patient experience", "Monthly reports for the owners"],
       requirements: ["5+ years running a clinic or hospital department"] }),
-    j({ id: "job-hyg-hsr", title: "Hygienist, part time", role: "hygienist", type: "part_time", employer: E.hsr!, city: "Bengaluru", area: "HSR Layout", qualification: "Diploma", min_years: 1, salary: { min: 15000, max: 20000 }, ago: 5,
+    j({ id: "job-hyg-hsr", title: "Hygienist, part time", role: "hygienist", type: "part_time", employer: E.hsr!, city: "Bengaluru", area: "HSR Layout", qualification: "Diploma", min_years: 1, salary: { min: 15000, max: 20000 }, hours: "Mon, Wed and Fri", ago: 5,
       description: "Three days a week of hygiene appointments for our orthodontic patients.",
       day_to_day: ["Cleaning around braces", "Oral hygiene coaching"],
       requirements: ["Diploma in Dental Hygiene"] }),
@@ -233,17 +242,14 @@ export async function cardsForJobs(userId: string, ids: string[], now = Date.now
   return ids.flatMap((id) => all.filter((j) => j.id === id));
 }
 
-/** The sample employers, for "featured employers" on the Jobs landing page. */
 export const employerById = (id: string): Employer | undefined => E[id];
-export const FEATURED_EMPLOYERS: Employer[] = [E["smile-studio"]!, E.skt!, E.bjh!, E.bnd!, E.kor!, E.aligner!];
-
 
 /** An employer's open listings, newest first. */
 export const employerJobs = async (id: string) => (await searchJobs(null, {})).items.filter((j) => j.employer.id === id);
 
 /* ---------------- posting ---------------- */
 
-export type JobInput = Pick<Job, "title" | "role" | "type" | "city" | "area" | "description" | "min_years" | "salary" | "qualification"> & {
+export type JobInput = Pick<Job, "title" | "role" | "type" | "city" | "area" | "description" | "min_years" | "salary" | "qualification" | "hours" | "pay_basis" | "share" | "equipment"> & {
   employer: string;
   requirements: string;
   day_to_day?: string;
@@ -258,6 +264,7 @@ export function checkJob(i: JobInput): string | null {
   if (!(CITIES as readonly string[]).includes(i.city)) return "Choose a city.";
   if (i.description.trim().length < 20) return "Describe the job in at least 20 characters.";
   if (i.salary && (i.salary.min < 0 || i.salary.max < i.salary.min)) return "Enter the salary range lowest first, or leave it empty.";
+  if (i.pay_basis && i.pay_basis !== "fixed" && !(i.share && i.share > 0 && i.share <= 100)) return "Enter the share of treatment fees, from 1 to 100 percent.";
   if (!(i.role in ROLES)) return "Choose a role.";
   return null;
 }
@@ -303,7 +310,11 @@ export async function postJob(userId: string, i: JobInput, editId: string | null
     qualification: i.qualification,
     ...(i.specialization?.trim() ? { specialization: i.specialization.trim() } : {}),
     min_years: i.min_years,
-    salary: i.salary,
+    salary: i.pay_basis === "share" ? null : i.salary,
+    ...(i.hours?.trim() ? { hours: i.hours.trim() } : {}),
+    ...(i.pay_basis ? { pay_basis: i.pay_basis } : {}),
+    ...(i.pay_basis && i.pay_basis !== "fixed" ? { share: i.share } : {}),
+    ...(i.equipment?.length ? { equipment: i.equipment } : {}),
     posted_at: old?.posted_at ?? iso(now),
     expires_at: old?.expires_at ?? iso(now + LISTING_DAYS * day),
     status: "active",

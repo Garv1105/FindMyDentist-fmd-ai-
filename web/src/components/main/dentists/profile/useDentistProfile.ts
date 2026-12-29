@@ -29,7 +29,7 @@ export function useDentistProfile() {
   const [claim, setClaim] = useState<Claim | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [posts, setPosts] = useState<FeedItem[]>([]);
-  const [reviewCount, setReviewCount] = useState<number | null>(null);
+  const [ratings, setRatings] = useState<Awaited<ReturnType<typeof dentistReviews>> | null>(null);
   const [picked, setPicked] = useState<ProfileTab | null>(null);
   useEffect(() => {
     getProvider(id, undefined, sid && pos > 0 ? { sid, pos } : undefined).then(setP);
@@ -42,7 +42,7 @@ export function useDentistProfile() {
   useEffect(() => {
     if (userId === undefined) return;
     feed(userId, "for_you").then((l) => setPosts(l.filter((x) => x.author.id === id)));
-    dentistReviews(userId, id).then((r) => setReviewCount(r.count));
+    dentistReviews(userId, id).then(setRatings);
     if (!userId) return;
     getSaved(userId, "dentist").then((l) => setSaved(l.includes(id)));
     following(userId).then((l) => setFollowed(l.some((a) => a.id === id)));
@@ -53,12 +53,7 @@ export function useDentistProfile() {
   if (p === null) return "missing" as const;
 
   const signIn = () => router.push(`/login?next=${encodeURIComponent(`/dentists/${id}`)}`);
-  const stats: [number | string, string][] = [
-    [posts.length, posts.length === 1 ? "post" : "posts"],
-    [reviewCount ?? "–", reviewCount === 1 ? "rating" : "ratings"],
-    ...(p.experienceYears ? [[p.experienceYears, "yrs exp."] as [number, string]] : []),
-  ];
-  // booking needs a clinic, which the backend doesn't list yet: no Book buttons, times or Book & fees tab until then
+  // a demo dentist needs a clinic to be booked: no booking card or button without one
   const bookable = p.clinicDetails !== null || !p.demo; // an FMD dentist without a clinic still takes visit requests
   return {
     me: me ?? null,
@@ -66,16 +61,15 @@ export function useDentistProfile() {
     avail,
     bookable,
     /** the tabs this profile has */
-    tabs: (["posts", "about", "reviews", "book", "clinic"] as const).filter((t) => (t === "clinic" ? !!p.clinicDetails : t !== "book" || bookable)),
+    tabs: (["overview", "posts", "reviews", "clinic"] as const).filter((t) => t !== "clinic" || !!p.clinicDetails),
     /** the dentist's clinic */
     c: p.clinicDetails,
     posts,
     /** again after a like or save on one of their posts */
     reload: () => userId !== undefined && feed(userId, "for_you").then((l) => setPosts(l.filter((x) => x.author.id === id))),
-    /** posts · reviews · years of experience */
-    stats,
-    /** the open tab: Posts when they've posted, else Book & fees */
-    tab: picked ?? (posts.length ? "posts" : bookable ? "book" : "about"),
+    /** patients' ratings and their averages; null while loading */
+    ratings,
+    tab: picked ?? "overview",
     pickTab: setPicked,
     saved,
     save: async () => (me ? setSaved(await toggleSaved(me.id, "dentist", id)) : signIn()),

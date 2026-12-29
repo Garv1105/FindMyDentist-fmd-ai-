@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Viewer } from "../lib/viewer.ts";
-import { applicantCounts, applicantsFor, apply, getProfile, myApplications, profileGaps, saveProfile, setStatus, type ApplicantProfile } from "./applications.ts";
+import { applicantCounts, applicantsFor, apply, fitFor, getProfile, myApplications, profileGaps, replySpeed, saveProfile, setStatus, type ApplicantProfile } from "./applications.ts";
+import { getJob } from "./jobs.ts";
 
 const v = (id: string, kind: Viewer["kind"], extra: Partial<Viewer> = {}): Viewer => ({ id, name: "Asha Rao", initials: "AR", kind, verifiedDentist: false, clinicId: null, ...extra });
 const full = (userId: string, dentist = false): ApplicantProfile => ({
@@ -80,4 +81,20 @@ test("a dentist who works at the clinic can't manage its applicants; owner and f
   await assert.rejects(applicantsFor(associate, "job-assoc-smile"), /^Error: Not your job$/);
   const desk = v("demo-desk", "clinic_staff", { clinicId: "smile-studio" });
   assert.ok((await applicantsFor(desk, "job-assoc-smile")).length >= 1);
+});
+
+test("reply speed comes from real answers only, and says nothing until there are two", async () => {
+  assert.match((await replySpeed("smile-studio"))!, /^Usually replies within (a day|\d+ days)$/);
+  assert.equal(await replySpeed("bnd"), null, "no answers yet");
+});
+
+test("do I fit: degree, years, speciality and city against the career profile", async () => {
+  const p = full("fit", true);
+  const fit = async (id: string) => fitFor((await getJob(null, id))!, p);
+  assert.deepEqual((await fit("job-assoc-kor")).map((x) => x.ok), [true, true, true]);
+  const implant = await fit("job-implant-smile");
+  assert.deepEqual(implant.map((x) => x.ok), [false, false, false, true]);
+  assert.equal(implant[0]!.text, "Needs MDS, you have BDS");
+  assert.equal(implant[1]!.text, "They ask 4+ years, you have 3 years");
+  assert.ok(fitFor((await getJob(null, "job-endo-bjh"))!, { ...p, city: "Hyderabad", dentist: { ...p.dentist!, degree: "MDS", specialization: "Endodontics", years: 5 } }).every((x) => x.ok));
 });

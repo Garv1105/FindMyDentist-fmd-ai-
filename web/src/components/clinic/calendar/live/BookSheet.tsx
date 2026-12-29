@@ -10,8 +10,12 @@ import type { S } from "@/lib/api/patients";
 
 type Patient = { id: string; full_name: string };
 
-/** Book at the desk (POST /appointments): patient, dentist, treatment (sets the length), then a free time from /free-slots. */
-export function BookSheet({ clinicId, cal, date, me, patient: given, onClose, onBooked }: { clinicId: string; cal: CalendarData; date: string; me: string; patient?: Patient | null; onClose: () => void; onBooked: (a: Appt) => void }) {
+/**
+ * Book at the desk (POST /appointments): patient, dentist, treatment (sets the length), then a free time from /free-slots.
+ * A walk-in skips the time: his API starts it now, on a free chair, already checked in.
+ */
+export function BookSheet({ clinicId, cal, date, me, patient: given, walkIn, onClose, onBooked }: { clinicId: string; cal: CalendarData; date: string; me: string; patient?: Patient | null; walkIn?: boolean; onClose: () => void; onBooked: (a: Appt) => void }) {
+  const [walk, setWalk] = useState(!!walkIn);
   const [patient, setPatient] = useState<Patient | null>(given ?? null);
   const [fresh, setFresh] = useState(false);
   const [name, setName] = useState("");
@@ -26,34 +30,34 @@ export function BookSheet({ clinicId, cal, date, me, patient: given, onClose, on
   const tz = cal.timezone;
 
   useEffect(() => {
-    if (!dentist || !code || !day) return;
+    if (walk || !dentist || !code || !day) return;
     let live = true;
     calendar.free(clinicId, { start: day, treatment_code: code, dentist_id: dentist }).then(
       (r) => live && (setSlots(r.slots), setSlot(null)),
       (e: Error) => live && (setSlots([]), setErr(e.message)),
     );
     return () => void (live = false);
-  }, [clinicId, dentist, code, day, setErr]);
+  }, [clinicId, dentist, code, day, setErr, walk]);
 
   return (
-    <Sheet title="Book an appointment" onClose={onClose}>
+    <Sheet title={walk ? "Walk-in: seeing them now" : "Book an appointment"} onClose={onClose} dirty={(!given && !!patient) || !!name.trim() || !!phone.trim() || !!slot || !!note.trim()}>
       <form
         className="flex flex-col gap-3.5"
         onSubmit={(e) => {
           e.preventDefault();
           if (!fresh && !patient) return setErr("Choose the patient.");
           if (fresh && (name.trim().length < 2 || phone.replace(/\D/g, "").length < 10)) return setErr("Enter the new patient's name and a 10-digit mobile number.");
-          if (!slot) return setErr("Pick a free time.");
+          if (!walk && !slot) return setErr("Pick a free time.");
           void run(async () =>
             onBooked(
               await calendar.book(clinicId, {
                 dentist_id: dentist,
-                chair_id: slot.chair_id,
+                chair_id: slot?.chair_id ?? null,
                 ...(fresh ? { patient: { full_name: name.trim(), phone: phone.trim() } } : { patient_id: patient!.id }),
-                starts_at: slot.starts_at,
+                starts_at: slot?.starts_at ?? null,
                 treatment_code: code,
-                auto_chair: !slot.chair_id,
-                walk_in: false,
+                auto_chair: !slot?.chair_id,
+                walk_in: !!walk,
                 note: note.trim() || null,
               }),
             ),
@@ -77,7 +81,7 @@ export function BookSheet({ clinicId, cal, date, me, patient: given, onClose, on
             {fresh ? "Choose an existing patient instead" : "New patient? Add name and mobile"}
           </button>
         )}
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className={`grid gap-3 ${walk ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
           <Field label="Dentist">
             <select className={fieldCls} value={dentist} onChange={(e) => setDentist(e.target.value)}>
               {cal.dentists.map((d) => (
@@ -96,16 +100,27 @@ export function BookSheet({ clinicId, cal, date, me, patient: given, onClose, on
               ))}
             </select>
           </Field>
-          <Field label="Day">
-            <input className={fieldCls} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-          </Field>
+          {!walk && (
+            <Field label="Day">
+              <input className={fieldCls} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+            </Field>
+          )}
         </div>
+        {walk ? (
+          <p className="text-[14px] text-ink-2">Starts now on a free chair, and they&apos;re checked in straight away.</p>
+        ) : (
         <div>
           <p className="mb-2 text-[14px] text-ink-2">Free times</p>
           {!slots ? (
             <div className="h-10 rounded-2xl border border-line motion-safe:animate-pulse" aria-busy />
           ) : slots.length === 0 ? (
-            <p className="text-[14px] text-ink-3">No free time that day for this dentist and treatment. Try another day.</p>
+            <p className="text-[14px] text-ink-3">
+              No free time that day for this dentist and treatment. Try another day, or if they&apos;re here now,{" "}
+              <button type="button" className="text-ink underline underline-offset-4" onClick={() => setWalk(true)}>
+                add them as a walk-in
+              </button>
+              .
+            </p>
           ) : (
             <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto" role="group" aria-label="Free times">
               {slots.map((s) => {
@@ -126,13 +141,14 @@ export function BookSheet({ clinicId, cal, date, me, patient: given, onClose, on
             </div>
           )}
         </div>
+        )}
         <Field label="Note (optional)">
           <input className={fieldCls} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
         <ErrorLine>{err}</ErrorLine>
         <div className="flex gap-2">
           <Button type="submit" disabled={busy}>
-            {busy ? "Booking…" : "Book"}
+            {busy ? "Booking…" : walk ? "Check them in" : "Book"}
           </Button>
           <Button variant="secondary" onClick={onClose}>
             Cancel

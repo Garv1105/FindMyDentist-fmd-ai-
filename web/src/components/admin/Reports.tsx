@@ -32,7 +32,7 @@ export function ClinicReports() {
     clinicReports.list(tab).then((list) => setRows({ tab, list }), (e: Error) => setErr(e.message));
   }, [tab, version]);
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[length:calc(26px*var(--hs))] font-semibold tracking-[-0.015em] text-ink">Clinic reports</h1>
